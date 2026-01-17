@@ -1,30 +1,39 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
-
 export const Colors = {
   light: {
-    text: "#11181C",
-    buttonText: "#FFFFFF",
+    text: "#FFFFFF",
+    textSecondary: "#A0A0B0",
+    buttonText: "#0A0A14",
     tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    tabIconSelected: "#00FFFF",
+    link: "#00FFFF",
+    primary: "#00FFFF",
+    accent: "#FF00FF",
+    success: "#00FF41",
+    error: "#FF0040",
+    backgroundRoot: "#0A0A14",
+    backgroundDefault: "#1A1A2E",
+    backgroundSecondary: "#16213E",
+    backgroundTertiary: "#252545",
+    border: "#00FFFF",
   },
   dark: {
-    text: "#ECEDEE",
-    buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    text: "#FFFFFF",
+    textSecondary: "#A0A0B0",
+    buttonText: "#0A0A14",
+    tabIconDefault: "#687076",
+    tabIconSelected: "#00FFFF",
+    link: "#00FFFF",
+    primary: "#00FFFF",
+    accent: "#FF00FF",
+    success: "#00FF41",
+    error: "#FF0040",
+    backgroundRoot: "#0A0A14",
+    backgroundDefault: "#1A1A2E",
+    backgroundSecondary: "#16213E",
+    backgroundTertiary: "#252545",
+    border: "#00FFFF",
   },
 };
 
@@ -43,13 +52,13 @@ export const Spacing = {
 };
 
 export const BorderRadius = {
-  xs: 8,
-  sm: 12,
-  md: 18,
-  lg: 24,
-  xl: 30,
-  "2xl": 40,
-  "3xl": 50,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  "2xl": 24,
+  "3xl": 32,
   full: 9999,
 };
 
@@ -89,24 +98,42 @@ export const Typography = {
     lineHeight: 24,
     fontWeight: "400" as const,
   },
+  pixel: {
+    fontFamily: "PressStart2P_400Regular",
+    fontSize: 12,
+    lineHeight: 20,
+  },
+  pixelLarge: {
+    fontFamily: "PressStart2P_400Regular",
+    fontSize: 18,
+    lineHeight: 28,
+  },
+  pixelHuge: {
+    fontFamily: "PressStart2P_400Regular",
+    fontSize: 24,
+    lineHeight: 36,
+  },
+  pixelScore: {
+    fontFamily: "PressStart2P_400Regular",
+    fontSize: 32,
+    lineHeight: 44,
+  },
 };
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
+    pixel: "PressStart2P_400Regular",
   },
   default: {
     sans: "normal",
     serif: "serif",
     rounded: "normal",
     mono: "monospace",
+    pixel: "PressStart2P_400Regular",
   },
   web: {
     sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
@@ -114,5 +141,6 @@ export const Fonts = Platform.select({
     rounded:
       "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+    pixel: "'Press Start 2P', monospace",
   },
 });
