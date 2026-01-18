@@ -1,30 +1,37 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
-
 export const Colors = {
   light: {
-    text: "#11181C",
+    text: "#FFFFFF",
+    textSecondary: "#8888A0",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    tabIconDefault: "#8888A0",
+    tabIconSelected: "#FF0066",
+    link: "#FF0066",
+    primary: "#FF0066",
+    accent: "#00FFCC",
+    success: "#00FF88",
+    error: "#FF3366",
+    backgroundRoot: "#0A0A0F",
+    backgroundDefault: "#1A1A24",
+    backgroundSecondary: "#252530",
+    backgroundTertiary: "#303040",
   },
   dark: {
-    text: "#ECEDEE",
+    text: "#FFFFFF",
+    textSecondary: "#8888A0",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    tabIconDefault: "#8888A0",
+    tabIconSelected: "#FF0066",
+    link: "#FF0066",
+    primary: "#FF0066",
+    accent: "#00FFCC",
+    success: "#00FF88",
+    error: "#FF3366",
+    backgroundRoot: "#0A0A0F",
+    backgroundDefault: "#1A1A24",
+    backgroundSecondary: "#252530",
+    backgroundTertiary: "#303040",
   },
 };
 
@@ -58,61 +65,84 @@ export const Typography = {
     fontSize: 32,
     lineHeight: 40,
     fontWeight: "700" as const,
+    fontFamily: "Montserrat_700Bold",
   },
   h2: {
-    fontSize: 28,
-    lineHeight: 36,
-    fontWeight: "700" as const,
-  },
-  h3: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: "600" as const,
+    fontWeight: "700" as const,
+    fontFamily: "Montserrat_700Bold",
   },
-  h4: {
+  h3: {
     fontSize: 20,
     lineHeight: 28,
     fontWeight: "600" as const,
+    fontFamily: "Montserrat_600SemiBold",
+  },
+  h4: {
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: "600" as const,
+    fontFamily: "Montserrat_600SemiBold",
   },
   body: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: "400" as const,
+    fontWeight: "600" as const,
+    fontFamily: "Montserrat_600SemiBold",
   },
   small: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "400" as const,
+    fontWeight: "500" as const,
+    fontFamily: "Montserrat_500Medium",
+  },
+  caption: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500" as const,
+    fontFamily: "Montserrat_500Medium",
   },
   link: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: "400" as const,
+    fontWeight: "600" as const,
+    fontFamily: "Montserrat_600SemiBold",
   },
 };
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
+    sans: "Montserrat_400Regular",
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {
-    sans: "normal",
+    sans: "Montserrat_400Regular",
     serif: "serif",
     rounded: "normal",
     mono: "monospace",
   },
   web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    sans: "Montserrat, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
     serif: "Georgia, 'Times New Roman', serif",
-    rounded:
-      "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
+    rounded: "Montserrat, sans-serif",
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
+
+export const PadColors = [
+  "#FF0066",
+  "#00FFCC",
+  "#FF6600",
+  "#00FF88",
+  "#FF00CC",
+  "#FFCC00",
+  "#0066FF",
+  "#FF3366",
+  "#00CCFF",
+  "#99FF00",
+  "#CC00FF",
+  "#FF9900",
+];

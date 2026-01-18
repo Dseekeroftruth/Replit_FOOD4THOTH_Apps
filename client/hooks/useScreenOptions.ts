@@ -3,6 +3,7 @@ import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 
 import { useTheme } from "@/hooks/useTheme";
+import { Colors } from "@/constants/theme";
 
 interface UseScreenOptionsParams {
   transparent?: boolean;
@@ -16,20 +17,24 @@ export function useScreenOptions({
   return {
     headerTitleAlign: "center",
     headerTransparent: transparent,
-    headerBlurEffect: isDark ? "dark" : "light",
-    headerTintColor: theme.text,
+    headerBlurEffect: "dark",
+    headerTintColor: Colors.dark.text,
+    headerTitleStyle: {
+      fontFamily: "Montserrat_600SemiBold",
+      fontSize: 17,
+    },
     headerStyle: {
       backgroundColor: Platform.select({
         ios: undefined,
-        android: theme.backgroundRoot,
-        web: theme.backgroundRoot,
+        android: Colors.dark.backgroundRoot,
+        web: Colors.dark.backgroundRoot,
       }),
     },
     gestureEnabled: true,
     gestureDirection: "horizontal",
     fullScreenGestureEnabled: isLiquidGlassAvailable() ? false : true,
     contentStyle: {
-      backgroundColor: theme.backgroundRoot,
+      backgroundColor: Colors.dark.backgroundRoot,
     },
   };
 }
