@@ -1,0 +1,266 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #111;
+  color: #eee;
+}
+
+.app-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.vis-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ui-layer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 12px;
+  max-height: 100vh;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.app-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 100, 200, 0.7);
+  margin-bottom: 6px;
+}
+
+.warning-msg {
+  background: rgba(180, 0, 0, 0.8);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  max-width: 400px;
+}
+
+.top-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-toggle {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  transition: opacity 0.2s;
+}
+
+.btn-toggle:hover { opacity: 0.85; }
+
+.btn-small {
+  padding: 4px 10px;
+  border: 1px solid #555;
+  background: #333;
+  color: #eee;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.btn-small:hover { background: #555; }
+
+.btn-vis-toggle {
+  background: #3a3a5e;
+  border-color: #7777cc;
+}
+
+.panel {
+  background: rgba(20, 20, 30, 0.92);
+  border: 1px solid rgba(100, 100, 180, 0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  max-width: 98vw;
+  backdrop-filter: blur(4px);
+}
+
+.vis-panel {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.vis-section {
+  min-width: 200px;
+}
+
+.vis-section h3 {
+  font-size: 0.85rem;
+  color: #aaf;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #334;
+  padding-bottom: 2px;
+}
+
+.main-panel {
+  width: 100%;
+}
+
+.panel-columns {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.panel-col {
+  min-width: 200px;
+  flex: 1;
+}
+
+.panel-col h3 {
+  font-size: 0.9rem;
+  color: #aff;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #334;
+  padding-bottom: 3px;
+}
+
+.fx-section {
+  margin-bottom: 10px;
+}
+
+.fx-section h4 {
+  font-size: 0.78rem;
+  color: #fa8;
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.row label {
+  font-size: 0.72rem;
+  color: #ccc;
+  min-width: 80px;
+  white-space: nowrap;
+}
+
+.slider {
+  flex: 1;
+  min-width: 80px;
+  max-width: 120px;
+  height: 4px;
+  accent-color: #7b5ea7;
+  cursor: pointer;
+}
+
+.slider-val {
+  font-size: 0.7rem;
+  color: #aaa;
+  min-width: 32px;
+  text-align: right;
+}
+
+.input-small {
+  width: 60px;
+  background: #222;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.8rem;
+}
+
+.input-chord {
+  width: 130px;
+  background: #222;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 0.75rem;
+  font-family: monospace;
+}
+
+.select-input {
+  background: #222;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.75rem;
+  flex: 1;
+  max-width: 160px;
+}
+
+input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: #7b5ea7;
+  cursor: pointer;
+}
+
+.ui-layer::-webkit-scrollbar {
+  width: 6px;
+}
+.ui-layer::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ui-layer::-webkit-scrollbar-thumb {
+  background: rgba(120, 80, 180, 0.5);
+  border-radius: 3px;
+}
+
+@media (max-width: 600px) {
+  .panel-columns {
+    flex-direction: column;
+  }
+  .panel-col {
+    min-width: unset;
+  }
+  .row label {
+    min-width: 70px;
+  }
+  .slider {
+    max-width: 90px;
+  }
+}

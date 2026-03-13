@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Arp Synth Sequencer"
+version = "1.0.0"
+id = "artifacts/arp-synth"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25024
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/arp-synth run dev"
+
+[services.env]
+PORT = "25024"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/arp-synth", "run", "build"]
+publicDir = "artifacts/arp-synth/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
