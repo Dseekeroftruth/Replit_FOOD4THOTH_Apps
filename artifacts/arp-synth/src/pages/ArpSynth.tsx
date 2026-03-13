@@ -112,6 +112,7 @@ export default function ArpSynth() {
   const chordNotesRef = useRef<string[]>(["C4", "E4", "G4", "B4"]);
 
   const [isStarted, setIsStarted] = useState(false);
+  const [isTransparent, setIsTransparent] = useState(false);
   const [isArpMuted, setIsArpMuted] = useState(false);
   const [warning, setWarning] = useState("");
   const [showVisControls, setShowVisControls] = useState(false);
@@ -905,10 +906,17 @@ export default function ArpSynth() {
           >
             {showVisControls ? "✖ Visuals" : "☰ Visuals"}
           </button>
+          <button
+            className={`btn-small btn-transparency ${isTransparent ? "btn-transparency--on" : ""}`}
+            onClick={() => setIsTransparent(v => !v)}
+            title="Toggle overlay transparency"
+          >
+            {isTransparent ? "◈ Opaque" : "◇ See-through"}
+          </button>
         </div>
 
         {showVisControls && (
-          <div className="panel vis-panel">
+          <div className={`panel vis-panel${isTransparent ? " panel--transparent" : ""}`}>
             <div className="vis-section">
               <h3>Fractal (Canvas 0)</h3>
               <SliderRow label="Spin Speed" min={0.05} max={10} step={0.05} value={spinSpeed} onChange={updateSpinSpeed} />
