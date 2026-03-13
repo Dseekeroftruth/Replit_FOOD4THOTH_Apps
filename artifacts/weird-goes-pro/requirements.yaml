@@ -1,0 +1,6 @@
+packages:
+  "leaflet": "Interactive mapping library for Civic Map component"
+  "@types/leaflet": "TypeScript definitions for leaflet"
+  "leaflet.markercluster": "Marker clustering plugin for leaflet maps"
+  "@types/leaflet.markercluster": "TypeScript definitions for leaflet.markercluster"
+  "lucide-react": "Beautiful consistent icons for the UI"

@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: civic
+    description: Civic map data
+  - name: story
+    description: Story nodes
+  - name: signals
+    description: Live signal feed
 paths:
   /healthz:
     get:
@@ -24,6 +29,51 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /civic:
+    get:
+      operationId: getCivicLocations
+      tags: [civic]
+      summary: Get civic locations
+      description: Returns civic map locations
+      responses:
+        "200":
+          description: List of civic locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CivicLocation"
+  /story:
+    get:
+      operationId: getStoryNodes
+      tags: [story]
+      summary: Get story nodes
+      description: Returns story adventure nodes
+      responses:
+        "200":
+          description: List of story nodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StoryNode"
+  /signals:
+    get:
+      operationId: getSignals
+      tags: [signals]
+      summary: Get live signals
+      description: Returns live signal data
+      responses:
+        "200":
+          description: List of live signals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveSignal"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +83,67 @@ components:
           type: string
       required:
         - status
-
+    CivicLocation:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [garden, vote]
+        name:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        desc:
+          type: string
+      required:
+        - id
+        - type
+        - name
+        - lat
+        - lng
+        - desc
+    StoryChoice:
+      type: object
+      properties:
+        label:
+          type: string
+        next:
+          type: string
+      required:
+        - label
+        - next
+    StoryNode:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoryChoice"
+      required:
+        - id
+        - text
+        - choices
+    LiveSignal:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        value:
+          type: number
+        timestamp:
+          type: string
+      required:
+        - id
+        - label
+        - value
+        - timestamp

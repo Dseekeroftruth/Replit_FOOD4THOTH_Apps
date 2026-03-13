@@ -14,3 +14,47 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns civic map locations
+ * @summary Get civic locations
+ */
+export const GetCivicLocationsResponseItem = zod.object({
+  id: zod.string(),
+  type: zod.enum(["garden", "vote"]),
+  name: zod.string(),
+  lat: zod.number(),
+  lng: zod.number(),
+  desc: zod.string(),
+});
+export const GetCivicLocationsResponse = zod.array(
+  GetCivicLocationsResponseItem,
+);
+
+/**
+ * Returns story adventure nodes
+ * @summary Get story nodes
+ */
+export const GetStoryNodesResponseItem = zod.object({
+  id: zod.string(),
+  text: zod.string(),
+  choices: zod.array(
+    zod.object({
+      label: zod.string(),
+      next: zod.string(),
+    }),
+  ),
+});
+export const GetStoryNodesResponse = zod.array(GetStoryNodesResponseItem);
+
+/**
+ * Returns live signal data
+ * @summary Get live signals
+ */
+export const GetSignalsResponseItem = zod.object({
+  id: zod.string(),
+  label: zod.string(),
+  value: zod.number(),
+  timestamp: zod.string(),
+});
+export const GetSignalsResponse = zod.array(GetSignalsResponseItem);

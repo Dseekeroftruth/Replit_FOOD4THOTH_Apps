@@ -8,3 +8,38 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type CivicLocationType =
+  (typeof CivicLocationType)[keyof typeof CivicLocationType];
+
+export const CivicLocationType = {
+  garden: "garden",
+  vote: "vote",
+} as const;
+
+export interface CivicLocation {
+  id: string;
+  type: CivicLocationType;
+  name: string;
+  lat: number;
+  lng: number;
+  desc: string;
+}
+
+export interface StoryChoice {
+  label: string;
+  next: string;
+}
+
+export interface StoryNode {
+  id: string;
+  text: string;
+  choices: StoryChoice[];
+}
+
+export interface LiveSignal {
+  id: string;
+  label: string;
+  value: number;
+  timestamp: string;
+}

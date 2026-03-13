@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Weird Goes Pro OS"
+version = "1.0.0"
+id = "artifacts/weird-goes-pro"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 24094
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/weird-goes-pro run dev"
+
+[services.env]
+PORT = "24094"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/weird-goes-pro", "run", "build"]
+publicDir = "artifacts/weird-goes-pro/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

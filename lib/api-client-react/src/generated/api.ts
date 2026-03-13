@@ -13,7 +13,12 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CivicLocation,
+  HealthStatus,
+  LiveSignal,
+  StoryNode,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
 import type { ErrorType } from "../custom-fetch";
@@ -92,6 +97,234 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns civic map locations
+ * @summary Get civic locations
+ */
+export const getGetCivicLocationsUrl = () => {
+  return `/api/civic`;
+};
+
+export const getCivicLocations = async (
+  options?: RequestInit,
+): Promise<CivicLocation[]> => {
+  return customFetch<CivicLocation[]>(getGetCivicLocationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCivicLocationsQueryKey = () => {
+  return [`/api/civic`] as const;
+};
+
+export const getGetCivicLocationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCivicLocations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCivicLocations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCivicLocationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCivicLocations>>
+  > = ({ signal }) => getCivicLocations({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCivicLocations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCivicLocationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCivicLocations>>
+>;
+export type GetCivicLocationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get civic locations
+ */
+
+export function useGetCivicLocations<
+  TData = Awaited<ReturnType<typeof getCivicLocations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCivicLocations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCivicLocationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns story adventure nodes
+ * @summary Get story nodes
+ */
+export const getGetStoryNodesUrl = () => {
+  return `/api/story`;
+};
+
+export const getStoryNodes = async (
+  options?: RequestInit,
+): Promise<StoryNode[]> => {
+  return customFetch<StoryNode[]>(getGetStoryNodesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStoryNodesQueryKey = () => {
+  return [`/api/story`] as const;
+};
+
+export const getGetStoryNodesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStoryNodes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStoryNodes>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStoryNodesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStoryNodes>>> = ({
+    signal,
+  }) => getStoryNodes({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStoryNodes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStoryNodesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStoryNodes>>
+>;
+export type GetStoryNodesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get story nodes
+ */
+
+export function useGetStoryNodes<
+  TData = Awaited<ReturnType<typeof getStoryNodes>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStoryNodes>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStoryNodesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns live signal data
+ * @summary Get live signals
+ */
+export const getGetSignalsUrl = () => {
+  return `/api/signals`;
+};
+
+export const getSignals = async (
+  options?: RequestInit,
+): Promise<LiveSignal[]> => {
+  return customFetch<LiveSignal[]>(getGetSignalsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSignalsQueryKey = () => {
+  return [`/api/signals`] as const;
+};
+
+export const getGetSignalsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSignals>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSignals>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSignalsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSignals>>> = ({
+    signal,
+  }) => getSignals({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSignals>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSignalsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSignals>>
+>;
+export type GetSignalsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get live signals
+ */
+
+export function useGetSignals<
+  TData = Awaited<ReturnType<typeof getSignals>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSignals>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSignalsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
