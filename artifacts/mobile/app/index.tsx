@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     gap: BODY_PAD,
   },
   display: {
-    backgroundColor: "#c4edd6",
+    backgroundColor: "#2c2c2c",
     borderRadius: 12,
     overflow: "hidden",
     justifyContent: "flex-end",
@@ -431,12 +431,12 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   displayText: {
-    color: "#1a1a2e",
+    color: "#ffffff",
     fontFamily: "Inter_700Bold",
     textAlign: "right",
   },
   displayTextResult: {
-    color: "#007744",
+    color: "#00ff99",
   },
   buttonsGrid: {
     flexDirection: "row",
