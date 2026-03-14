@@ -277,16 +277,31 @@ export default function Calculator() {
     }
   };
 
+  const fadeInImage = () => {
+    setShowImage(true);
+    imageOpacity.value = withTiming(1, { duration: 500 });
+  };
+
   const handleAction = useCallback(
     (action: string) => {
-      fadeOutImage();
-
       if (action === "clear") {
-        setExpression("0");
-        setClearLabel((prev) => (prev === "C" ? "AC" : "C"));
-        setIsResult(false);
+        if (clearLabel === "AC") {
+          // Full reset — restore the face
+          setExpression("0");
+          setIsResult(false);
+          setClearLabel("C");
+          fadeInImage();
+        } else {
+          // First C press — just clear, face fades if still visible
+          fadeOutImage();
+          setExpression("0");
+          setIsResult(false);
+          setClearLabel("AC");
+        }
         return;
       }
+
+      fadeOutImage();
       if (action === "del") {
         setExpression((p) => (p.length <= 1 ? "0" : p.slice(0, -1)));
         setClearLabel("C");
