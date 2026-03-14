@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +37,10 @@ const GRID_COLS = 4;
 
 const BUTTON_SIZE =
   (MAX_CALC_WIDTH - CALC_BORDER * 2 - BODY_PAD * 2 - BUTTON_GAP * (GRID_COLS - 1)) / GRID_COLS;
+
+// Inner display dimensions (inside both the border ring and body padding)
+const DISPLAY_WIDTH = MAX_CALC_WIDTH - CALC_BORDER * 2 - BODY_PAD * 2;
+const DISPLAY_HEIGHT = BUTTON_SIZE * 1.45;
 
 type ButtonConfig = {
   label: string;
@@ -77,6 +82,92 @@ const BUTTONS: ButtonConfig[] = [
 
   { label: "=", type: "equals", action: "equals", span: 4 },
 ];
+
+/**
+ * Code-drawn face for the calculator display.
+ * Matches the reference: mint-green background, two tall oval eyes, gentle smile arc.
+ * Fades out on first button press via the parent Animated.View.
+ */
+function FaceDisplay({ style }: { style?: ViewStyle }) {
+  const w = DISPLAY_WIDTH;
+  const h = DISPLAY_HEIGHT;
+
+  const eyeW = Math.round(w * 0.09);
+  const eyeH = Math.round(h * 0.40);
+  const eyeTop = h * 0.10;
+  const leftEyeLeft = w * 0.28 - eyeW / 2;
+  const rightEyeLeft = w * 0.72 - eyeW / 2;
+
+  // Smile: overflow-hidden container clips a circle so only the bottom arc
+  // (the actual smile curve) is visible. Circle diameter = container width.
+  // circleTopOffset = -(D - containerH) pushes the circle UP so its bottom
+  // arc curves down through the container, creating a smile shape.
+  const smileW = w * 0.34;
+  const smileContainerH = Math.round(smileW * 0.22);
+  const smileLeft = w / 2 - smileW / 2;
+  const smileTop = h * 0.63;
+  const circleTopOffset = -(smileW - smileContainerH);
+
+  return (
+    <View
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: "#c4edd6", overflow: "hidden" },
+        style,
+      ]}
+    >
+      {/* Left eye */}
+      <View
+        style={{
+          position: "absolute",
+          left: leftEyeLeft,
+          top: eyeTop,
+          width: eyeW,
+          height: eyeH,
+          borderRadius: eyeW,
+          backgroundColor: "#1a1a1a",
+        }}
+      />
+      {/* Right eye */}
+      <View
+        style={{
+          position: "absolute",
+          left: rightEyeLeft,
+          top: eyeTop,
+          width: eyeW,
+          height: eyeH,
+          borderRadius: eyeW,
+          backgroundColor: "#1a1a1a",
+        }}
+      />
+      {/* Smile — overflow:hidden clips the full circle to reveal only the top arc */}
+      <View
+        style={{
+          position: "absolute",
+          left: smileLeft,
+          top: smileTop,
+          width: smileW,
+          height: smileContainerH,
+          overflow: "hidden",
+        }}
+      >
+        <View
+          style={{
+            position: "absolute",
+            top: circleTopOffset,
+            left: 0,
+            width: smileW,
+            height: smileW,
+            borderRadius: smileW / 2,
+            borderWidth: 2.5,
+            borderColor: "#2a2a2a",
+            backgroundColor: "transparent",
+          }}
+        />
+      </View>
+    </View>
+  );
+}
 
 function evaluate(expr: string): number {
   const clean = expr
@@ -233,9 +324,6 @@ export default function Calculator() {
     b.action === "clear" ? { ...b, label: clearLabel } : b
   );
 
-  // Display is tall enough to show the face fully, contained without cropping
-  const DISPLAY_HEIGHT = BUTTON_SIZE * 1.5;
-
   return (
     <View style={styles.root}>
       {/* Background image anchored to bottom — shows the colorful sides & bottom */}
@@ -276,19 +364,10 @@ export default function Calculator() {
             <View style={styles.calcInterior}>
               {/* Display */}
               <View style={[styles.display, { height: DISPLAY_HEIGHT }]}>
+                {/* Code-drawn face — fades out on first button press */}
                 {showImage && (
-                  <Animated.View
-                    style={[
-                      StyleSheet.absoluteFill,
-                      imageAnimStyle,
-                      styles.displayImageWrapper,
-                    ]}
-                  >
-                    <Image
-                      source={require("../assets/images/IMG_8154.png")}
-                      style={styles.displayImage}
-                      resizeMode="contain"
-                    />
+                  <Animated.View style={[StyleSheet.absoluteFill, imageAnimStyle]}>
+                    <FaceDisplay />
                   </Animated.View>
                 )}
                 {(!showImage || expression !== "0") && (
@@ -344,20 +423,12 @@ const styles = StyleSheet.create({
     gap: BODY_PAD,
   },
   display: {
-    backgroundColor: "#c8f0d8",
+    backgroundColor: "#c4edd6",
     borderRadius: 12,
     overflow: "hidden",
     justifyContent: "flex-end",
     alignItems: "flex-end",
     padding: 8,
-  },
-  displayImageWrapper: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  displayImage: {
-    width: "80%",
-    height: "80%",
   },
   displayText: {
     color: "#1a1a2e",

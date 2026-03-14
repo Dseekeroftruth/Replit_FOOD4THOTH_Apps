@@ -11,12 +11,13 @@ import { LinearGradient } from "expo-linear-gradient";
 
 const RAINBOW_STOPS: [string, ...string[]] = [
   "#ff0000",
-  "#ff8800",
-  "#ffff00",
-  "#00ff44",
-  "#00aaff",
-  "#8800ff",
-  "#ff00cc",
+  "#ff6600",
+  "#ffee00",
+  "#00ff00",
+  "#00ffff",
+  "#0055ff",
+  "#cc00ff",
+  "#ff00aa",
   "#ff0000",
 ];
 
