@@ -6,6 +6,9 @@
   "scripts": {
     "hello": "tsx ./src/hello.ts",
     "seedRevenueCat": "tsx ./src/seedRevenueCat.ts",
+    "updateDonationTiers": "tsx ./src/updateDonationTiers.ts",
+    "swapPackageProducts": "tsx ./src/swapPackageProducts.ts",
+    "checkPackages": "tsx ./src/checkPackages.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
