@@ -21,7 +21,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { RainbowGlowBorder, RainbowBody } from "@/components/RainbowGlowBorder";
+import { RainbowGlowBorder, RainbowBody, computeGradientSize } from "@/components/RainbowGlowBorder";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -223,6 +223,11 @@ function CalcButton({
   const buttonHeight = BUTTON_SIZE * 0.68;
   const isSmall = config.type === "function" || config.label === "DEL";
 
+  // Size the gradient square to just cover this button's diagonal.
+  // This ensures the FULL rainbow spectrum spans the visible border area
+  // instead of showing only one hue from a 1200px-wide gradient.
+  const btnGradientSize = computeGradientSize(buttonWidth, buttonHeight);
+
   return (
     <AnimatedPressable onPress={handlePress} style={animStyle}>
       {/* Layer 3: each button has its OWN rainbow glowing border */}
@@ -230,6 +235,8 @@ function CalcButton({
         borderWidth={btnBorderWidth}
         borderRadius={btnBorderRadius}
         duration={2500}
+        gradientSize={btnGradientSize}
+        cycles={3}
         style={{ width: buttonWidth, height: buttonHeight }}
         innerStyle={{ backgroundColor: "#1c1c1c" }}
       >

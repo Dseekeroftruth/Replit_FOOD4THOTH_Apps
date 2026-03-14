@@ -9,7 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 
-const RAINBOW_STOPS: [string, ...string[]] = [
+const BASE_RAINBOW: string[] = [
   "#ff0000",
   "#ff6600",
   "#ffee00",
@@ -18,17 +18,32 @@ const RAINBOW_STOPS: [string, ...string[]] = [
   "#0055ff",
   "#cc00ff",
   "#ff00aa",
-  "#ff0000",
 ];
 
+/** Build a gradient color array with `cycles` full rainbow loops (seamlessly repeating). */
+function buildRainbowStops(cycles: number): [string, ...string[]] {
+  const stops: string[] = [];
+  for (let i = 0; i < cycles; i++) {
+    stops.push(...BASE_RAINBOW);
+  }
+  stops.push(BASE_RAINBOW[0]); // close the loop
+  return stops as [string, ...string[]];
+}
+
 /**
- * A square Animated.View centered on the parent, large enough so that
- * when rotating, no corner of the parent is ever uncovered.
+ * Compute the minimum square gradient size needed to cover all corners of a
+ * w×h element at any rotation angle, with a 30% safety margin.
+ * The minimum is the element's diagonal × 1.3.
  *
- * Required size: any square whose half-edge >= parent's half-diagonal.
- * We use a fixed 1200px square which covers any element on screen.
+ * WHY THIS MATTERS FOR COLOR RICHNESS:
+ * A 1200px gradient on a 90px button means the border sees only 90/1200 = 7.5%
+ * of the color spectrum → mostly one hue.
+ * A 140px gradient on a 90px button means the border spans 90/140 = 64%
+ * of the spectrum → rich, full-spectrum rainbow visible!
  */
-const GRADIENT_SQ = 1200;
+export function computeGradientSize(w: number, h: number): number {
+  return Math.ceil(Math.sqrt(w * w + h * h) * 1.3);
+}
 
 type RainbowBorderProps = {
   children: React.ReactNode;
@@ -37,6 +52,14 @@ type RainbowBorderProps = {
   borderWidth?: number;
   borderRadius?: number;
   duration?: number;
+  /** Override gradient square size. Defaults to 1200 (safe for any element). */
+  gradientSize?: number;
+  /**
+   * How many full rainbow cycles the gradient contains.
+   * More cycles = all spectrum colors visible simultaneously on small elements.
+   * Default 1 for large elements (calculator body/border), 3+ for buttons.
+   */
+  cycles?: number;
 };
 
 export function RainbowGlowBorder({
@@ -46,6 +69,8 @@ export function RainbowGlowBorder({
   borderWidth = 4,
   borderRadius = 12,
   duration = 3000,
+  gradientSize = 1200,
+  cycles = 1,
 }: RainbowBorderProps) {
   const rotation = useSharedValue(0);
 
@@ -61,32 +86,33 @@ export function RainbowGlowBorder({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
+  const gs = gradientSize;
+  const rainbowColors = buildRainbowStops(cycles);
+
   return (
     <View style={[{ borderRadius, overflow: "hidden" }, style]}>
-      {/* Centered square gradient — large enough to cover all corners at any rotation */}
       <Animated.View
         style={[
           {
             position: "absolute",
-            width: GRADIENT_SQ,
-            height: GRADIENT_SQ,
+            width: gs,
+            height: gs,
             left: "50%",
             top: "50%",
-            marginLeft: -GRADIENT_SQ / 2,
-            marginTop: -GRADIENT_SQ / 2,
+            marginLeft: -gs / 2,
+            marginTop: -gs / 2,
           },
           rotateStyle,
         ]}
       >
         <LinearGradient
-          colors={RAINBOW_STOPS}
+          colors={rainbowColors}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
 
-      {/* Inner view — offset by borderWidth to reveal the gradient ring */}
       <View
         style={[
           {
@@ -109,17 +135,17 @@ type RainbowBodyProps = {
   style?: ViewStyle | ViewStyle[];
   borderRadius?: number;
   duration?: number;
+  gradientSize?: number;
+  cycles?: number;
 };
 
-/**
- * Full rainbow gradient fill — the entire interior is the rotating rainbow.
- * Uses the same centered-square approach for seamless rotation.
- */
 export function RainbowBody({
   children,
   style,
   borderRadius = 16,
   duration = 4000,
+  gradientSize = 1200,
+  cycles = 1,
 }: RainbowBodyProps) {
   const rotation = useSharedValue(0);
 
@@ -135,24 +161,27 @@ export function RainbowBody({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
+  const gs = gradientSize;
+  const rainbowColors = buildRainbowStops(cycles);
+
   return (
     <View style={[{ borderRadius, overflow: "hidden" }, style]}>
       <Animated.View
         style={[
           {
             position: "absolute",
-            width: GRADIENT_SQ,
-            height: GRADIENT_SQ,
+            width: gs,
+            height: gs,
             left: "50%",
             top: "50%",
-            marginLeft: -GRADIENT_SQ / 2,
-            marginTop: -GRADIENT_SQ / 2,
+            marginLeft: -gs / 2,
+            marginTop: -gs / 2,
           },
           rotateStyle,
         ]}
       >
         <LinearGradient
-          colors={RAINBOW_STOPS}
+          colors={rainbowColors}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
