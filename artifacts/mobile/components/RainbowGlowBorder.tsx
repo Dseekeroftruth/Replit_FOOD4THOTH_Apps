@@ -20,6 +20,15 @@ const RAINBOW_STOPS: [string, ...string[]] = [
   "#ff0000",
 ];
 
+/**
+ * A square Animated.View centered on the parent, large enough so that
+ * when rotating, no corner of the parent is ever uncovered.
+ *
+ * Required size: any square whose half-edge >= parent's half-diagonal.
+ * We use a fixed 1200px square which covers any element on screen.
+ */
+const GRADIENT_SQ = 1200;
+
 type RainbowBorderProps = {
   children: React.ReactNode;
   style?: ViewStyle | ViewStyle[];
@@ -29,10 +38,6 @@ type RainbowBorderProps = {
   duration?: number;
 };
 
-/**
- * Wraps children with an animated rotating rainbow ring border.
- * The gradient spins continuously, the inner area clips to show only the border ring.
- */
 export function RainbowGlowBorder({
   children,
   style,
@@ -56,14 +61,19 @@ export function RainbowGlowBorder({
   }));
 
   return (
-    <View
-      style={[{ borderRadius, overflow: "hidden" }, style]}
-    >
-      {/* Spinning rainbow gradient — oversized so rotation looks smooth */}
+    <View style={[{ borderRadius, overflow: "hidden" }, style]}>
+      {/* Centered square gradient — large enough to cover all corners at any rotation */}
       <Animated.View
         style={[
-          StyleSheet.absoluteFill,
-          { top: -80, left: -80, right: -80, bottom: -80 },
+          {
+            position: "absolute",
+            width: GRADIENT_SQ,
+            height: GRADIENT_SQ,
+            left: "50%",
+            top: "50%",
+            marginLeft: -GRADIENT_SQ / 2,
+            marginTop: -GRADIENT_SQ / 2,
+          },
           rotateStyle,
         ]}
       >
@@ -75,7 +85,7 @@ export function RainbowGlowBorder({
         />
       </Animated.View>
 
-      {/* Inner panel — the border ring is what shows between this and the outer edge */}
+      {/* Inner view — offset by borderWidth to reveal the gradient ring */}
       <View
         style={[
           {
@@ -101,8 +111,8 @@ type RainbowBodyProps = {
 };
 
 /**
- * Full rainbow gradient BACKGROUND — the whole interior is the animated rainbow.
- * No border ring — just the spinning gradient fill.
+ * Full rainbow gradient fill — the entire interior is the rotating rainbow.
+ * Uses the same centered-square approach for seamless rotation.
  */
 export function RainbowBody({
   children,
@@ -128,8 +138,15 @@ export function RainbowBody({
     <View style={[{ borderRadius, overflow: "hidden" }, style]}>
       <Animated.View
         style={[
-          StyleSheet.absoluteFill,
-          { top: -120, left: -120, right: -120, bottom: -120 },
+          {
+            position: "absolute",
+            width: GRADIENT_SQ,
+            height: GRADIENT_SQ,
+            left: "50%",
+            top: "50%",
+            marginLeft: -GRADIENT_SQ / 2,
+            marginTop: -GRADIENT_SQ / 2,
+          },
           rotateStyle,
         ]}
       >
