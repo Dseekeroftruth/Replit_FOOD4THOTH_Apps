@@ -23,7 +23,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { RainbowGlowBorder, RainbowBody, computeGradientSize } from "@/components/RainbowGlowBorder";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const MAX_CALC_WIDTH = Math.min(SCREEN_WIDTH - 24, 420);
 
@@ -333,10 +333,10 @@ export default function Calculator() {
 
   return (
     <View style={styles.root}>
-      {/* Background image anchored to bottom — shows the colorful sides & bottom */}
+      {/* Background image — covers full screen at any orientation */}
       <Image
         source={require("../assets/images/17background.png")}
-        style={[styles.bgImage, { width: SCREEN_WIDTH, height: SCREEN_HEIGHT + 300 }]}
+        style={StyleSheet.absoluteFill}
         resizeMode="cover"
       />
 
@@ -413,11 +413,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#0d0d1a",
     overflow: "hidden",
-  },
-  bgImage: {
-    position: "absolute",
-    left: 0,
-    bottom: 0,
   },
   container: {
     flexGrow: 1,
