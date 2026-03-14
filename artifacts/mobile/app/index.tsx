@@ -1,6 +1,8 @@
 import React, { useCallback, useState } from "react";
 import {
   Dimensions,
+  Image,
+  ImageBackground,
   Platform,
   Pressable,
   ScrollView,
@@ -19,17 +21,18 @@ import Animated, {
   withTiming,
   Easing,
 } from "react-native-reanimated";
-
-import Colors from "@/constants/colors";
 import { RainbowGlowBorder } from "@/components/RainbowGlowBorder";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-const BUTTON_GAP = 10;
-const GRID_PADDING = 14;
+const BUTTON_GAP = 8;
+const GRID_PADDING = 12;
+const CALC_PADDING = 10;
 const GRID_COLS = 4;
+const MAX_CALC_WIDTH = Math.min(SCREEN_WIDTH, 480);
 const BUTTON_SIZE =
-  (SCREEN_WIDTH - GRID_PADDING * 2 - BUTTON_GAP * (GRID_COLS - 1)) / GRID_COLS;
+  (MAX_CALC_WIDTH - CALC_PADDING * 2 - GRID_PADDING * 2 - BUTTON_GAP * (GRID_COLS - 1)) /
+  GRID_COLS;
 
 type ButtonConfig = {
   label: string;
@@ -47,22 +50,22 @@ const BUTTONS: ButtonConfig[] = [
   { label: "sin", type: "function", action: "append:sin(" },
   { label: "cos", type: "function", action: "append:cos(" },
   { label: "tan", type: "function", action: "append:tan(" },
-  { label: "x²", type: "function", action: "append:^2" },
+  { label: "^", type: "operator", action: "append:^" },
 
   { label: "7", type: "number", action: "append:7" },
   { label: "8", type: "number", action: "append:8" },
   { label: "9", type: "number", action: "append:9" },
-  { label: "÷", type: "operator", action: "append:/" },
+  { label: "/", type: "operator", action: "append:/" },
 
   { label: "4", type: "number", action: "append:4" },
   { label: "5", type: "number", action: "append:5" },
   { label: "6", type: "number", action: "append:6" },
-  { label: "×", type: "operator", action: "append:*" },
+  { label: "*", type: "operator", action: "append:*" },
 
   { label: "1", type: "number", action: "append:1" },
   { label: "2", type: "number", action: "append:2" },
   { label: "3", type: "number", action: "append:3" },
-  { label: "−", type: "operator", action: "append:-" },
+  { label: "-", type: "operator", action: "append:-" },
 
   { label: "0", type: "number", action: "append:0" },
   { label: ".", type: "number", action: "append:." },
@@ -74,7 +77,7 @@ const BUTTONS: ButtonConfig[] = [
 
 function evaluate(expr: string): number {
   const clean = expr
-    .replace(/√/g, "Math.sqrt")
+    .replace(/sqrt\(/g, "Math.sqrt(")
     .replace(/sin\(/g, "Math.sin(")
     .replace(/cos\(/g, "Math.cos(")
     .replace(/tan\(/g, "Math.tan(")
@@ -100,15 +103,21 @@ function CalcButton({
   onPress: (action: string) => void;
 }) {
   const scale = useSharedValue(1);
+  const brightness = useSharedValue(1);
 
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
+    opacity: brightness.value,
   }));
 
   const handlePress = () => {
     scale.value = withSequence(
-      withTiming(0.88, { duration: 80, easing: Easing.out(Easing.quad) }),
-      withSpring(1, { damping: 12, stiffness: 300 })
+      withTiming(0.88, { duration: 70, easing: Easing.out(Easing.quad) }),
+      withSpring(1, { damping: 10, stiffness: 280 })
+    );
+    brightness.value = withSequence(
+      withTiming(0.7, { duration: 70 }),
+      withTiming(1, { duration: 150 })
     );
     if (Platform.OS !== "web") {
       Haptics.impactAsync(
@@ -120,14 +129,12 @@ function CalcButton({
     onPress(config.action);
   };
 
-  const isEquals = config.type === "equals";
-  const isOperator = config.type === "operator";
-  const isFunction = config.type === "function";
-  const isClear = config.type === "clear";
-
   const buttonWidth = config.span
     ? BUTTON_SIZE * config.span + BUTTON_GAP * (config.span - 1)
     : BUTTON_SIZE;
+
+  const isSmallText =
+    config.type === "function" || config.label === "DEL";
 
   return (
     <AnimatedPressable
@@ -136,34 +143,25 @@ function CalcButton({
         animStyle,
         {
           width: buttonWidth,
-          height: BUTTON_SIZE * 0.78,
-          borderRadius: 14,
-          overflow: "visible",
+          height: BUTTON_SIZE * 0.75,
+          borderRadius: 10,
+          overflow: "hidden",
         },
       ]}
     >
       <RainbowGlowBorder
-        style={styles.buttonInner}
-        innerStyle={[
-          styles.buttonContent,
-          isEquals && styles.buttonEquals,
-          isOperator && styles.buttonOperator,
-          isFunction && styles.buttonFunction,
-          isClear && styles.buttonClear,
-        ]}
-        borderWidth={isEquals ? 2 : 1.5}
-        borderRadius={14}
-        animate={isEquals || isOperator}
+        style={{ flex: 1 }}
+        innerStyle={styles.buttonInner}
+        borderWidth={3}
+        borderRadius={10}
       >
-        <Text
-          style={[
-            styles.buttonText,
-            isFunction && styles.buttonTextSmall,
-            isEquals && styles.buttonTextEquals,
-          ]}
-        >
-          {config.label}
-        </Text>
+        <View style={styles.buttonDarkOverlay}>
+          <Text
+            style={[styles.buttonText, isSmallText && styles.buttonTextSmall]}
+          >
+            {config.label}
+          </Text>
+        </View>
       </RainbowGlowBorder>
     </AnimatedPressable>
   );
@@ -172,36 +170,42 @@ function CalcButton({
 export default function Calculator() {
   const [expression, setExpression] = useState("0");
   const [isResult, setIsResult] = useState(false);
-  const [prevExpression, setPrevExpression] = useState("");
+  const [showImage, setShowImage] = useState(true);
+  const [clearLabel, setClearLabel] = useState<"C" | "AC">("C");
   const insets = useSafeAreaInsets();
+  const imageOpacity = useSharedValue(1);
 
-  const displayScale = useSharedValue(1);
-
-  const displayAnimStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: displayScale.value }],
+  const imageAnimStyle = useAnimatedStyle(() => ({
+    opacity: imageOpacity.value,
   }));
 
-  const flashDisplay = () => {
-    displayScale.value = withSequence(
-      withTiming(0.97, { duration: 60 }),
-      withSpring(1, { damping: 8, stiffness: 200 })
-    );
+  const fadeOutImage = () => {
+    if (showImage) {
+      imageOpacity.value = withTiming(0, { duration: 1000 });
+      setTimeout(() => setShowImage(false), 1000);
+    }
   };
 
   const handleAction = useCallback(
     (action: string) => {
+      fadeOutImage();
+
       if (action === "clear") {
-        setExpression("0");
-        setPrevExpression("");
-        setIsResult(false);
+        if (clearLabel === "C") {
+          setExpression("0");
+          setClearLabel("AC");
+          setIsResult(false);
+        } else {
+          setExpression("0");
+          setClearLabel("C");
+          setIsResult(false);
+        }
         return;
       }
 
       if (action === "del") {
-        setExpression((prev) => {
-          if (prev.length <= 1) return "0";
-          return prev.slice(0, -1);
-        });
+        setExpression((prev) => (prev.length <= 1 ? "0" : prev.slice(0, -1)));
+        setClearLabel("C");
         setIsResult(false);
         return;
       }
@@ -210,12 +214,10 @@ export default function Calculator() {
         try {
           const result = evaluate(expression);
           const formatted = formatResult(result);
-          setPrevExpression(expression + " =");
           setExpression(formatted);
           setIsResult(true);
-          flashDisplay();
+          setClearLabel("C");
         } catch {
-          setPrevExpression(expression);
           setExpression("Error");
           setIsResult(true);
         }
@@ -224,11 +226,11 @@ export default function Calculator() {
 
       if (action.startsWith("append:")) {
         const char = action.slice(7);
+        setClearLabel("C");
         setExpression((prev) => {
-          if (prev === "0" && char !== "." && !/[+\-*/^]/.test(char)) {
-            return char;
-          }
-          if (isResult && /[+\-*/^]/.test(char)) {
+          const isOp = /^[+\-*/^]$/.test(char);
+          if (prev === "0" && !isOp && char !== ".") return char;
+          if (isResult && isOp) {
             setIsResult(false);
             return prev + char;
           }
@@ -240,7 +242,7 @@ export default function Calculator() {
         });
       }
     },
-    [expression, isResult]
+    [expression, isResult, clearLabel, showImage]
   );
 
   const displayFontSize =
@@ -250,171 +252,153 @@ export default function Calculator() {
       ? 28
       : expression.length > 7
       ? 36
-      : 48;
+      : 46;
 
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
 
+  const BUTTONS_WITH_CLEAR = BUTTONS.map((b) =>
+    b.action === "clear" ? { ...b, label: clearLabel } : b
+  );
+
   return (
-    <View
-      style={[
-        styles.container,
-        { paddingTop: topInset + 12, paddingBottom: bottomInset + 8 },
-      ]}
+    <ImageBackground
+      source={require("../assets/images/17background.png")}
+      style={styles.background}
+      resizeMode="cover"
     >
       <StatusBar barStyle="light-content" />
-
-      <View style={styles.titleRow}>
-        <Text style={styles.appTitle}>GLO-CALCULATO</Text>
-      </View>
-
-      <View style={styles.displayWrapper}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[
+          styles.container,
+          { paddingTop: topInset + 8, paddingBottom: bottomInset + 8 },
+        ]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <RainbowGlowBorder
-          style={styles.displayOuter}
-          innerStyle={styles.displayInner}
-          borderWidth={3}
-          borderRadius={20}
-          animate
+          style={styles.calculatorOuter}
+          innerStyle={styles.calculatorInner}
+          borderWidth={5}
+          borderRadius={14}
         >
-          <View style={styles.displayContent}>
-            {prevExpression ? (
-              <Text style={styles.prevExpression} numberOfLines={1}>
-                {prevExpression}
-              </Text>
-            ) : null}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.displayScrollContent}
-            >
-              <Animated.Text
+          <View style={styles.displayWrapper}>
+            <View style={styles.display}>
+              {showImage && (
+                <Animated.View
+                  style={[StyleSheet.absoluteFill, imageAnimStyle]}
+                >
+                  <Image
+                    source={require("../assets/images/IMG_8154.png")}
+                    style={styles.displayImage}
+                    resizeMode="cover"
+                  />
+                </Animated.View>
+              )}
+              <Text
                 style={[
                   styles.displayText,
                   { fontSize: displayFontSize },
-                  displayAnimStyle,
                   isResult && styles.displayTextResult,
                 ]}
-                numberOfLines={1}
+                numberOfLines={2}
                 adjustsFontSizeToFit
               >
                 {expression}
-              </Animated.Text>
-            </ScrollView>
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.buttonsGrid}>
+            {BUTTONS_WITH_CLEAR.map((btn, i) => (
+              <CalcButton key={i} config={btn} onPress={handleAction} />
+            ))}
           </View>
         </RainbowGlowBorder>
-      </View>
 
-      <View style={styles.buttonsGrid}>
-        {BUTTONS.map((btn, i) => (
-          <CalcButton key={i} config={btn} onPress={handleAction} />
-        ))}
-      </View>
-
-      <Text style={styles.credit}>by De&apos;Jahn Bell | FOOD4THOTH</Text>
-    </View>
+        <Text style={styles.credit}>© 2024 De&apos;Jahn Bell | FOOD4THOTH</Text>
+      </ScrollView>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  background: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: "#2e3b4e",
+  },
+  container: {
+    flexGrow: 1,
     paddingHorizontal: GRID_PADDING,
-  },
-  titleRow: {
+    justifyContent: "center",
     alignItems: "center",
-    marginBottom: 10,
   },
-  appTitle: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 18,
-    letterSpacing: 4,
-    color: Colors.textSecondary,
-    textTransform: "uppercase",
+  calculatorOuter: {
+    width: MAX_CALC_WIDTH,
+  },
+  calculatorInner: {
+    backgroundColor: "#1a1a1a",
+    borderRadius: 11,
+    padding: 10,
+    gap: 10,
   },
   displayWrapper: {
-    marginBottom: 16,
-  },
-  displayOuter: {
     width: "100%",
   },
-  displayInner: {
-    borderRadius: 18,
-    backgroundColor: Colors.display,
-    minHeight: 110,
-    padding: 16,
+  display: {
+    minHeight: 80,
+    backgroundColor: "#2c2c2c",
+    borderRadius: 10,
+    overflow: "hidden",
+    padding: 10,
     justifyContent: "flex-end",
+    alignItems: "flex-end",
   },
-  displayContent: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  displayScrollContent: {
-    flexGrow: 1,
-    justifyContent: "flex-end",
-    alignItems: "center",
-  },
-  prevExpression: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.textMuted,
-    textAlign: "right",
-    marginBottom: 4,
+  displayImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 10,
   },
   displayText: {
+    color: "#ffffff",
     fontFamily: "Inter_700Bold",
-    color: Colors.text,
     textAlign: "right",
   },
   displayTextResult: {
-    color: Colors.accent,
+    color: "#00ff99",
   },
   buttonsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: BUTTON_GAP,
-    justifyContent: "flex-start",
   },
   buttonInner: {
     flex: 1,
+    borderRadius: 7,
+    overflow: "hidden",
   },
-  buttonContent: {
+  buttonDarkOverlay: {
     flex: 1,
-    backgroundColor: Colors.buttonDark,
+    margin: 4,
+    backgroundColor: "#2c2c2c",
+    borderRadius: 6,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
-  },
-  buttonEquals: {
-    backgroundColor: "#001a3a",
-  },
-  buttonOperator: {
-    backgroundColor: "#1a1a2e",
-  },
-  buttonFunction: {
-    backgroundColor: "#0d1f1a",
-  },
-  buttonClear: {
-    backgroundColor: "#2a0f0f",
   },
   buttonText: {
+    color: "#ffffff",
     fontFamily: "Inter_600SemiBold",
     fontSize: 20,
-    color: Colors.text,
   },
   buttonTextSmall: {
     fontSize: 15,
-    color: Colors.accent,
-  },
-  buttonTextEquals: {
-    color: "#5aafff",
-    fontSize: 26,
   },
   credit: {
+    color: "rgba(255,255,255,0.4)",
     fontFamily: "Inter_400Regular",
     fontSize: 11,
-    color: Colors.textMuted,
     textAlign: "center",
-    marginTop: 10,
+    marginTop: 8,
   },
 });

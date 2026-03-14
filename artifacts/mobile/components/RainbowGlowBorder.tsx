@@ -1,22 +1,19 @@
 import React, { useEffect } from "react";
-import { StyleSheet, View, ViewStyle } from "react-native";
+import { View, ViewStyle } from "react-native";
 import Animated, {
   Easing,
-  interpolateColor,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
 
-const RAINBOW = [
+const RAINBOW_STOPS: [string, ...string[]] = [
   "#ff4545",
   "#ff9000",
-  "#ffff00",
   "#00ff99",
   "#006aff",
-  "#9b00ff",
   "#ff0095",
   "#ff4545",
 ];
@@ -27,64 +24,59 @@ type Props = {
   innerStyle?: ViewStyle | ViewStyle[];
   borderWidth?: number;
   borderRadius?: number;
-  animate?: boolean;
 };
 
 export function RainbowGlowBorder({
   children,
   style,
   innerStyle,
-  borderWidth = 2,
+  borderWidth = 3,
   borderRadius = 12,
-  animate = false,
 }: Props) {
-  const progress = useSharedValue(0);
+  const rotation = useSharedValue(0);
 
   useEffect(() => {
-    if (animate) {
-      progress.value = withRepeat(
-        withTiming(1, { duration: 4000, easing: Easing.linear }),
-        -1,
-        false
-      );
-    } else {
-      progress.value = 0;
-    }
-  }, [animate]);
-
-  const segments = RAINBOW.length - 1;
-
-  const borderColor = useDerivedValue(() => {
-    const scaled = progress.value * segments;
-    const index = Math.floor(scaled) % segments;
-    const local = scaled - Math.floor(scaled);
-
-    return interpolateColor(
-      local,
-      [0, 1],
-      [RAINBOW[index], RAINBOW[index + 1]]
+    rotation.value = withRepeat(
+      withTiming(360, { duration: 4000, easing: Easing.linear }),
+      -1,
+      false
     );
-  });
+  }, []);
 
-  const animBorderStyle = useAnimatedStyle(() => ({
-    borderColor: animate ? borderColor.value : "#333",
-    boxShadow: animate
-      ? `0px 0px 14px 2px ${borderColor.value}`
-      : "none",
+  const outerStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
   return (
-    <Animated.View
+    <View
       style={[
         {
-          borderWidth,
           borderRadius,
-          overflow: "visible",
+          overflow: "hidden",
+          padding: borderWidth,
         },
-        animBorderStyle,
         style,
       ]}
     >
+      <Animated.View
+        style={[
+          outerStyle,
+          {
+            position: "absolute",
+            top: -50,
+            left: -50,
+            right: -50,
+            bottom: -50,
+          },
+        ]}
+      >
+        <LinearGradient
+          colors={RAINBOW_STOPS}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ flex: 1 }}
+        />
+      </Animated.View>
       <View
         style={[
           {
@@ -97,6 +89,6 @@ export function RainbowGlowBorder({
       >
         {children}
       </View>
-    </Animated.View>
+    </View>
   );
 }
