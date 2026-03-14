@@ -1,4 +1,6 @@
 import React, { useCallback, useState } from "react";
+import { useRouter } from "expo-router";
+import { useSubscription } from "@/lib/revenuecat";
 import {
   Dimensions,
   Image,
@@ -257,6 +259,39 @@ function CalcButton({
   );
 }
 
+function DonationButton() {
+  const router = useRouter();
+  const { isSupporter } = useSubscription();
+  return (
+    <Pressable
+      style={donationStyles.btn}
+      onPress={() => router.push("/donate")}
+    >
+      <Text style={donationStyles.medal}>🏅</Text>
+      <Text style={donationStyles.txt}>
+        {isSupporter ? "V.I.P. Donor" : "Support Glo-CALCULATO"}
+      </Text>
+    </Pressable>
+  );
+}
+
+const donationStyles = StyleSheet.create({
+  btn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(30,30,30,0.85)",
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: "#333",
+  },
+  medal: { fontSize: 18 },
+  txt: { color: "#ccc", fontSize: 14, fontWeight: "600" },
+});
+
 export default function Calculator() {
   const [expression, setExpression] = useState("0");
   const [isResult, setIsResult] = useState(false);
@@ -419,6 +454,9 @@ export default function Calculator() {
             </View>
           </RainbowBody>
         </RainbowGlowBorder>
+
+        {/* Donation button */}
+        <DonationButton />
 
         <Text style={styles.credit}>© 2024 De&apos;Jahn Bell | FOOD4THOTH</Text>
       </ScrollView>
