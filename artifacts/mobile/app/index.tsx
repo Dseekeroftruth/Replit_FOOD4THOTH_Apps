@@ -2,7 +2,6 @@ import React, { useCallback, useState } from "react";
 import {
   Dimensions,
   Image,
-  ImageBackground,
   Platform,
   Pressable,
   ScrollView,
@@ -14,25 +13,29 @@ import {
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
   withSpring,
   withTiming,
-  Easing,
 } from "react-native-reanimated";
-import { RainbowGlowBorder } from "@/components/RainbowGlowBorder";
+import { RainbowBody } from "@/components/RainbowGlowBorder";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
-const BUTTON_GAP = 8;
-const GRID_PADDING = 12;
-const CALC_PADDING = 10;
+// Max calculator width (mobile-sized even on web)
+const MAX_CALC_WIDTH = Math.min(SCREEN_WIDTH - 24, 420);
+
+// Gap between buttons (this reveals the rainbow gradient underneath)
+const BUTTON_GAP = 6;
+// Padding inside the calculator body (reveals gradient as outer border)
+const BODY_PADDING = 6;
+// Number of button columns
 const GRID_COLS = 4;
-const MAX_CALC_WIDTH = Math.min(SCREEN_WIDTH, 480);
+
 const BUTTON_SIZE =
-  (MAX_CALC_WIDTH - CALC_PADDING * 2 - GRID_PADDING * 2 - BUTTON_GAP * (GRID_COLS - 1)) /
-  GRID_COLS;
+  (MAX_CALC_WIDTH - BODY_PADDING * 2 - BUTTON_GAP * (GRID_COLS - 1)) / GRID_COLS;
 
 type ButtonConfig = {
   label: string;
@@ -88,9 +91,7 @@ function evaluate(expr: string): number {
 
 function formatResult(n: number): string {
   if (!isFinite(n)) return "Error";
-  const str = n.toPrecision(12);
-  const parsed = parseFloat(str);
-  return String(parsed);
+  return String(parseFloat(n.toPrecision(12)));
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -103,21 +104,15 @@ function CalcButton({
   onPress: (action: string) => void;
 }) {
   const scale = useSharedValue(1);
-  const brightness = useSharedValue(1);
 
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
-    opacity: brightness.value,
   }));
 
   const handlePress = () => {
     scale.value = withSequence(
-      withTiming(0.88, { duration: 70, easing: Easing.out(Easing.quad) }),
-      withSpring(1, { damping: 10, stiffness: 280 })
-    );
-    brightness.value = withSequence(
-      withTiming(0.7, { duration: 70 }),
-      withTiming(1, { duration: 150 })
+      withTiming(0.87, { duration: 70, easing: Easing.out(Easing.quad) }),
+      withSpring(1, { damping: 10, stiffness: 260 })
     );
     if (Platform.OS !== "web") {
       Haptics.impactAsync(
@@ -132,37 +127,32 @@ function CalcButton({
   const buttonWidth = config.span
     ? BUTTON_SIZE * config.span + BUTTON_GAP * (config.span - 1)
     : BUTTON_SIZE;
-
-  const isSmallText =
-    config.type === "function" || config.label === "DEL";
+  const buttonHeight = BUTTON_SIZE * 0.67;
+  const isSmall = config.type === "function" || config.label === "DEL";
 
   return (
-    <AnimatedPressable
-      onPress={handlePress}
-      style={[
-        animStyle,
-        {
+    <AnimatedPressable onPress={handlePress} style={animStyle}>
+      {/* Dark button face — sits on top of the rainbow body gradient */}
+      <View
+        style={{
           width: buttonWidth,
-          height: BUTTON_SIZE * 0.75,
-          borderRadius: 10,
-          overflow: "hidden",
-        },
-      ]}
-    >
-      <RainbowGlowBorder
-        style={{ flex: 1 }}
-        innerStyle={styles.buttonInner}
-        borderWidth={3}
-        borderRadius={10}
+          height: buttonHeight,
+          borderRadius: 9,
+          backgroundColor: "#1e1e1e",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
-        <View style={styles.buttonDarkOverlay}>
-          <Text
-            style={[styles.buttonText, isSmallText && styles.buttonTextSmall]}
-          >
-            {config.label}
-          </Text>
-        </View>
-      </RainbowGlowBorder>
+        <Text
+          style={[
+            styles.buttonText,
+            isSmall && styles.buttonTextSmall,
+            config.type === "equals" && styles.buttonTextEquals,
+          ]}
+        >
+          {config.label}
+        </Text>
+      </View>
     </AnimatedPressable>
   );
 }
@@ -181,8 +171,8 @@ export default function Calculator() {
 
   const fadeOutImage = () => {
     if (showImage) {
-      imageOpacity.value = withTiming(0, { duration: 1000 });
-      setTimeout(() => setShowImage(false), 1000);
+      imageOpacity.value = withTiming(0, { duration: 900 });
+      setTimeout(() => setShowImage(false), 950);
     }
   };
 
@@ -202,42 +192,32 @@ export default function Calculator() {
         }
         return;
       }
-
       if (action === "del") {
-        setExpression((prev) => (prev.length <= 1 ? "0" : prev.slice(0, -1)));
+        setExpression((p) => (p.length <= 1 ? "0" : p.slice(0, -1)));
         setClearLabel("C");
         setIsResult(false);
         return;
       }
-
       if (action === "equals") {
         try {
-          const result = evaluate(expression);
-          const formatted = formatResult(result);
-          setExpression(formatted);
+          const r = evaluate(expression);
+          setExpression(formatResult(r));
           setIsResult(true);
-          setClearLabel("C");
         } catch {
           setExpression("Error");
           setIsResult(true);
         }
+        setClearLabel("C");
         return;
       }
-
       if (action.startsWith("append:")) {
         const char = action.slice(7);
         setClearLabel("C");
         setExpression((prev) => {
           const isOp = /^[+\-*/^]$/.test(char);
           if (prev === "0" && !isOp && char !== ".") return char;
-          if (isResult && isOp) {
-            setIsResult(false);
-            return prev + char;
-          }
-          if (isResult) {
-            setIsResult(false);
-            return char;
-          }
+          if (isResult && isOp) { setIsResult(false); return prev + char; }
+          if (isResult) { setIsResult(false); return char; }
           return prev + char;
         });
       }
@@ -246,13 +226,10 @@ export default function Calculator() {
   );
 
   const displayFontSize =
-    expression.length > 18
-      ? 22
-      : expression.length > 12
-      ? 28
-      : expression.length > 7
-      ? 36
-      : 46;
+    expression.length > 18 ? 20
+    : expression.length > 12 ? 26
+    : expression.length > 7  ? 34
+    : 44;
 
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
@@ -261,13 +238,27 @@ export default function Calculator() {
     b.action === "clear" ? { ...b, label: clearLabel } : b
   );
 
+  // Display height — tall enough to show the full face with eyes + mouth
+  const DISPLAY_HEIGHT = BUTTON_SIZE * 1.45;
+
   return (
-    <ImageBackground
-      source={require("../assets/images/17background.png")}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <View style={styles.root}>
+      {/* Background image anchored to BOTTOM — shows colorful sides & bottom, hides dark top */}
+      <Image
+        source={require("../assets/images/17background.png")}
+        style={[
+          styles.bgImage,
+          {
+            width: SCREEN_WIDTH,
+            height: SCREEN_HEIGHT + 320,
+            bottom: 0,
+          },
+        ]}
+        resizeMode="cover"
+      />
+
       <StatusBar barStyle="light-content" />
+
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={[
@@ -277,88 +268,88 @@ export default function Calculator() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <RainbowGlowBorder
-          style={styles.calculatorOuter}
-          innerStyle={styles.calculatorInner}
-          borderWidth={5}
-          borderRadius={14}
+        {/* ONE rainbow body wrapping everything — gradient shows through button gaps as seamless border */}
+        <RainbowBody
+          style={{ width: MAX_CALC_WIDTH }}
+          borderRadius={18}
         >
-          <View style={styles.displayWrapper}>
-            <View style={styles.display}>
+          {/* All content sits on top of the gradient with padding that reveals it as borders */}
+          <View style={[styles.calcBody, { padding: BODY_PADDING, gap: BODY_PADDING }]}>
+
+            {/* Display — face image + expression text */}
+            <View style={[styles.display, { height: DISPLAY_HEIGHT }]}>
               {showImage && (
                 <Animated.View
-                  style={[StyleSheet.absoluteFill, imageAnimStyle]}
+                  style={[
+                    StyleSheet.absoluteFill,
+                    imageAnimStyle,
+                    { alignItems: "center", justifyContent: "center" },
+                  ]}
                 >
                   <Image
                     source={require("../assets/images/IMG_8154.png")}
-                    style={styles.displayImage}
+                    style={{ width: "100%", height: "100%" }}
                     resizeMode="cover"
                   />
                 </Animated.View>
               )}
-              <Text
-                style={[
-                  styles.displayText,
-                  { fontSize: displayFontSize },
-                  isResult && styles.displayTextResult,
-                ]}
-                numberOfLines={2}
-                adjustsFontSizeToFit
-              >
-                {expression}
-              </Text>
+              {/* Expression text — shown over the face, bottom-right */}
+              {(!showImage || expression !== "0") && (
+                <Text
+                  style={[
+                    styles.displayText,
+                    { fontSize: displayFontSize },
+                    isResult && styles.displayTextResult,
+                  ]}
+                  numberOfLines={2}
+                  adjustsFontSizeToFit
+                >
+                  {expression}
+                </Text>
+              )}
+            </View>
+
+            {/* Button grid — dark buttons reveal rainbow gradient through gaps */}
+            <View style={[styles.buttonsGrid, { gap: BUTTON_GAP }]}>
+              {BUTTONS_WITH_CLEAR.map((btn, i) => (
+                <CalcButton key={i} config={btn} onPress={handleAction} />
+              ))}
             </View>
           </View>
-
-          <View style={styles.buttonsGrid}>
-            {BUTTONS_WITH_CLEAR.map((btn, i) => (
-              <CalcButton key={i} config={btn} onPress={handleAction} />
-            ))}
-          </View>
-        </RainbowGlowBorder>
+        </RainbowBody>
 
         <Text style={styles.credit}>© 2024 De&apos;Jahn Bell | FOOD4THOTH</Text>
       </ScrollView>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
+  root: {
     flex: 1,
-    backgroundColor: "#2e3b4e",
+    backgroundColor: "#16222a",
+    overflow: "hidden",
+  },
+  bgImage: {
+    position: "absolute",
+    left: 0,
   },
   container: {
     flexGrow: 1,
-    paddingHorizontal: GRID_PADDING,
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
   },
-  calculatorOuter: {
-    width: MAX_CALC_WIDTH,
-  },
-  calculatorInner: {
-    backgroundColor: "#1a1a1a",
-    borderRadius: 11,
-    padding: 10,
-    gap: 10,
-  },
-  displayWrapper: {
-    width: "100%",
+  calcBody: {
+    backgroundColor: "transparent",
   },
   display: {
-    minHeight: 80,
     backgroundColor: "#2c2c2c",
-    borderRadius: 10,
+    borderRadius: 11,
     overflow: "hidden",
-    padding: 10,
     justifyContent: "flex-end",
     alignItems: "flex-end",
-  },
-  displayImage: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 10,
+    padding: 10,
   },
   displayText: {
     color: "#ffffff",
@@ -371,20 +362,6 @@ const styles = StyleSheet.create({
   buttonsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: BUTTON_GAP,
-  },
-  buttonInner: {
-    flex: 1,
-    borderRadius: 7,
-    overflow: "hidden",
-  },
-  buttonDarkOverlay: {
-    flex: 1,
-    margin: 4,
-    backgroundColor: "#2c2c2c",
-    borderRadius: 6,
-    alignItems: "center",
-    justifyContent: "center",
   },
   buttonText: {
     color: "#ffffff",
@@ -394,11 +371,14 @@ const styles = StyleSheet.create({
   buttonTextSmall: {
     fontSize: 15,
   },
+  buttonTextEquals: {
+    fontSize: 24,
+  },
   credit: {
-    color: "rgba(255,255,255,0.4)",
+    color: "rgba(255,255,255,0.35)",
     fontFamily: "Inter_400Regular",
     fontSize: 11,
     textAlign: "center",
-    marginTop: 8,
+    marginTop: 10,
   },
 });

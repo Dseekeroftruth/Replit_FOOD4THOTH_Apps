@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, ViewStyle } from "react-native";
+import { StyleSheet, View, ViewStyle } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -12,8 +12,10 @@ import { LinearGradient } from "expo-linear-gradient";
 const RAINBOW_STOPS: [string, ...string[]] = [
   "#ff4545",
   "#ff9000",
+  "#ffff00",
   "#00ff99",
   "#006aff",
+  "#9b00ff",
   "#ff0095",
   "#ff4545",
 ];
@@ -21,18 +23,15 @@ const RAINBOW_STOPS: [string, ...string[]] = [
 type Props = {
   children: React.ReactNode;
   style?: ViewStyle | ViewStyle[];
-  innerStyle?: ViewStyle | ViewStyle[];
-  borderWidth?: number;
   borderRadius?: number;
 };
 
-export function RainbowGlowBorder({
-  children,
-  style,
-  innerStyle,
-  borderWidth = 3,
-  borderRadius = 12,
-}: Props) {
+/**
+ * Wraps children with a single rotating rainbow LinearGradient as the background.
+ * Children should be positioned on top (with padding/margin) to reveal the gradient
+ * as a seamless, connected border and button-gap fill.
+ */
+export function RainbowBody({ children, style, borderRadius = 16 }: Props) {
   const rotation = useSharedValue(0);
 
   useEffect(() => {
@@ -43,7 +42,7 @@ export function RainbowGlowBorder({
     );
   }, []);
 
-  const outerStyle = useAnimatedStyle(() => ({
+  const animStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
@@ -53,42 +52,32 @@ export function RainbowGlowBorder({
         {
           borderRadius,
           overflow: "hidden",
-          padding: borderWidth,
         },
         style,
       ]}
     >
+      {/* Rotating gradient — sized larger than the view so rotation looks smooth */}
       <Animated.View
         style={[
-          outerStyle,
+          StyleSheet.absoluteFill,
           {
-            position: "absolute",
-            top: -50,
-            left: -50,
-            right: -50,
-            bottom: -50,
+            top: -100,
+            left: -100,
+            right: -100,
+            bottom: -100,
           },
+          animStyle,
         ]}
       >
         <LinearGradient
           colors={RAINBOW_STOPS}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={{ flex: 1 }}
+          style={StyleSheet.absoluteFill}
         />
       </Animated.View>
-      <View
-        style={[
-          {
-            borderRadius: borderRadius - borderWidth,
-            overflow: "hidden",
-            flex: 1,
-          },
-          innerStyle,
-        ]}
-      >
-        {children}
-      </View>
+
+      {children}
     </View>
   );
 }
