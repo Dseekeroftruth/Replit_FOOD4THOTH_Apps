@@ -4,26 +4,19 @@ import {
   StyleSheet,
   Dimensions,
   Pressable,
-  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withSequence,
-  withTiming,
-  runOnJS,
-  FadeIn,
-} from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 import {
   Gesture,
   GestureDetector,
 } from "react-native-gesture-handler";
+import { runOnJS } from "react-native-reanimated";
+import { useAudioPlayer } from "expo-audio";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Colors, Spacing, BorderRadius, Typography } from "@/constants/theme";
@@ -33,55 +26,59 @@ import GameOverModal from "@/components/GameOverModal";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const GAME_AREA_SIZE = Math.min(SCREEN_WIDTH - 40, 360);
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
 const CELL_SIZE = 20;
-const GRID_SIZE = Math.floor(GAME_AREA_SIZE / CELL_SIZE);
-const PLAYER_SIZE = CELL_SIZE - 4;
-const ENEMY_SIZE = CELL_SIZE - 4;
+const RAW_AREA = Math.min(SCREEN_WIDTH - 40, 360);
+const GRID_SIZE = Math.floor(RAW_AREA / CELL_SIZE);
+const GAME_AREA_SIZE = GRID_SIZE * CELL_SIZE;
+
+const ENTITY_SIZE = CELL_SIZE - 4;
 const COLLECTIBLE_SIZE = CELL_SIZE - 6;
 
-interface Position {
-  x: number;
-  y: number;
-}
+interface Position { x: number; y: number; }
+interface Enemy { id: number; position: Position; direction: Position; }
+interface PowerUp { id: number; position: Position; type: "speed" | "invincibility" | "multiplier"; }
+interface Collectible { id: number; position: Position; }
 
-interface Enemy {
-  id: number;
-  position: Position;
-  direction: Position;
-}
-
-interface PowerUp {
-  id: number;
-  position: Position;
-  type: "speed" | "invincibility" | "multiplier";
-}
-
-interface Collectible {
-  id: number;
-  position: Position;
-}
-
-const getRandomPosition = (): Position => ({
+const randomPos = (): Position => ({
   x: Math.floor(Math.random() * GRID_SIZE),
   y: Math.floor(Math.random() * GRID_SIZE),
 });
 
-const getRandomDirection = (): Position => {
-  const directions = [
-    { x: 1, y: 0 },
-    { x: -1, y: 0 },
-    { x: 0, y: 1 },
-    { x: 0, y: -1 },
+const CARDINAL_DIRS: Position[] = [
+  { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 },
+];
+const randomDir = (): Position => CARDINAL_DIRS[Math.floor(Math.random() * CARDINAL_DIRS.length)];
+
+function angle8(dx: number, dy: number): Position {
+  const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+  const sector = Math.round(deg / 45) % 8;
+  const map: Position[] = [
+    { x: 1, y: 0 },   // 0 right
+    { x: 1, y: 1 },   // 1 SE
+    { x: 0, y: 1 },   // 2 down
+    { x: -1, y: 1 },  // 3 SW
+    { x: -1, y: 0 },  // 4 left
+    { x: -1, y: -1 }, // 5 NW
+    { x: 0, y: -1 },  // 6 up
+    { x: 1, y: -1 },  // 7 NE
   ];
-  return directions[Math.floor(Math.random() * directions.length)];
-};
+  return map[sector];
+}
+
+const ENEMY_SPEED: Record<string, number> = { easy: 400, normal: 250, hard: 150 };
+const PLAYER_BASE_SPEED: Record<string, number> = { easy: 280, normal: 200, hard: 140 };
+const PLAYER_SPEED_BOOST = 0.5;
 
 export default function GameScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
   const { settings, addHighScore } = useGame();
+
+  const bgMusic = useAudioPlayer(require("../../assets/sounds/music-bg.mp3"));
+  const collectSound = useAudioPlayer(require("../../assets/sounds/collect.mp3"));
+  const gameOverSound = useAudioPlayer(require("../../assets/sounds/game-over.mp3"));
 
   const [score, setScore] = useState(0);
   const [level, setLevel] = useState(1);
@@ -95,238 +92,308 @@ export default function GameScreen() {
   const [activePowerUp, setActivePowerUp] = useState<PowerUp["type"] | null>(null);
   const [powerUpTimer, setPowerUpTimer] = useState(0);
 
-  const gameLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const powerUpTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const directionRef = useRef<Position>({ x: 1, y: 0 });
+  const isPausedRef = useRef(false);
+  const isGameOverRef = useRef(false);
+  const scoreRef = useRef(0);
+  const levelRef = useRef(1);
+  const livesRef = useRef(3);
 
-  const getDifficultySpeed = () => {
-    switch (settings.difficulty) {
-      case "easy": return 400;
-      case "hard": return 150;
-      default: return 250;
-    }
+  const playerLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const enemyLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const powerUpLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const activePowerUpRef = useRef<PowerUp["type"] | null>(null);
+  const enemiesRef = useRef<Enemy[]>([]);
+  const collectiblesRef = useRef<Collectible[]>([]);
+  const powerUpsRef = useRef<PowerUp[]>([]);
+  const playerRef = useRef<Position>({ x: Math.floor(GRID_SIZE / 2), y: Math.floor(GRID_SIZE / 2) });
+
+  useEffect(() => { activePowerUpRef.current = activePowerUp; }, [activePowerUp]);
+  useEffect(() => { enemiesRef.current = enemies; }, [enemies]);
+  useEffect(() => { collectiblesRef.current = collectibles; }, [collectibles]);
+  useEffect(() => { powerUpsRef.current = powerUps; }, [powerUps]);
+  useEffect(() => { playerRef.current = player; }, [player]);
+
+  const playCollect = useCallback(() => {
+    if (!settings.soundEnabled) return;
+    try { collectSound.seekTo(0); collectSound.play(); } catch (_) {}
+  }, [settings.soundEnabled, collectSound]);
+
+  const playGameOver = useCallback(() => {
+    if (!settings.soundEnabled) return;
+    try { gameOverSound.seekTo(0); gameOverSound.play(); } catch (_) {}
+  }, [settings.soundEnabled, gameOverSound]);
+
+  useEffect(() => {
+    if (!settings.musicEnabled) { try { bgMusic.pause(); } catch (_) {} return; }
+    try {
+      bgMusic.loop = true;
+      bgMusic.play();
+    } catch (_) {}
+    return () => { try { bgMusic.pause(); } catch (_) {} };
+  }, [settings.musicEnabled]);
+
+  useEffect(() => {
+    isPausedRef.current = isPaused;
+    if (isPaused) { try { bgMusic.pause(); } catch (_) {} }
+    else if (settings.musicEnabled) { try { bgMusic.play(); } catch (_) {} }
+  }, [isPaused, settings.musicEnabled]);
+
+  const setPlayerAndRef = (pos: Position) => {
+    playerRef.current = pos;
+    setPlayer(pos);
   };
 
+  const handleHit = useCallback(() => {
+    if (isGameOverRef.current) return;
+    if (settings.vibrationEnabled) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+    livesRef.current -= 1;
+    setLives(livesRef.current);
+    if (livesRef.current <= 0) {
+      isGameOverRef.current = true;
+      setIsGameOver(true);
+      addHighScore(scoreRef.current, levelRef.current);
+      playGameOver();
+    } else {
+      const center: Position = { x: Math.floor(GRID_SIZE / 2), y: Math.floor(GRID_SIZE / 2) };
+      playerRef.current = center;
+      setPlayer(center);
+    }
+  }, [settings.vibrationEnabled, addHighScore, playGameOver]);
+
   const initGame = useCallback(() => {
+    scoreRef.current = 0;
+    levelRef.current = 1;
+    livesRef.current = 3;
+    isGameOverRef.current = false;
+    isPausedRef.current = false;
+
     setScore(0);
     setLevel(1);
     setLives(3);
     setIsGameOver(false);
     setIsPaused(false);
-    setPlayer({ x: Math.floor(GRID_SIZE / 2), y: Math.floor(GRID_SIZE / 2) });
     setActivePowerUp(null);
     setPowerUpTimer(0);
 
-    const initialEnemies: Enemy[] = Array.from({ length: 2 }, (_, i) => ({
-      id: i,
-      position: getRandomPosition(),
-      direction: getRandomDirection(),
-    }));
-    setEnemies(initialEnemies);
+    activePowerUpRef.current = null;
+    directionRef.current = { x: 1, y: 0 };
 
-    const initialCollectibles: Collectible[] = Array.from({ length: 3 }, (_, i) => ({
-      id: i,
-      position: getRandomPosition(),
-    }));
-    setCollectibles(initialCollectibles);
+    const center: Position = { x: Math.floor(GRID_SIZE / 2), y: Math.floor(GRID_SIZE / 2) };
+    playerRef.current = center;
+    setPlayer(center);
 
+    const initEnemies = Array.from({ length: 2 }, (_, i): Enemy => ({
+      id: i, position: randomPos(), direction: randomDir(),
+    }));
+    enemiesRef.current = initEnemies;
+    setEnemies(initEnemies);
+
+    const initCollectibles = Array.from({ length: 3 }, (_, i): Collectible => ({
+      id: i, position: randomPos(),
+    }));
+    collectiblesRef.current = initCollectibles;
+    setCollectibles(initCollectibles);
+
+    powerUpsRef.current = [];
     setPowerUps([]);
-  }, []);
+
+    if (settings.musicEnabled) {
+      try { bgMusic.loop = true; bgMusic.seekTo(0); bgMusic.play(); } catch (_) {}
+    }
+  }, [settings.musicEnabled, bgMusic]);
+
+  useEffect(() => { initGame(); }, [initGame]);
+
+  const startPlayerLoop = useCallback(() => {
+    if (playerLoopRef.current) clearInterval(playerLoopRef.current);
+    const baseSpeed = PLAYER_BASE_SPEED[settings.difficulty] ?? 200;
+    const speed = activePowerUpRef.current === "speed"
+      ? Math.round(baseSpeed * PLAYER_SPEED_BOOST)
+      : baseSpeed;
+
+    playerLoopRef.current = setInterval(() => {
+      if (isPausedRef.current || isGameOverRef.current) return;
+
+      const dir = directionRef.current;
+      const prev = playerRef.current;
+      const nx = Math.max(0, Math.min(GRID_SIZE - 1, prev.x + dir.x));
+      const ny = Math.max(0, Math.min(GRID_SIZE - 1, prev.y + dir.y));
+      const next: Position = { x: nx, y: ny };
+      playerRef.current = next;
+      setPlayer(next);
+
+      const enemies = enemiesRef.current;
+      for (const e of enemies) {
+        if (nx === e.position.x && ny === e.position.y) {
+          if (activePowerUpRef.current === "invincibility") continue;
+          handleHit();
+          return;
+        }
+      }
+
+      const collectibles = collectiblesRef.current;
+      let updatedCollectibles = [...collectibles];
+      for (let i = 0; i < updatedCollectibles.length; i++) {
+        const c = updatedCollectibles[i];
+        if (nx === c.position.x && ny === c.position.y) {
+          playCollect();
+          if (settings.vibrationEnabled) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          }
+          const multiplier = activePowerUpRef.current === "multiplier" ? 2 : 1;
+          scoreRef.current += 10 * multiplier;
+          setScore(scoreRef.current);
+
+          if (scoreRef.current > 0 && scoreRef.current % 100 === 0) {
+            levelRef.current += 1;
+            setLevel(levelRef.current);
+            const newEnemy: Enemy = { id: Date.now(), position: randomPos(), direction: randomDir() };
+            enemiesRef.current = [...enemiesRef.current, newEnemy];
+            setEnemies(enemiesRef.current);
+          }
+
+          updatedCollectibles[i] = { ...c, position: randomPos() };
+
+          if (Math.random() < 0.18) {
+            const types: PowerUp["type"][] = ["speed", "invincibility", "multiplier"];
+            const newPU: PowerUp = {
+              id: Date.now(),
+              position: randomPos(),
+              type: types[Math.floor(Math.random() * types.length)],
+            };
+            powerUpsRef.current = [...powerUpsRef.current, newPU];
+            setPowerUps(powerUpsRef.current);
+          }
+        }
+      }
+      if (updatedCollectibles !== collectibles) {
+        collectiblesRef.current = updatedCollectibles;
+        setCollectibles(updatedCollectibles);
+      }
+
+      const pus = powerUpsRef.current;
+      for (const pu of pus) {
+        if (nx === pu.position.x && ny === pu.position.y) {
+          if (settings.vibrationEnabled) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+          }
+          activePowerUpRef.current = pu.type;
+          setActivePowerUp(pu.type);
+          setPowerUpTimer(10);
+          powerUpsRef.current = pus.filter((p) => p.id !== pu.id);
+          setPowerUps(powerUpsRef.current);
+          startPlayerLoop();
+        }
+      }
+    }, speed);
+  }, [settings.difficulty, settings.vibrationEnabled, handleHit, playCollect]);
+
+  const startEnemyLoop = useCallback(() => {
+    if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
+    const speed = ENEMY_SPEED[settings.difficulty] ?? 250;
+
+    enemyLoopRef.current = setInterval(() => {
+      if (isPausedRef.current || isGameOverRef.current) return;
+
+      setEnemies((prev) => {
+        const updated = prev.map((enemy) => {
+          let nx = enemy.position.x + enemy.direction.x;
+          let ny = enemy.position.y + enemy.direction.y;
+          let nd = enemy.direction;
+
+          if (nx < 0 || nx >= GRID_SIZE) { nd = { ...nd, x: -nd.x }; nx = Math.max(0, Math.min(GRID_SIZE - 1, nx)); }
+          if (ny < 0 || ny >= GRID_SIZE) { nd = { ...nd, y: -nd.y }; ny = Math.max(0, Math.min(GRID_SIZE - 1, ny)); }
+          if (Math.random() < 0.08) nd = randomDir();
+
+          const newPos = { x: nx, y: ny };
+          const p = playerRef.current;
+          if (nx === p.x && ny === p.y && activePowerUpRef.current !== "invincibility") {
+            handleHit();
+          }
+
+          return { ...enemy, position: newPos, direction: nd };
+        });
+        enemiesRef.current = updated;
+        return updated;
+      });
+    }, speed);
+  }, [settings.difficulty, handleHit]);
+
+  const startPowerUpTimer = useCallback(() => {
+    if (powerUpLoopRef.current) clearInterval(powerUpLoopRef.current);
+
+    powerUpLoopRef.current = setInterval(() => {
+      setPowerUpTimer((prev) => {
+        if (prev <= 1) {
+          activePowerUpRef.current = null;
+          setActivePowerUp(null);
+          startPlayerLoop();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, [startPlayerLoop]);
 
   useEffect(() => {
-    initGame();
-  }, [initGame]);
+    if (activePowerUp) startPowerUpTimer();
+    return () => { if (powerUpLoopRef.current) clearInterval(powerUpLoopRef.current); };
+  }, [activePowerUp]);
 
   useEffect(() => {
     if (isPaused || isGameOver) {
-      if (gameLoopRef.current) {
-        clearInterval(gameLoopRef.current);
-        gameLoopRef.current = null;
-      }
+      if (playerLoopRef.current) clearInterval(playerLoopRef.current);
+      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
       return;
     }
-
-    const speed = activePowerUp === "speed" ? getDifficultySpeed() * 0.6 : getDifficultySpeed();
-
-    gameLoopRef.current = setInterval(() => {
-      setEnemies((prev) =>
-        prev.map((enemy) => {
-          let newX = enemy.position.x + enemy.direction.x;
-          let newY = enemy.position.y + enemy.direction.y;
-          let newDirection = enemy.direction;
-
-          if (newX < 0 || newX >= GRID_SIZE) {
-            newDirection = { ...newDirection, x: -newDirection.x };
-            newX = Math.max(0, Math.min(GRID_SIZE - 1, newX));
-          }
-          if (newY < 0 || newY >= GRID_SIZE) {
-            newDirection = { ...newDirection, y: -newDirection.y };
-            newY = Math.max(0, Math.min(GRID_SIZE - 1, newY));
-          }
-
-          if (Math.random() < 0.1) {
-            newDirection = getRandomDirection();
-          }
-
-          return {
-            ...enemy,
-            position: { x: newX, y: newY },
-            direction: newDirection,
-          };
-        })
-      );
-    }, speed);
-
+    startPlayerLoop();
+    startEnemyLoop();
     return () => {
-      if (gameLoopRef.current) {
-        clearInterval(gameLoopRef.current);
-      }
+      if (playerLoopRef.current) clearInterval(playerLoopRef.current);
+      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
     };
-  }, [isPaused, isGameOver, activePowerUp, settings.difficulty]);
+  }, [isPaused, isGameOver, startPlayerLoop, startEnemyLoop]);
 
-  useEffect(() => {
-    if (activePowerUp && powerUpTimer > 0) {
-      powerUpTimerRef.current = setInterval(() => {
-        setPowerUpTimer((prev) => {
-          if (prev <= 1) {
-            setActivePowerUp(null);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+  const setDirection = useCallback((dir: Position) => {
+    if (isPausedRef.current || isGameOverRef.current) return;
+    directionRef.current = dir;
+    if (settings.vibrationEnabled) {
+      Haptics.selectionAsync();
     }
+  }, [settings.vibrationEnabled]);
 
-    return () => {
-      if (powerUpTimerRef.current) {
-        clearInterval(powerUpTimerRef.current);
-      }
-    };
-  }, [activePowerUp, powerUpTimer]);
+  const handleSwipe = useCallback((dx: number, dy: number) => {
+    const minSwipe = 10;
+    if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+    setDirection(angle8(dx, dy));
+  }, [setDirection]);
 
-  useEffect(() => {
-    if (isPaused || isGameOver) return;
-
-    for (const enemy of enemies) {
-      if (
-        Math.abs(player.x - enemy.position.x) < 1 &&
-        Math.abs(player.y - enemy.position.y) < 1
-      ) {
-        if (activePowerUp === "invincibility") {
-          continue;
-        }
-        if (settings.vibrationEnabled) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        }
-        setLives((prev) => {
-          const newLives = prev - 1;
-          if (newLives <= 0) {
-            setIsGameOver(true);
-            addHighScore(score, level);
-          }
-          return newLives;
-        });
-        setPlayer({ x: Math.floor(GRID_SIZE / 2), y: Math.floor(GRID_SIZE / 2) });
-        break;
-      }
-    }
-
-    for (const collectible of collectibles) {
-      if (
-        Math.abs(player.x - collectible.position.x) < 1 &&
-        Math.abs(player.y - collectible.position.y) < 1
-      ) {
-        if (settings.vibrationEnabled) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        }
-        const multiplier = activePowerUp === "multiplier" ? 2 : 1;
-        setScore((prev) => {
-          const newScore = prev + 10 * multiplier;
-          if (newScore > 0 && newScore % 100 === 0) {
-            setLevel((l) => l + 1);
-            setEnemies((e) => [
-              ...e,
-              {
-                id: Date.now(),
-                position: getRandomPosition(),
-                direction: getRandomDirection(),
-              },
-            ]);
-          }
-          return newScore;
-        });
-        setCollectibles((prev) =>
-          prev.map((c) =>
-            c.id === collectible.id
-              ? { ...c, position: getRandomPosition() }
-              : c
-          )
-        );
-
-        if (Math.random() < 0.15) {
-          const types: PowerUp["type"][] = ["speed", "invincibility", "multiplier"];
-          setPowerUps((prev) => [
-            ...prev,
-            {
-              id: Date.now(),
-              position: getRandomPosition(),
-              type: types[Math.floor(Math.random() * types.length)],
-            },
-          ]);
-        }
-      }
-    }
-
-    for (const powerUp of powerUps) {
-      if (
-        Math.abs(player.x - powerUp.position.x) < 1 &&
-        Math.abs(player.y - powerUp.position.y) < 1
-      ) {
-        if (settings.vibrationEnabled) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-        }
-        setActivePowerUp(powerUp.type);
-        setPowerUpTimer(10);
-        setPowerUps((prev) => prev.filter((p) => p.id !== powerUp.id));
-      }
-    }
-  }, [player, enemies, collectibles, powerUps, isPaused, isGameOver, activePowerUp, settings.vibrationEnabled, score, level, addHighScore]);
-
-  const movePlayer = useCallback((dx: number, dy: number) => {
-    if (isPaused || isGameOver) return;
-    setPlayer((prev) => ({
-      x: Math.max(0, Math.min(GRID_SIZE - 1, prev.x + dx)),
-      y: Math.max(0, Math.min(GRID_SIZE - 1, prev.y + dy)),
-    }));
-  }, [isPaused, isGameOver]);
+  const handleTap = useCallback((tapX: number, tapY: number) => {
+    const p = playerRef.current;
+    const playerScreenX = p.x * CELL_SIZE + CELL_SIZE / 2;
+    const playerScreenY = p.y * CELL_SIZE + CELL_SIZE / 2;
+    const dx = tapX - playerScreenX;
+    const dy = tapY - playerScreenY;
+    if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+    setDirection(angle8(dx, dy));
+  }, [setDirection]);
 
   const panGesture = Gesture.Pan()
-    .onEnd((event) => {
-      const { translationX, translationY } = event;
-      if (Math.abs(translationX) > Math.abs(translationY)) {
-        runOnJS(movePlayer)(translationX > 0 ? 1 : -1, 0);
-      } else {
-        runOnJS(movePlayer)(0, translationY > 0 ? 1 : -1);
-      }
+    .minDistance(8)
+    .onEnd((e) => {
+      runOnJS(handleSwipe)(e.translationX, e.translationY);
     });
 
   const tapGesture = Gesture.Tap()
-    .onEnd((event) => {
-      const gameAreaX = (SCREEN_WIDTH - GAME_AREA_SIZE) / 2;
-      const tapX = event.x - gameAreaX;
-      const tapY = event.y;
-      const playerScreenX = player.x * CELL_SIZE + CELL_SIZE / 2;
-      const playerScreenY = player.y * CELL_SIZE + CELL_SIZE / 2;
-      const dx = tapX - playerScreenX;
-      const dy = tapY - playerScreenY;
-      
-      if (Math.abs(dx) > Math.abs(dy)) {
-        runOnJS(movePlayer)(dx > 0 ? 1 : -1, 0);
-      } else {
-        runOnJS(movePlayer)(0, dy > 0 ? 1 : -1);
-      }
+    .onEnd((e) => {
+      runOnJS(handleTap)(e.x, e.y);
     });
 
-  const composedGesture = Gesture.Race(panGesture, tapGesture);
+  const composedGesture = Gesture.Exclusive(panGesture, tapGesture);
 
   const getPowerUpColor = (type: PowerUp["type"]) => {
     switch (type) {
@@ -345,111 +412,98 @@ export default function GameScreen() {
             <ThemedText style={styles.statValue}>{score.toString().padStart(5, "0")}</ThemedText>
           </View>
           <View style={styles.statContainer}>
-            <ThemedText style={styles.statLabel}>LEVEL</ThemedText>
+            <ThemedText style={styles.statLabel}>LVL</ThemedText>
             <ThemedText style={styles.statValue}>{level}</ThemedText>
           </View>
         </View>
 
+        <View style={styles.hudCenter}>
+          {activePowerUp ? (
+            <Animated.View
+              entering={FadeIn.duration(150)}
+              style={[styles.powerUpPill, { backgroundColor: getPowerUpColor(activePowerUp) }]}
+            >
+              <ThemedText style={styles.powerUpText}>
+                {activePowerUp === "speed" ? "SPEED" : activePowerUp === "invincibility" ? "SHIELD" : "2x"}{" "}{powerUpTimer}s
+              </ThemedText>
+            </Animated.View>
+          ) : null}
+        </View>
+
         <View style={styles.hudRight}>
-          <View style={styles.livesContainer}>
+          <View style={styles.livesRow}>
             {Array.from({ length: 3 }, (_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.life,
-                  { opacity: i < lives ? 1 : 0.3 },
-                ]}
-              />
+              <View key={i} style={[styles.life, { opacity: i < lives ? 1 : 0.25 }]} />
             ))}
           </View>
-          <Pressable
-            onPress={() => setIsPaused(!isPaused)}
-            style={styles.pauseButton}
-          >
-            <Feather
-              name={isPaused ? "play" : "pause"}
-              size={20}
-              color={Colors.dark.primary}
-            />
+          <Pressable testID="button-pause" onPress={() => setIsPaused(!isPaused)} style={styles.pauseBtn}>
+            <Feather name={isPaused ? "play" : "pause"} size={18} color={Colors.dark.primary} />
           </Pressable>
         </View>
       </View>
 
-      {activePowerUp ? (
-        <Animated.View 
-          entering={FadeIn.duration(200)}
-          style={[styles.powerUpIndicator, { backgroundColor: getPowerUpColor(activePowerUp) }]}
-        >
-          <ThemedText style={styles.powerUpText}>
-            {activePowerUp.toUpperCase()} {powerUpTimer}s
-          </ThemedText>
-        </Animated.View>
-      ) : null}
-
       <GestureDetector gesture={composedGesture}>
-        <View style={styles.gameAreaContainer}>
+        <View style={styles.gameAreaWrap}>
           <View style={[styles.gameArea, { width: GAME_AREA_SIZE, height: GAME_AREA_SIZE }]}>
-            <View style={styles.grid}>
-              {Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => (
-                <View key={i} style={[styles.gridCell, { width: CELL_SIZE, height: CELL_SIZE }]} />
-              ))}
+            <View style={[styles.gridOverlay, { width: GAME_AREA_SIZE, height: GAME_AREA_SIZE }]}>
+              {Array.from({ length: GRID_SIZE }, (_, row) =>
+                Array.from({ length: GRID_SIZE }, (_, col) => (
+                  <View
+                    key={`${row}-${col}`}
+                    style={[styles.gridCell, { width: CELL_SIZE, height: CELL_SIZE, left: col * CELL_SIZE, top: row * CELL_SIZE }]}
+                  />
+                ))
+              )}
             </View>
 
-            {collectibles.map((collectible) => (
+            {collectibles.map((c) => (
               <View
-                key={`collectible-${collectible.id}`}
-                style={[
-                  styles.collectible,
-                  {
-                    left: collectible.position.x * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
-                    top: collectible.position.y * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
-                    width: COLLECTIBLE_SIZE,
-                    height: COLLECTIBLE_SIZE,
-                  },
-                ]}
+                key={`c-${c.id}`}
+                style={[styles.collectible, {
+                  left: c.position.x * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
+                  top: c.position.y * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
+                  width: COLLECTIBLE_SIZE,
+                  height: COLLECTIBLE_SIZE,
+                }]}
               />
             ))}
 
-            {powerUps.map((powerUp) => (
+            {powerUps.map((pu) => (
               <View
-                key={`powerup-${powerUp.id}`}
-                style={[
-                  styles.powerUp,
-                  {
-                    left: powerUp.position.x * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
-                    top: powerUp.position.y * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
-                    width: COLLECTIBLE_SIZE,
-                    height: COLLECTIBLE_SIZE,
-                    backgroundColor: getPowerUpColor(powerUp.type),
-                  },
-                ]}
+                key={`pu-${pu.id}`}
+                style={[styles.powerUpSprite, {
+                  left: pu.position.x * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
+                  top: pu.position.y * CELL_SIZE + (CELL_SIZE - COLLECTIBLE_SIZE) / 2,
+                  width: COLLECTIBLE_SIZE,
+                  height: COLLECTIBLE_SIZE,
+                  backgroundColor: getPowerUpColor(pu.type),
+                  shadowColor: getPowerUpColor(pu.type),
+                }]}
               />
             ))}
 
-            {enemies.map((enemy) => (
+            {enemies.map((e) => (
               <View
-                key={`enemy-${enemy.id}`}
-                style={[
-                  styles.enemy,
-                  {
-                    left: enemy.position.x * CELL_SIZE + (CELL_SIZE - ENEMY_SIZE) / 2,
-                    top: enemy.position.y * CELL_SIZE + (CELL_SIZE - ENEMY_SIZE) / 2,
-                    width: ENEMY_SIZE,
-                    height: ENEMY_SIZE,
-                  },
-                ]}
+                key={`e-${e.id}`}
+                style={[styles.enemy, {
+                  left: e.position.x * CELL_SIZE + (CELL_SIZE - ENTITY_SIZE) / 2,
+                  top: e.position.y * CELL_SIZE + (CELL_SIZE - ENTITY_SIZE) / 2,
+                  width: ENTITY_SIZE,
+                  height: ENTITY_SIZE,
+                }]}
               />
             ))}
 
             <View
               style={[
                 styles.player,
-                activePowerUp === "invincibility" && styles.playerInvincible,
+                activePowerUp === "invincibility" && styles.playerShield,
+                activePowerUp === "speed" && styles.playerSpeed,
                 {
-                  left: player.x * CELL_SIZE + (CELL_SIZE - PLAYER_SIZE) / 2,
-                  top: player.y * CELL_SIZE + (CELL_SIZE - PLAYER_SIZE) / 2,
-                  width: PLAYER_SIZE,
-                  height: PLAYER_SIZE,
+                  left: player.x * CELL_SIZE + (CELL_SIZE - ENTITY_SIZE) / 2,
+                  top: player.y * CELL_SIZE + (CELL_SIZE - ENTITY_SIZE) / 2,
+                  width: ENTITY_SIZE,
+                  height: ENTITY_SIZE,
                 },
               ]}
             />
@@ -457,42 +511,42 @@ export default function GameScreen() {
         </View>
       </GestureDetector>
 
-      <View style={[styles.controls, { paddingBottom: insets.bottom + Spacing.lg }]}>
-        <View style={styles.controlRow}>
-          <Pressable onPress={() => movePlayer(0, -1)} style={styles.controlButton}>
-            <Feather name="chevron-up" size={32} color={Colors.dark.primary} />
+      <View style={[styles.controls, { paddingBottom: insets.bottom + Spacing.sm }]}>
+        <View style={styles.dpadRow}>
+          <View style={styles.dpadCorner} />
+          <Pressable testID="button-up" onPress={() => setDirection({ x: 0, y: -1 })} style={styles.dpadBtn}>
+            <Feather name="chevron-up" size={38} color={Colors.dark.primary} />
+          </Pressable>
+          <View style={styles.dpadCorner} />
+        </View>
+        <View style={styles.dpadRow}>
+          <Pressable testID="button-left" onPress={() => setDirection({ x: -1, y: 0 })} style={styles.dpadBtn}>
+            <Feather name="chevron-left" size={38} color={Colors.dark.primary} />
+          </Pressable>
+          <View style={styles.dpadCenter}>
+            <View style={styles.dpadDot} />
+          </View>
+          <Pressable testID="button-right" onPress={() => setDirection({ x: 1, y: 0 })} style={styles.dpadBtn}>
+            <Feather name="chevron-right" size={38} color={Colors.dark.primary} />
           </Pressable>
         </View>
-        <View style={styles.controlRow}>
-          <Pressable onPress={() => movePlayer(-1, 0)} style={styles.controlButton}>
-            <Feather name="chevron-left" size={32} color={Colors.dark.primary} />
+        <View style={styles.dpadRow}>
+          <View style={styles.dpadCorner} />
+          <Pressable testID="button-down" onPress={() => setDirection({ x: 0, y: 1 })} style={styles.dpadBtn}>
+            <Feather name="chevron-down" size={38} color={Colors.dark.primary} />
           </Pressable>
-          <View style={styles.controlSpacer} />
-          <Pressable onPress={() => movePlayer(1, 0)} style={styles.controlButton}>
-            <Feather name="chevron-right" size={32} color={Colors.dark.primary} />
-          </Pressable>
-        </View>
-        <View style={styles.controlRow}>
-          <Pressable onPress={() => movePlayer(0, 1)} style={styles.controlButton}>
-            <Feather name="chevron-down" size={32} color={Colors.dark.primary} />
-          </Pressable>
+          <View style={styles.dpadCorner} />
         </View>
       </View>
 
       {isPaused && !isGameOver ? (
-        <View style={styles.pauseOverlay}>
-          <ThemedText style={styles.pauseText}>PAUSED</ThemedText>
-          <Pressable
-            onPress={() => setIsPaused(false)}
-            style={styles.resumeButton}
-          >
-            <ThemedText style={styles.resumeButtonText}>RESUME</ThemedText>
+        <View style={styles.overlay}>
+          <ThemedText style={styles.overlayTitle}>PAUSED</ThemedText>
+          <Pressable onPress={() => setIsPaused(false)} style={styles.overlayBtn}>
+            <ThemedText style={styles.overlayBtnText}>RESUME</ThemedText>
           </Pressable>
-          <Pressable
-            onPress={() => navigation.goBack()}
-            style={styles.menuButton}
-          >
-            <ThemedText style={styles.menuButtonText}>MAIN MENU</ThemedText>
+          <Pressable onPress={() => navigation.goBack()} style={styles.overlayBtnSecondary}>
+            <ThemedText style={styles.overlayBtnSecondaryText}>MAIN MENU</ThemedText>
           </Pressable>
         </View>
       ) : null}
@@ -508,6 +562,8 @@ export default function GameScreen() {
   );
 }
 
+const DPAD_BTN = 74;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -515,64 +571,41 @@ const styles = StyleSheet.create({
   },
   hud: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: Spacing.lg,
-    marginBottom: Spacing.md,
+    paddingBottom: Spacing.sm,
   },
   hudLeft: {
     flexDirection: "row",
     gap: Spacing.xl,
   },
+  hudCenter: {
+    flex: 1,
+    alignItems: "center",
+  },
   hudRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.lg,
+    gap: Spacing.md,
   },
-  statContainer: {
-    alignItems: "flex-start",
+  statContainer: { alignItems: "flex-start" },
+  statLabel: { ...Typography.pixel, fontSize: 7, color: Colors.dark.textSecondary },
+  statValue: { ...Typography.pixel, fontSize: 13, color: Colors.dark.primary },
+  livesRow: { flexDirection: "row", gap: 5 },
+  life: { width: 12, height: 12, backgroundColor: Colors.dark.error, borderRadius: 2 },
+  pauseBtn: {
+    width: 36, height: 36, borderRadius: 6,
+    borderWidth: 2, borderColor: Colors.dark.primary,
+    alignItems: "center", justifyContent: "center",
   },
-  statLabel: {
-    ...Typography.pixel,
-    fontSize: 8,
-    color: Colors.dark.textSecondary,
+  powerUpPill: {
+    paddingHorizontal: 12, paddingVertical: 4,
+    borderRadius: 20,
   },
-  statValue: {
-    ...Typography.pixel,
-    fontSize: 14,
-    color: Colors.dark.primary,
-  },
-  livesContainer: {
-    flexDirection: "row",
-    gap: Spacing.xs,
-  },
-  life: {
-    width: 12,
-    height: 12,
-    backgroundColor: Colors.dark.error,
-    borderRadius: 2,
-  },
-  pauseButton: {
-    width: 40,
-    height: 40,
-    borderRadius: BorderRadius.sm,
-    borderWidth: 2,
-    borderColor: Colors.dark.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  powerUpIndicator: {
-    alignSelf: "center",
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: BorderRadius.sm,
-    marginBottom: Spacing.sm,
-  },
-  powerUpText: {
-    ...Typography.pixel,
-    fontSize: 10,
-    color: "#FFFFFF",
-  },
-  gameAreaContainer: {
+  powerUpText: { ...Typography.pixel, fontSize: 9, color: "#fff" },
+
+  gameAreaWrap: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -581,33 +614,36 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.dark.backgroundDefault,
     borderWidth: 2,
     borderColor: Colors.dark.primary,
-    borderRadius: BorderRadius.xs,
     position: "relative",
     overflow: "hidden",
   },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  gridOverlay: {
     position: "absolute",
     top: 0,
     left: 0,
   },
   gridCell: {
+    position: "absolute",
     borderWidth: 0.5,
-    borderColor: "rgba(0, 255, 255, 0.1)",
+    borderColor: "rgba(0,255,255,0.08)",
   },
   player: {
     position: "absolute",
     backgroundColor: Colors.dark.primary,
-    borderRadius: 2,
+    borderRadius: 3,
     shadowColor: Colors.dark.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
-    shadowRadius: 8,
+    shadowRadius: 10,
+    elevation: 5,
   },
-  playerInvincible: {
+  playerShield: {
     backgroundColor: "#4169E1",
     shadowColor: "#4169E1",
+  },
+  playerSpeed: {
+    backgroundColor: "#FFD700",
+    shadowColor: "#FFD700",
   },
   enemy: {
     position: "absolute",
@@ -617,6 +653,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 6,
+    elevation: 4,
   },
   collectible: {
     position: "absolute",
@@ -626,73 +663,90 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 6,
+    elevation: 4,
   },
-  powerUp: {
+  powerUpSprite: {
     position: "absolute",
     borderRadius: 2,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 8,
+    elevation: 4,
   },
+
   controls: {
     alignItems: "center",
-    paddingTop: Spacing.xl,
+    paddingTop: Spacing.md,
   },
-  controlRow: {
+  dpadRow: {
     flexDirection: "row",
     alignItems: "center",
   },
-  controlButton: {
-    width: 60,
-    height: 60,
-    borderRadius: BorderRadius.sm,
+  dpadBtn: {
+    width: DPAD_BTN,
+    height: DPAD_BTN,
+    backgroundColor: "rgba(0,255,255,0.12)",
     borderWidth: 2,
     borderColor: Colors.dark.primary,
-    backgroundColor: Colors.dark.backgroundDefault,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-  controlSpacer: {
-    width: 60,
-    height: 60,
+  dpadCenter: {
+    width: DPAD_BTN,
+    height: DPAD_BTN,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,255,255,0.05)",
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: Colors.dark.primary,
   },
-  pauseOverlay: {
+  dpadDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.dark.primary,
+    opacity: 0.6,
+  },
+  dpadCorner: {
+    width: DPAD_BTN,
+    height: DPAD_BTN,
+  },
+
+  overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(10, 10, 20, 0.9)",
+    backgroundColor: "rgba(10,10,20,0.93)",
     alignItems: "center",
     justifyContent: "center",
     gap: Spacing.xl,
   },
-  pauseText: {
+  overlayTitle: {
     ...Typography.pixelHuge,
     color: Colors.dark.primary,
     textShadowColor: Colors.dark.primary,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 20,
   },
-  resumeButton: {
-    paddingHorizontal: Spacing["3xl"],
-    paddingVertical: Spacing.lg,
+  overlayBtn: {
+    width: 220,
+    height: 52,
     backgroundColor: Colors.dark.accent,
     borderRadius: BorderRadius.sm,
     borderWidth: 2,
     borderColor: Colors.dark.primary,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  resumeButtonText: {
-    ...Typography.pixel,
-    fontSize: 14,
-    color: Colors.dark.backgroundRoot,
-  },
-  menuButton: {
-    paddingHorizontal: Spacing["3xl"],
-    paddingVertical: Spacing.lg,
+  overlayBtnText: { ...Typography.pixel, fontSize: 14, color: Colors.dark.backgroundRoot },
+  overlayBtnSecondary: {
+    width: 220,
+    height: 52,
     borderRadius: BorderRadius.sm,
     borderWidth: 2,
     borderColor: Colors.dark.primary,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  menuButtonText: {
-    ...Typography.pixel,
-    fontSize: 12,
-    color: Colors.dark.primary,
-  },
+  overlayBtnSecondaryText: { ...Typography.pixel, fontSize: 12, color: Colors.dark.primary },
 });
