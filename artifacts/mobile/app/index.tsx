@@ -10,6 +10,7 @@ import {
   Text,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -262,6 +263,7 @@ export default function Calculator() {
   const [showImage, setShowImage] = useState(true);
   const [clearLabel, setClearLabel] = useState<"C" | "AC">("C");
   const insets = useSafeAreaInsets();
+  const { width: screenW, height: screenH } = useWindowDimensions();
   const imageOpacity = useSharedValue(1);
 
   const imageAnimStyle = useAnimatedStyle(() => ({
@@ -333,10 +335,11 @@ export default function Calculator() {
 
   return (
     <View style={styles.root}>
-      {/* Background image — covers full screen at any orientation */}
+      {/* Background image — anchored to bottom so colorful sides/bottom show;
+          width tracks live screen dimensions so landscape fills edge-to-edge */}
       <Image
         source={require("../assets/images/17background.png")}
-        style={StyleSheet.absoluteFill}
+        style={{ position: "absolute", bottom: 0, left: 0, width: screenW, height: screenH + 300 }}
         resizeMode="cover"
       />
 
