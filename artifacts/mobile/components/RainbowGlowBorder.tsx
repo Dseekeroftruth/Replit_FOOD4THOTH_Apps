@@ -10,63 +10,61 @@ import Animated, {
 import { LinearGradient } from "expo-linear-gradient";
 
 const RAINBOW_STOPS: [string, ...string[]] = [
-  "#ff4545",
-  "#ff9000",
+  "#ff0000",
+  "#ff8800",
   "#ffff00",
-  "#00ff99",
-  "#006aff",
-  "#9b00ff",
-  "#ff0095",
-  "#ff4545",
+  "#00ff44",
+  "#00aaff",
+  "#8800ff",
+  "#ff00cc",
+  "#ff0000",
 ];
 
-type Props = {
+type RainbowBorderProps = {
   children: React.ReactNode;
   style?: ViewStyle | ViewStyle[];
+  innerStyle?: ViewStyle | ViewStyle[];
+  borderWidth?: number;
   borderRadius?: number;
+  duration?: number;
 };
 
 /**
- * Wraps children with a single rotating rainbow LinearGradient as the background.
- * Children should be positioned on top (with padding/margin) to reveal the gradient
- * as a seamless, connected border and button-gap fill.
+ * Wraps children with an animated rotating rainbow ring border.
+ * The gradient spins continuously, the inner area clips to show only the border ring.
  */
-export function RainbowBody({ children, style, borderRadius = 16 }: Props) {
+export function RainbowGlowBorder({
+  children,
+  style,
+  innerStyle,
+  borderWidth = 4,
+  borderRadius = 12,
+  duration = 3000,
+}: RainbowBorderProps) {
   const rotation = useSharedValue(0);
 
   useEffect(() => {
     rotation.value = withRepeat(
-      withTiming(360, { duration: 4000, easing: Easing.linear }),
+      withTiming(360, { duration, easing: Easing.linear }),
       -1,
       false
     );
   }, []);
 
-  const animStyle = useAnimatedStyle(() => ({
+  const rotateStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
   return (
     <View
-      style={[
-        {
-          borderRadius,
-          overflow: "hidden",
-        },
-        style,
-      ]}
+      style={[{ borderRadius, overflow: "hidden" }, style]}
     >
-      {/* Rotating gradient — sized larger than the view so rotation looks smooth */}
+      {/* Spinning rainbow gradient — oversized so rotation looks smooth */}
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
-          {
-            top: -100,
-            left: -100,
-            right: -100,
-            bottom: -100,
-          },
-          animStyle,
+          { top: -80, left: -80, right: -80, bottom: -80 },
+          rotateStyle,
         ]}
       >
         <LinearGradient
@@ -77,6 +75,71 @@ export function RainbowBody({ children, style, borderRadius = 16 }: Props) {
         />
       </Animated.View>
 
+      {/* Inner panel — the border ring is what shows between this and the outer edge */}
+      <View
+        style={[
+          {
+            margin: borderWidth,
+            borderRadius: Math.max(0, borderRadius - borderWidth),
+            overflow: "hidden",
+            flex: 1,
+          },
+          innerStyle,
+        ]}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}
+
+type RainbowBodyProps = {
+  children: React.ReactNode;
+  style?: ViewStyle | ViewStyle[];
+  borderRadius?: number;
+  duration?: number;
+};
+
+/**
+ * Full rainbow gradient BACKGROUND — the whole interior is the animated rainbow.
+ * No border ring — just the spinning gradient fill.
+ */
+export function RainbowBody({
+  children,
+  style,
+  borderRadius = 16,
+  duration = 4000,
+}: RainbowBodyProps) {
+  const rotation = useSharedValue(0);
+
+  useEffect(() => {
+    rotation.value = withRepeat(
+      withTiming(360, { duration, easing: Easing.linear }),
+      -1,
+      false
+    );
+  }, []);
+
+  const rotateStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
+  }));
+
+  return (
+    <View style={[{ borderRadius, overflow: "hidden" }, style]}>
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          { top: -120, left: -120, right: -120, bottom: -120 },
+          rotateStyle,
+        ]}
+      >
+        <LinearGradient
+          colors={RAINBOW_STOPS}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
       {children}
     </View>
   );
