@@ -10,11 +10,8 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.terminalgame.app",
-      "buildNumber": "2",
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
+      "bundleIdentifier": "app.replit.terminalgame",
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,12 +20,8 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.terminalgame.app",
-      "versionCode": 2,
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
-      ]
+      "package": "app.replit.terminalgame",
+      "versionCode": 2
     },
     "web": {
       "output": "single",
@@ -52,12 +45,6 @@
     ],
     "experiments": {
       "reactCompiler": true
-    },
-    "extra": {
-      "eas": {
-        "projectId": "fc44b225-1044-40f3-9e59-9763450e4c2a"
-      }
-    },
-    "owner": "dseeker"
+    }
   }
 }
