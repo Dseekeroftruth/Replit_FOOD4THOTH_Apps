@@ -12,24 +12,73 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useSubscription } from "@/lib/revenuecat";
 
-type TierMeta = { emoji: string; desc: string; label: string; price: string };
+type TierMeta = { emoji: string; desc: string; label: string; price: string; tier: "basic" | "vip" | "family" };
 
-// Keyed by store identifier for reliable lookup regardless of RevenueCat CDN caching
 const TIER_BY_ID: Record<string, TierMeta> = {
-  "donation_coffee":      { emoji: "☕", desc: "Keep the dev caffeinated!",          label: "1 Good Coffee",                  price: "$4.99" },
-  "donation_lunch":       { emoji: "🥙", desc: "A basic donation tier",               label: "1 Good Lunch",                   price: "$15.99" },
-  "donation_lunch_1599":  { emoji: "🥙", desc: "A basic donation tier",               label: "1 Good Lunch",                   price: "$15.99" },
-  "donation_book":        { emoji: "🐕", desc: "VIP Donor — no more donation asked",  label: "1 Toy for my Dog",               price: "$19.99" },
-  "donation_dog_toy":     { emoji: "🐕", desc: "VIP Donor — no more donation asked",  label: "1 Toy for my Dog",               price: "$19.99" },
-  "donation_meal":        { emoji: "🍲", desc: "Family VIP Donor tier",               label: "1 Healthy Family Meal",          price: "$49.99" },
-  "donation_toy":         { emoji: "🎵", desc: "Family VIP Donor tier",               label: "1 Musical Toy",                  price: "$59.99" },
-  "donation_musical_toy": { emoji: "🎵", desc: "Family VIP Donor tier",               label: "1 Musical Toy",                  price: "$59.99" },
-  "donation_value":       { emoji: "❤️", desc: "Full supporter — real app value",     label: "I Understand the Real App Value",price: "$99.99" },
+  donation_coffee:      { emoji: "☕", desc: "Keep the dev caffeinated!",         label: "1 Good Coffee",                  price: "$4.99",  tier: "basic"  },
+  donation_lunch:       { emoji: "🥙", desc: "A basic donation tier",              label: "1 Good Lunch",                   price: "$14.99", tier: "basic"  },
+  donation_lunch_1599:  { emoji: "🥙", desc: "A basic donation tier",              label: "Good Lunch v2",                  price: "$15.99", tier: "basic"  },
+  donation_dog_toy:     { emoji: "🐕", desc: "VIP Donor — no more donations asked",label: "1 Toy for my Dog",               price: "$19.99", tier: "vip"    },
+  donation_book:        { emoji: "🐕", desc: "VIP Donor — no more donations asked",label: "1 Toy for my Dog",               price: "$19.99", tier: "vip"    },
+  donation_meal:        { emoji: "🍲", desc: "Family VIP Donor tier",              label: "1 Healthy Family Meal",          price: "$49.99", tier: "family" },
+  donation_musical_toy: { emoji: "🎵", desc: "Family VIP Donor tier",              label: "1 Musical Toy",                  price: "$59.99", tier: "family" },
+  donation_toy:         { emoji: "🎵", desc: "Family VIP Donor tier",              label: "1 Musical Toy",                  price: "$59.99", tier: "family" },
+  donation_value:       { emoji: "❤️", desc: "Full supporter — real app value",    label: "I Understand the Real App Value",price: "$99.99", tier: "family" },
 };
 
+const PRODUCT_ORDER: string[] = [
+  "donation_coffee",
+  "donation_lunch", "donation_lunch_1599",
+  "donation_dog_toy", "donation_book",
+  "donation_meal",
+  "donation_musical_toy", "donation_toy",
+  "donation_value",
+];
+
 function getTierMeta(pkg: any): TierMeta {
-  const id = pkg?.product?.identifier || "";
-  return TIER_BY_ID[id] ?? { emoji: "💙", desc: "", label: pkg?.product?.title || id, price: pkg?.product?.priceString || "" };
+  const id = pkg?.product?.identifier ?? "";
+  return (
+    TIER_BY_ID[id] ?? {
+      emoji: "💙",
+      desc: "",
+      label: pkg?.product?.title || id,
+      price: pkg?.product?.priceString || "",
+      tier: "basic",
+    }
+  );
+}
+
+function getAllPackages(offerings: any): any[] {
+  if (!offerings) return [];
+  const seen = new Set<string>();
+  const out: any[] = [];
+
+  const addPkg = (pkg: any) => {
+    const id = pkg?.product?.identifier;
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(pkg);
+    }
+  };
+
+  // Try current offering first
+  for (const pkg of offerings.current?.availablePackages ?? []) addPkg(pkg);
+
+  // Fall back to all offerings
+  if (out.length === 0) {
+    for (const offering of Object.values(offerings.all ?? {})) {
+      for (const pkg of (offering as any).availablePackages ?? []) addPkg(pkg);
+    }
+  }
+
+  // Sort by our defined product order
+  out.sort((a, b) => {
+    const ai = PRODUCT_ORDER.indexOf(a?.product?.identifier ?? "");
+    const bi = PRODUCT_ORDER.indexOf(b?.product?.identifier ?? "");
+    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+  });
+
+  return out;
 }
 
 type DonationModalProps = {
@@ -42,7 +91,7 @@ type DonationModalProps = {
 function DonationConfirmModal({ visible, pkg, onConfirm, onCancel }: DonationModalProps) {
   if (!pkg) return null;
   const meta = getTierMeta(pkg);
-  const price = meta.price || pkg?.product?.priceString;
+  const price = pkg?.product?.priceString || meta.price;
 
   return (
     <Modal visible={visible} transparent animationType="fade">
@@ -70,17 +119,74 @@ function DonationConfirmModal({ visible, pkg, onConfirm, onCancel }: DonationMod
   );
 }
 
+type TierSectionProps = {
+  title: string;
+  icon: string;
+  note?: string;
+  packages: any[];
+  selectedPkg: any;
+  onSelect: (pkg: any) => void;
+};
+
+function TierSection({ title, icon, note, packages, selectedPkg, onSelect }: TierSectionProps) {
+  if (packages.length === 0) return null;
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionIcon}>{icon}</Text>
+        <Text style={styles.sectionLabel}>{title}</Text>
+      </View>
+      {note ? <Text style={styles.noteText}>{note}</Text> : null}
+      <View style={styles.tierCard}>
+        {packages.map((pkg: any, i: number) => {
+          const meta = getTierMeta(pkg);
+          const price = pkg?.product?.priceString || meta.price;
+          const isSelected = selectedPkg?.product?.identifier === pkg.product?.identifier;
+          return (
+            <React.Fragment key={pkg.product.identifier}>
+              {i > 0 && <View style={styles.divider} />}
+              <Pressable style={styles.tierRow} onPress={() => onSelect(pkg)}>
+                <Text style={styles.tierEmoji}>{meta.emoji}</Text>
+                <Text style={styles.tierName}>{meta.label}</Text>
+                <Text style={styles.tierPrice}>{price}</Text>
+                <View style={[styles.radio, isSelected && styles.radioSelected]}>
+                  {isSelected && <View style={styles.radioDot} />}
+                </View>
+              </Pressable>
+            </React.Fragment>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export default function DonateScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { offerings, isLoading, isPurchasing, purchase, isSupporter, customerInfo, restore, isRestoring } =
-    useSubscription();
+  const {
+    offerings,
+    isLoading,
+    isPurchasing,
+    purchase,
+    isSupporter,
+    customerInfo,
+    restore,
+    isRestoring,
+  } = useSubscription();
+
   const [selectedPkg, setSelectedPkg] = useState<any>(null);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const packages = offerings?.current?.availablePackages ?? [];
+  const packages = getAllPackages(offerings);
+
+  const basicPkgs  = packages.filter(p => TIER_BY_ID[p?.product?.identifier]?.tier === "basic");
+  const vipPkgs    = packages.filter(p => TIER_BY_ID[p?.product?.identifier]?.tier === "vip");
+  const familyPkgs = packages.filter(p => TIER_BY_ID[p?.product?.identifier]?.tier === "family");
+  // Any packages not in our map go into basic as a catch-all
+  const unknownPkgs = packages.filter(p => !TIER_BY_ID[p?.product?.identifier]);
 
   const handleSelect = (pkg: any) => {
     setSelectedPkg(pkg);
@@ -96,13 +202,11 @@ export default function DonateScreen() {
     setConfirmVisible(false);
     try {
       await purchase(selectedPkg);
-      const name = selectedPkg?.product?.title || "your donation";
+      const name = getTierMeta(selectedPkg).label;
       setSuccessMsg(`Thank you for donating "${name}"! You're now a Glo-CALCULATO supporter! 🌈`);
       setSelectedPkg(null);
     } catch (e: any) {
-      if (e?.userCancelled) {
-        setErrorMsg(null);
-      } else {
+      if (!e?.userCancelled) {
         setErrorMsg("Purchase failed. Please try again.");
       }
     }
@@ -117,9 +221,8 @@ export default function DonateScreen() {
     }
   };
 
-  // Build donation history from active entitlements & purchases
   const activeDonations = customerInfo
-    ? Object.values(customerInfo.entitlements.active).map((e) => e.productIdentifier)
+    ? Object.values(customerInfo.entitlements.active).map((e) => (e as any).productIdentifier)
     : [];
 
   return (
@@ -155,8 +258,7 @@ export default function DonateScreen() {
             <Text style={styles.sectionLabel}>You donated</Text>
             <View style={styles.tierCard}>
               {activeDonations.map((id) => {
-                const pkg = packages.find((p: any) => p.product.identifier === id);
-                const meta = getTierMeta(pkg);
+                const meta = TIER_BY_ID[id] ?? { emoji: "💙", label: id, desc: "", price: "", tier: "basic" };
                 return (
                   <View key={id} style={styles.historyRow}>
                     <Text style={styles.historyEmoji}>{meta.emoji}</Text>
@@ -169,7 +271,7 @@ export default function DonateScreen() {
           </View>
         )}
 
-        {/* Success message */}
+        {/* Feedback messages */}
         {successMsg && (
           <View style={styles.successBox}>
             <Text style={styles.successTxt}>{successMsg}</Text>
@@ -189,93 +291,31 @@ export default function DonateScreen() {
           </View>
         )}
 
-        {/* Basic donations */}
+        {/* Products — grouped by tier */}
         {!isLoading && packages.length > 0 && (
           <>
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionIcon}>👍</Text>
-                <Text style={styles.sectionLabel}>Basic donations</Text>
-              </View>
-              <View style={styles.tierCard}>
-                {packages.slice(0, 2).map((pkg: any, i: number) => {
-                  const meta = getTierMeta(pkg);
-                  const price = meta.price || pkg?.product?.priceString;
-                  const isSelected = selectedPkg?.product?.identifier === pkg.product?.identifier;
-                  return (
-                    <React.Fragment key={pkg.product.identifier}>
-                      {i > 0 && <View style={styles.divider} />}
-                      <Pressable style={styles.tierRow} onPress={() => handleSelect(pkg)}>
-                        <Text style={styles.tierEmoji}>{meta.emoji}</Text>
-                        <Text style={styles.tierName}>{meta.label}</Text>
-                        <Text style={styles.tierPrice}>{price}</Text>
-                        <View style={[styles.radio, isSelected && styles.radioSelected]}>
-                          {isSelected && <View style={styles.radioDot} />}
-                        </View>
-                      </Pressable>
-                    </React.Fragment>
-                  );
-                })}
-              </View>
-              <Text style={styles.noteText}>
-                Note: Donating the 2 basic donations entitles you to VIP donor status. Thank you for supporting FOOD4THOTH!
-              </Text>
-            </View>
-
-            {/* VIP Donor tier */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionIcon}>👤</Text>
-                <Text style={styles.sectionLabel}>VIP Donor</Text>
-              </View>
-              <Text style={styles.vipTagline}>No more donation asked + VIP Status</Text>
-              <View style={styles.tierCard}>
-                {packages.slice(2, 3).map((pkg: any) => {
-                  const meta = getTierMeta(pkg);
-                  const price = meta.price || pkg?.product?.priceString;
-                  const isSelected = selectedPkg?.product?.identifier === pkg.product?.identifier;
-                  return (
-                    <Pressable key={pkg.product.identifier} style={styles.tierRow} onPress={() => handleSelect(pkg)}>
-                      <Text style={styles.tierEmoji}>{meta.emoji}</Text>
-                      <Text style={styles.tierName}>{meta.label}</Text>
-                      <Text style={styles.tierPrice}>{price}</Text>
-                      <View style={[styles.radio, isSelected && styles.radioSelected]}>
-                        {isSelected && <View style={styles.radioDot} />}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Family VIP Donor tier */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionIcon}>👨‍👩‍👧‍👦</Text>
-                <Text style={styles.sectionLabel}>Family VIP Donor</Text>
-              </View>
-              <Text style={styles.vipTagline}>No more donation asked + VIP Status</Text>
-              <View style={styles.tierCard}>
-                {packages.slice(3).map((pkg: any, i: number) => {
-                  const meta = getTierMeta(pkg);
-                  const price = meta.price || pkg?.product?.priceString;
-                  const isSelected = selectedPkg?.product?.identifier === pkg.product?.identifier;
-                  return (
-                    <React.Fragment key={pkg.product.identifier}>
-                      {i > 0 && <View style={styles.divider} />}
-                      <Pressable style={styles.tierRow} onPress={() => handleSelect(pkg)}>
-                        <Text style={styles.tierEmoji}>{meta.emoji}</Text>
-                        <Text style={styles.tierName}>{meta.label}</Text>
-                        <Text style={styles.tierPrice}>{price}</Text>
-                        <View style={[styles.radio, isSelected && styles.radioSelected]}>
-                          {isSelected && <View style={styles.radioDot} />}
-                        </View>
-                      </Pressable>
-                    </React.Fragment>
-                  );
-                })}
-              </View>
-            </View>
+            <TierSection
+              title="Basic donations"
+              icon="👍"
+              packages={[...basicPkgs, ...unknownPkgs]}
+              selectedPkg={selectedPkg}
+              onSelect={handleSelect}
+              note="Note: Donating the 2 basic donations entitles you to VIP donor status. Thank you for supporting FOOD4THOTH!"
+            />
+            <TierSection
+              title="VIP Donor"
+              icon="👤"
+              packages={vipPkgs}
+              selectedPkg={selectedPkg}
+              onSelect={handleSelect}
+            />
+            <TierSection
+              title="Family VIP Donor"
+              icon="👨‍👩‍👧‍👦"
+              packages={familyPkgs}
+              selectedPkg={selectedPkg}
+              onSelect={handleSelect}
+            />
 
             {/* Rating */}
             <View style={styles.ratingBox}>
@@ -300,7 +340,7 @@ export default function DonateScreen() {
       {selectedPkg && (
         <View style={[styles.stickyBar, { paddingBottom: insets.bottom + 12 }]}>
           <Text style={styles.stickyPrice}>
-            {getTierMeta(selectedPkg).price || selectedPkg.product?.priceString} only once
+            {selectedPkg.product?.priceString || getTierMeta(selectedPkg).price} — one time only
           </Text>
           <Pressable
             style={[styles.donateBtn, isPurchasing && styles.donateBtnDisabled]}
@@ -311,8 +351,7 @@ export default function DonateScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.donateBtnTxt}>
-                Donate: {getTierMeta(selectedPkg).label}{" "}
-                {getTierMeta(selectedPkg).emoji}
+                Donate: {getTierMeta(selectedPkg).label} {getTierMeta(selectedPkg).emoji}
               </Text>
             )}
           </Pressable>
@@ -400,7 +439,6 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: "row", alignItems: "center", marginBottom: 8, gap: 6 },
   sectionIcon: { fontSize: 16 },
   sectionLabel: { color: "#aaa", fontSize: 14, fontWeight: "600" },
-  vipTagline: { color: "#00ff99", fontSize: 12, marginBottom: 8, marginLeft: 2 },
   tierCard: { backgroundColor: "#1e1e1e", borderRadius: 14, overflow: "hidden" },
   tierRow: {
     flexDirection: "row",
@@ -424,7 +462,7 @@ const styles = StyleSheet.create({
   radioSelected: { borderColor: "#0077ff", backgroundColor: "#0077ff" },
   radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#fff" },
   divider: { height: 1, backgroundColor: "#2a2a2a", marginLeft: 52 },
-  noteText: { color: "#666", fontSize: 12, marginTop: 10, lineHeight: 18 },
+  noteText: { color: "#666", fontSize: 12, marginBottom: 8, lineHeight: 18 },
   historyRow: {
     flexDirection: "row",
     alignItems: "center",
