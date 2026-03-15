@@ -1,8 +1,10 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { useSubscription } from "@/lib/revenuecat";
 import {
+  Animated,
   Dimensions,
+  Easing,
   Image,
   Platform,
   Pressable,
@@ -16,32 +18,20 @@ import {
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
 import { RainbowGlowBorder, RainbowBody, computeGradientSize } from "@/components/RainbowGlowBorder";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const MAX_CALC_WIDTH = Math.min(SCREEN_WIDTH - 24, 420);
 
-// Border ring width for the outer calculator border
 const CALC_BORDER = 6;
-// Gap between buttons (shows the rainbow body background through)
 const BUTTON_GAP = 6;
-// Padding of the dark button area inside RainbowBody
 const BODY_PAD = 7;
 const GRID_COLS = 4;
 
 const BUTTON_SIZE =
   (MAX_CALC_WIDTH - CALC_BORDER * 2 - BODY_PAD * 2 - BUTTON_GAP * (GRID_COLS - 1)) / GRID_COLS;
 
-// Inner display dimensions (inside both the border ring and body padding)
 const DISPLAY_WIDTH = MAX_CALC_WIDTH - CALC_BORDER * 2 - BODY_PAD * 2;
 const DISPLAY_HEIGHT = BUTTON_SIZE * 1.45;
 
@@ -86,11 +76,6 @@ const BUTTONS: ButtonConfig[] = [
   { label: "=", type: "equals", action: "equals", span: 4 },
 ];
 
-/**
- * Code-drawn face for the calculator display.
- * Matches the reference: mint-green background, two tall oval eyes, gentle smile arc.
- * Fades out on first button press via the parent Animated.View.
- */
 function FaceDisplay({ style }: { style?: ViewStyle }) {
   const w = DISPLAY_WIDTH;
   const h = DISPLAY_HEIGHT;
@@ -101,10 +86,6 @@ function FaceDisplay({ style }: { style?: ViewStyle }) {
   const leftEyeLeft = w * 0.28 - eyeW / 2;
   const rightEyeLeft = w * 0.72 - eyeW / 2;
 
-  // Smile: overflow-hidden container clips a circle so only the bottom arc
-  // (the actual smile curve) is visible. Circle diameter = container width.
-  // circleTopOffset = -(D - containerH) pushes the circle UP so its bottom
-  // arc curves down through the container, creating a smile shape.
   const smileW = w * 0.34;
   const smileContainerH = Math.round(smileW * 0.22);
   const smileLeft = w / 2 - smileW / 2;
@@ -119,7 +100,6 @@ function FaceDisplay({ style }: { style?: ViewStyle }) {
         style,
       ]}
     >
-      {/* Left eye */}
       <View
         style={{
           position: "absolute",
@@ -131,7 +111,6 @@ function FaceDisplay({ style }: { style?: ViewStyle }) {
           backgroundColor: "#1a1a1a",
         }}
       />
-      {/* Right eye */}
       <View
         style={{
           position: "absolute",
@@ -143,7 +122,6 @@ function FaceDisplay({ style }: { style?: ViewStyle }) {
           backgroundColor: "#1a1a1a",
         }}
       />
-      {/* Smile — overflow:hidden clips the full circle to reveal only the top arc */}
       <View
         style={{
           position: "absolute",
@@ -197,17 +175,24 @@ function CalcButton({
   config: ButtonConfig;
   onPress: (action: string) => void;
 }) {
-  const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const scale = useRef(new Animated.Value(1)).current;
 
   const handlePress = () => {
-    scale.value = withSequence(
-      withTiming(0.87, { duration: 70, easing: Easing.out(Easing.quad) }),
-      withSpring(1, { damping: 10, stiffness: 260 })
-    );
+    Animated.sequence([
+      Animated.timing(scale, {
+        toValue: 0.87,
+        duration: 70,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        damping: 10,
+        stiffness: 260,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
     if (Platform.OS !== "web") {
       Haptics.impactAsync(
         config.type === "equals"
@@ -226,14 +211,10 @@ function CalcButton({
   const buttonHeight = BUTTON_SIZE * 0.68;
   const isSmall = config.type === "function" || config.label === "DEL";
 
-  // Size the gradient square to just cover this button's diagonal.
-  // This ensures the FULL rainbow spectrum spans the visible border area
-  // instead of showing only one hue from a 1200px-wide gradient.
   const btnGradientSize = computeGradientSize(buttonWidth, buttonHeight);
 
   return (
-    <AnimatedPressable onPress={handlePress} style={animStyle}>
-      {/* Layer 3: each button has its OWN rainbow glowing border */}
+    <AnimatedPressable onPress={handlePress} style={{ transform: [{ scale }] }}>
       <RainbowGlowBorder
         borderWidth={btnBorderWidth}
         borderRadius={btnBorderRadius}
@@ -299,35 +280,37 @@ export default function Calculator() {
   const [clearLabel, setClearLabel] = useState<"C" | "AC">("C");
   const insets = useSafeAreaInsets();
   const { width: screenW, height: screenH } = useWindowDimensions();
-  const imageOpacity = useSharedValue(1);
-
-  const imageAnimStyle = useAnimatedStyle(() => ({
-    opacity: imageOpacity.value,
-  }));
+  const imageOpacity = useRef(new Animated.Value(1)).current;
 
   const fadeOutImage = () => {
     if (showImage) {
-      imageOpacity.value = withTiming(0, { duration: 900 });
+      Animated.timing(imageOpacity, {
+        toValue: 0,
+        duration: 900,
+        useNativeDriver: true,
+      }).start();
       setTimeout(() => setShowImage(false), 950);
     }
   };
 
   const fadeInImage = () => {
     setShowImage(true);
-    imageOpacity.value = withTiming(1, { duration: 500 });
+    Animated.timing(imageOpacity, {
+      toValue: 1,
+      duration: 500,
+      useNativeDriver: true,
+    }).start();
   };
 
   const handleAction = useCallback(
     (action: string) => {
       if (action === "clear") {
         if (clearLabel === "AC") {
-          // Full reset — restore the face
           setExpression("0");
           setIsResult(false);
           setClearLabel("C");
           fadeInImage();
         } else {
-          // First C press — just clear, face fades if still visible
           fadeOutImage();
           setExpression("0");
           setIsResult(false);
@@ -385,8 +368,6 @@ export default function Calculator() {
 
   return (
     <View style={styles.root}>
-      {/* Background image — anchored to bottom so colorful sides/bottom show;
-          width tracks live screen dimensions so landscape fills edge-to-edge */}
       <Image
         source={require("../assets/images/17background.png")}
         style={{ position: "absolute", bottom: 0, left: 0, width: screenW, height: screenH + 300 }}
@@ -404,10 +385,6 @@ export default function Calculator() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/*
-          LAYER 1: Outer rainbow border ring around the entire calculator
-          This is a thin spinning rainbow ring wrapping everything.
-        */}
         <RainbowGlowBorder
           borderWidth={CALC_BORDER}
           borderRadius={20}
@@ -415,18 +392,11 @@ export default function Calculator() {
           style={{ width: MAX_CALC_WIDTH }}
           innerStyle={{ borderRadius: 14, overflow: "hidden" }}
         >
-          {/*
-            LAYER 2: Full rainbow gradient as the calculator body background.
-            The button gaps and display padding reveal this gradient,
-            creating the "rainbow fill" look.
-          */}
           <RainbowBody borderRadius={14} duration={5000}>
             <View style={styles.calcInterior}>
-              {/* Display */}
               <View style={[styles.display, { height: DISPLAY_HEIGHT }]}>
-                {/* Code-drawn face — fades out on first button press */}
                 {showImage && (
-                  <Animated.View style={[StyleSheet.absoluteFill, imageAnimStyle]}>
+                  <Animated.View style={[StyleSheet.absoluteFill, { opacity: imageOpacity }]}>
                     <FaceDisplay />
                   </Animated.View>
                 )}
@@ -445,7 +415,6 @@ export default function Calculator() {
                 )}
               </View>
 
-              {/* Button grid — gaps show the rainbow body behind */}
               <View style={[styles.buttonsGrid, { gap: BUTTON_GAP }]}>
                 {BUTTONS_WITH_CLEAR.map((btn, i) => (
                   <CalcButton key={i} config={btn} onPress={handleAction} />
@@ -455,7 +424,6 @@ export default function Calculator() {
           </RainbowBody>
         </RainbowGlowBorder>
 
-        {/* Donation button */}
         <DonationButton />
 
         <Text style={styles.credit}>© 2024 De&apos;Jahn Bell | FOOD4THOTH</Text>
@@ -524,4 +492,3 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 });
-
