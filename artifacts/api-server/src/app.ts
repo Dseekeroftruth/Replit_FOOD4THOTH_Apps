@@ -9,9 +9,14 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/download/marketing-page", (_req, res) => {
+app.get("/api/download/marketing-page", (_req, res) => {
   const filePath = path.resolve(process.cwd(), "../../glo-calculato-marketing-page.html");
   res.download(filePath, "glo-calculato-marketing-page.html");
+});
+
+app.get("/api/download/privacy-policy", (_req, res) => {
+  const filePath = path.resolve(process.cwd(), "../../glo-calculato-privacy-policy.html");
+  res.download(filePath, "glo-calculato-privacy-policy.html");
 });
 
 app.use("/api", router);
