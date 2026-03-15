@@ -16,7 +16,10 @@
     "ios": {
       "bundleIdentifier": "app.replit.glo-calculato",
       "supportsTablet": false,
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.replit.glocalculato",
@@ -45,6 +48,11 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "extra": {}
+    "extra": {
+      "eas": {
+        "projectId": "b046a029-72d0-4642-9385-6db72fa770a3"
+      }
+    },
+    "owner": "dseeker"
   }
 }
