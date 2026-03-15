@@ -16,7 +16,7 @@
     "ios": {
       "bundleIdentifier": "app.replit.glo-calculato",
       "supportsTablet": false,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
