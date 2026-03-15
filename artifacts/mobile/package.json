@@ -64,5 +64,9 @@
     "typescript": "~5.9.2",
     "zod": "catalog:",
     "zod-validation-error": "^3.4.0"
+  },
+  "dependencies": {
+    "expo-build-properties": "^55.0.9",
+    "react-native-purchases": "9.7.2"
   }
 }
