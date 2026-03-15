@@ -95,7 +95,7 @@ async function swap() {
       const { error } = await attachProductsToPackage({
         client,
         path: { project_id: PROJECT_ID, package_id: pkg.id },
-        body: { products: addProducts },
+        body: { products: addProducts as any },
       });
       if (error) console.warn("Attach error:", JSON.stringify(error));
       else console.log(`Attached ${addProducts.length} new products`);

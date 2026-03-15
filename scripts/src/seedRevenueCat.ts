@@ -231,8 +231,8 @@ async function seedRevenueCat() {
       display_name: tier.displayName,
     };
     if (isTestStore) {
-      body.subscription = { duration: tier.duration };
-      body.title = tier.title;
+      (body as any).subscription = { duration: tier.duration };
+      (body as any).title = tier.title;
     }
     const { data: created, error } = await createProduct({
       client,
