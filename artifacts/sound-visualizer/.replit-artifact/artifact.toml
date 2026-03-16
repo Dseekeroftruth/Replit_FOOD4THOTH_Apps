@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Sound Activated Visualizer"
+version = "1.0.0"
+id = "artifacts/sound-visualizer"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+localPort = 19748
+name = "expo"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/sound-visualizer run dev"
+
+[services.env]
+PORT = "19748"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/sound-visualizer", "run", "build"]
+run = ["pnpm", "--filter", "@workspace/sound-visualizer", "run", "serve"]
