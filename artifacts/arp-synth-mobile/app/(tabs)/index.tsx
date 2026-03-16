@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -7,79 +7,124 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { WebView } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
 const C = Colors.dark;
 
-const WEB_APP_URL = "https://3e221f3f-cffd-47f5-86e2-c9a2d6254f27-00-17u5ob0x8co2g.worf.replit.dev/";
+const WEB_APP_URL = `https://${process.env.EXPO_PUBLIC_DOMAIN}/`;
 
-export default function SynthScreen() {
-  const insets = useSafeAreaInsets();
-  const webViewRef = useRef<WebView>(null);
+// ── Web platform: render a plain iframe ──────────────────────────────────────
+function SynthIframe() {
+  const [key, setKey] = useState(0);
+  return (
+    <View style={{ flex: 1 }}>
+      {/* @ts-ignore — iframe is valid in React Native Web */}
+      <iframe
+        key={key}
+        src={WEB_APP_URL}
+        style={{
+          width: "100%",
+          height: "100%",
+          border: "none",
+          backgroundColor: C.background,
+        }}
+        allow="autoplay; microphone; camera"
+        allowFullScreen
+      />
+      <TouchableOpacity
+        style={styles.iframeReload}
+        onPress={() => setKey(k => k + 1)}
+        hitSlop={12}
+      >
+        <Feather name="refresh-cw" size={14} color={C.textSecondary} />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// ── Native platform: react-native-webview ────────────────────────────────────
+function SynthWebView() {
+  // Lazy import so the module isn't resolved on web
+  const { WebView } = require("react-native-webview");
+  const webViewRef = useRef<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Safety valve — hide the spinner after 12 s no matter what
+  useEffect(() => {
+    timerRef.current = setTimeout(() => setLoading(false), 12000);
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, []);
+
+  function handleLoadEnd() {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setLoading(false);
+  }
 
   function reload() {
     setError(false);
     setLoading(true);
+    timerRef.current = setTimeout(() => setLoading(false), 12000);
     webViewRef.current?.reload();
   }
 
   return (
+    <View style={{ flex: 1 }}>
+      {!error && (
+        <WebView
+          ref={webViewRef}
+          source={{ uri: WEB_APP_URL }}
+          style={[styles.webView, loading && { opacity: 0 }]}
+          onLoad={handleLoadEnd}
+          onLoadEnd={handleLoadEnd}
+          onError={() => { handleLoadEnd(); setError(true); }}
+          onHttpError={() => { handleLoadEnd(); setError(true); }}
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+          javaScriptEnabled
+          domStorageEnabled
+          mixedContentMode="always"
+        />
+      )}
+
+      {loading && !error && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color={C.tintLight} />
+          <Text style={styles.loadingText}>Loading Synth…</Text>
+        </View>
+      )}
+
+      {error && (
+        <View style={styles.errorContainer}>
+          <Feather name="wifi-off" size={48} color={C.textSecondary} />
+          <Text style={styles.errorTitle}>Could not load the synth</Text>
+          <Text style={styles.errorSub}>Check your connection and try again.</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={reload}>
+            <Text style={styles.retryText}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// ── Screen ────────────────────────────────────────────────────────────────────
+export default function SynthScreen() {
+  const insets = useSafeAreaInsets();
+
+  return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Header bar */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.dot} />
           <Text style={styles.headerTitle}>Arp Synth Sequencer</Text>
         </View>
-        <TouchableOpacity onPress={reload} style={styles.reloadBtn} hitSlop={12}>
-          <Feather name="refresh-cw" size={16} color={C.textSecondary} />
-        </TouchableOpacity>
       </View>
 
-      {/* WebView */}
-      <View style={styles.webContainer}>
-        {!error ? (
-          <WebView
-            ref={webViewRef}
-            source={{ uri: WEB_APP_URL }}
-            style={styles.webView}
-            onLoadStart={() => setLoading(true)}
-            onLoadEnd={() => setLoading(false)}
-            onError={() => { setLoading(false); setError(true); }}
-            allowsInlineMediaPlayback
-            mediaPlaybackRequiresUserAction={false}
-            javaScriptEnabled
-            domStorageEnabled
-            startInLoadingState={false}
-            mixedContentMode="always"
-          />
-        ) : null}
-
-        {loading && !error && (
-          <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color={C.tintLight} />
-            <Text style={styles.loadingText}>Loading Synth…</Text>
-          </View>
-        )}
-
-        {error && (
-          <View style={styles.errorContainer}>
-            <Feather name="wifi-off" size={48} color={C.textSecondary} />
-            <Text style={styles.errorTitle}>Could not load the synth</Text>
-            <Text style={styles.errorSub}>
-              Make sure the Arp Synth web app is running.
-            </Text>
-            <TouchableOpacity style={styles.retryBtn} onPress={reload}>
-              <Text style={styles.retryText}>Try Again</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+      {Platform.OS === "web" ? <SynthIframe /> : <SynthWebView />}
     </View>
   );
 }
@@ -116,12 +161,13 @@ const styles = StyleSheet.create({
     color: C.text,
     letterSpacing: -0.2,
   },
-  reloadBtn: {
+  iframeReload: {
+    position: "absolute",
+    top: 10,
+    right: 12,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    borderRadius: 14,
     padding: 6,
-  },
-  webContainer: {
-    flex: 1,
-    position: "relative",
   },
   webView: {
     flex: 1,
