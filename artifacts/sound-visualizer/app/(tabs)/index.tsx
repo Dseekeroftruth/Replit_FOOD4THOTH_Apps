@@ -3,6 +3,7 @@ import {
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioRecorder,
+  useAudioRecorderState,
 } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,245 +22,180 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, {
-  Circle,
-  G,
-  Polygon,
-  Rect,
-} from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, G, Polygon, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import Colors from "@/constants/colors";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const CX = SCREEN_WIDTH / 2;
-const VIS_HEIGHT = SCREEN_HEIGHT * 0.52;
-const CY = VIS_HEIGHT / 2;
-
+const { width: SW, height: SH } = Dimensions.get("window");
+const CX = SW / 2;
+const VH = SH * 0.52;
+const CY = VH / 2;
 const IS_WEB = Platform.OS === "web";
-const BAR_COUNT = IS_WEB ? 20 : 28;
-const TOTAL_SPIRALS = IS_WEB ? 8 : 14;
-const ANGLE_STEP = IS_WEB ? 24 : 15;
-const FRAME_MS = IS_WEB ? 80 : 48;
+
+const BAR_COUNT = 28;
+const FRAME_MS = 40;
 
 type VisMode = "fractal" | "spiral" | "particles";
 
 interface VisFrame {
-  avgAmp: number;
-  maxAmp: number;
+  amp: number;         // 0–1 normalized
   spinAngle: number;
   colorOffset: number;
   bars: number[];
+  beat: boolean;
 }
 
-function hslToHex(h: number, s: number, l: number): string {
-  s /= 100;
-  l /= 100;
+function hsl(h: number, s = 100, l = 55): string {
+  h = ((h % 360) + 360) % 360;
+  s /= 100; l /= 100;
   const k = (n: number) => (n + h / 30) % 12;
   const a = s * Math.min(l, 1 - l);
-  const f = (n: number) =>
-    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  const toHex = (x: number) =>
-    Math.round(255 * x).toString(16).padStart(2, "0");
-  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const hex = (x: number) => Math.round(255 * x).toString(16).padStart(2, "0");
+  return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
 }
 
-function FractalVisualizer({
-  frame,
-  spreadFactor,
-  shapeSize,
-}: {
-  frame: VisFrame;
-  spreadFactor: number;
-  shapeSize: number;
-}) {
-  const { avgAmp, maxAmp, spinAngle, colorOffset } = frame;
-  const elements: React.ReactNode[] = [];
+// ── Layer 1: Expanding fractal spirals (counter-rotating pairs) ──────────────
+function FractalLayer({ f, spread, sz, speed }: { f: VisFrame; spread: number; sz: number; speed: number }) {
+  const els: React.ReactNode[] = [];
+  const numArms = IS_WEB ? 10 : 18;
+  const step = IS_WEB ? 22 : 14;
 
-  for (let j = 0; j < TOTAL_SPIRALS; j++) {
-    const isMirrored = j >= TOTAL_SPIRALS / 2;
-    const spiralBase = (j * spreadFactor * Math.PI) / TOTAL_SPIRALS;
+  for (let arm = 0; arm < numArms; arm++) {
+    const dir = arm % 2 === 0 ? 1 : -1;
+    const armOffset = (arm / numArms) * Math.PI * 2 * spread;
 
-    for (let i = 0; i < 360; i += ANGLE_STEP) {
-      const frac = i / 360;
-      const isSpiral = maxAmp > 128;
-      const rad = isSpiral
-        ? frac * 150 + (avgAmp / 255) * 110
-        : (avgAmp / 255) * 155;
-      if (rad < 8) continue;
+    for (let i = 0; i < 360; i += step) {
+      const t = i / 360;
+      const rad = 20 + t * (90 + f.amp * 130);
+      const angle = armOffset + dir * ((f.spinAngle + i * 1.4) * Math.PI / 180);
+      const x = CX + Math.cos(angle) * rad;
+      const y = CY + Math.sin(angle) * rad;
 
-      const sign = isMirrored ? -1 : 1;
-      const rot = spiralBase + sign * ((spinAngle + i) * Math.PI) / 180;
-      const x = CX + Math.cos(rot) * rad;
-      const y = CY + Math.sin(rot) * rad;
+      const hue = (f.colorOffset + i * 1.1 + arm * 22 + f.amp * 180) % 360;
+      const color = hsl(hue, 100, 50 + f.amp * 25);
+      const s = Math.max(2, sz * (0.25 + f.amp * 1.1) * (0.5 + t));
+      const opacity = 0.6 + f.amp * 0.4;
 
-      const hue = Math.round((i + colorOffset + avgAmp * 2 + j * 22) % 360);
-      const color = hslToHex(hue, 90, 55);
-      const sz = Math.max(3, 9 * shapeSize * (avgAmp / 255 + 0.25));
-
-      if (maxAmp > 190) {
-        elements.push(
-          <Polygon
-            key={`f-${j}-${i}`}
-            points={`${x},${y - sz} ${x - sz},${y + sz} ${x + sz},${y + sz}`}
-            fill={color}
-            opacity={0.85}
-          />
-        );
-      } else if (maxAmp > 120) {
-        elements.push(
-          <Rect
-            key={`f-${j}-${i}`}
-            x={x - sz / 2}
-            y={y - sz / 2}
-            width={sz}
-            height={sz}
-            fill={color}
-            opacity={0.8}
-          />
-        );
+      if (f.amp > 0.75) {
+        els.push(<Polygon key={`fa-${arm}-${i}`} points={`${x},${y - s} ${x - s},${y + s} ${x + s},${y + s}`} fill={color} opacity={opacity} />);
+      } else if (f.amp > 0.4) {
+        els.push(<Rect key={`fa-${arm}-${i}`} x={x - s / 2} y={y - s / 2} width={s} height={s} fill={color} opacity={opacity} />);
       } else {
-        elements.push(
-          <Circle
-            key={`f-${j}-${i}`}
-            cx={x}
-            cy={y}
-            r={Math.max(2.5, sz * 0.65)}
-            fill={color}
-            opacity={0.75}
-          />
-        );
+        els.push(<Circle key={`fa-${arm}-${i}`} cx={x} cy={y} r={Math.max(2, s * 0.7)} fill={color} opacity={opacity} />);
       }
     }
   }
-
-  return <G>{elements}</G>;
+  return <G>{els}</G>;
 }
 
-function SpiralVisualizer({
-  frame,
-  spreadFactor,
-  shapeSize,
-}: {
-  frame: VisFrame;
-  spreadFactor: number;
-  shapeSize: number;
-}) {
-  const { avgAmp, maxAmp, spinAngle, colorOffset } = frame;
-  const elements: React.ReactNode[] = [];
+// ── Layer 2: Double-helix spirals ────────────────────────────────────────────
+function SpiralLayer({ f, spread, sz }: { f: VisFrame; spread: number; sz: number }) {
+  const els: React.ReactNode[] = [];
+  const numSpirals = IS_WEB ? 8 : 14;
+  const step = IS_WEB ? 20 : 13;
 
-  for (let i = 0; i < TOTAL_SPIRALS; i++) {
-    const base = (i * spreadFactor * Math.PI) / TOTAL_SPIRALS + (spinAngle * Math.PI) / 180;
-    for (let j = 0; j < 360; j += ANGLE_STEP) {
-      const radius = j * 0.65 + avgAmp * 0.55;
-      const x = CX + Math.cos(base + (j * Math.PI) / 180) * radius;
-      const y = CY + Math.sin(base + (j * Math.PI) / 180) * radius;
-      const hue = Math.round((j + colorOffset + i * 20) % 360);
-      const color = hslToHex(hue, 100, 55);
-      const sz = Math.max(2.5, (avgAmp / 10) * shapeSize * 0.65);
+  for (let sp = 0; sp < numSpirals; sp++) {
+    const dir = sp % 3 === 0 ? 1 : sp % 3 === 1 ? -1 : 0.5;
+    const base = (sp / numSpirals) * Math.PI * 2 * spread + (f.spinAngle * dir * Math.PI / 180);
 
-      if (maxAmp > 200) {
-        elements.push(
-          <Polygon
-            key={`s-${i}-${j}`}
-            points={`${x},${y - sz} ${x - sz},${y + sz} ${x + sz},${y + sz}`}
-            fill={color}
-            opacity={0.8}
-          />
-        );
-      } else if (maxAmp > 130) {
-        elements.push(
-          <Rect key={`s-${i}-${j}`} x={x - sz / 2} y={y - sz / 2} width={sz} height={sz} fill={color} opacity={0.75} />
-        );
+    for (let j = 0; j < 360; j += step) {
+      const rad = j * (0.5 + f.amp * 0.55) + f.amp * 55;
+      const angle = base + (j * Math.PI / 180) * dir;
+      const x = CX + Math.cos(angle) * rad;
+      const y = CY + Math.sin(angle) * rad;
+
+      if (Math.abs(x - CX) > SW * 0.55 || Math.abs(y - CY) > VH * 0.52) continue;
+
+      const hue = (f.colorOffset * 1.5 + j * 1.3 + sp * 30 + f.amp * 200) % 360;
+      const color = hsl(hue, 100, 55 + f.amp * 15);
+      const s = Math.max(2, sz * (0.2 + f.amp * 0.9));
+      const opacity = 0.55 + f.amp * 0.45;
+
+      if (f.amp > 0.8) {
+        els.push(<Polygon key={`sp-${sp}-${j}`} points={`${x},${y - s} ${x - s},${y + s} ${x + s},${y + s}`} fill={color} opacity={opacity} />);
+      } else if (f.amp > 0.45) {
+        els.push(<Rect key={`sp-${sp}-${j}`} x={x - s / 2} y={y - s / 2} width={s} height={s} fill={color} opacity={opacity} />);
       } else {
-        elements.push(
-          <Circle key={`s-${i}-${j}`} cx={x} cy={y} r={Math.max(2.5, sz * 0.7)} fill={color} opacity={0.7} />
-        );
+        els.push(<Circle key={`sp-${sp}-${j}`} cx={x} cy={y} r={Math.max(1.5, s * 0.75)} fill={color} opacity={opacity} />);
       }
     }
   }
-  return <G>{elements}</G>;
+  return <G>{els}</G>;
 }
 
-function ParticleVisualizer({
-  frame,
-  shapeSize,
-}: {
-  frame: VisFrame;
-  shapeSize: number;
-}) {
-  const { avgAmp, maxAmp, spinAngle, colorOffset } = frame;
-  const elements: React.ReactNode[] = [];
-  const numRings = IS_WEB ? 5 : 7;
+// ── Layer 3: Concentric particle rings ───────────────────────────────────────
+function ParticleLayer({ f, sz }: { f: VisFrame; sz: number }) {
+  const els: React.ReactNode[] = [];
+  const numRings = IS_WEB ? 6 : 9;
 
   for (let ring = 0; ring < numRings; ring++) {
-    const ringRadius = 22 + ring * (avgAmp / 255 + 0.3) * 36;
-    const numParticles = IS_WEB ? 8 : 8 + ring * 3;
-    const direction = ring % 2 === 0 ? 1 : -1;
+    const ringRad = 18 + ring * (22 + f.amp * 28);
+    const numP = IS_WEB ? 8 + ring * 2 : 10 + ring * 4;
+    const dir = ring % 2 === 0 ? 1 : -0.7;
+    const speed = 1 + ring * 0.15;
 
-    for (let p = 0; p < numParticles; p++) {
-      const angle =
-        (p / numParticles) * Math.PI * 2 +
-        ((spinAngle * Math.PI) / 180) * direction;
-      const px = CX + Math.cos(angle) * ringRadius;
-      const py = CY + Math.sin(angle) * ringRadius;
-      const hue = Math.round((p * (360 / numParticles) + colorOffset + ring * 40) % 360);
-      const color = hslToHex(hue, 100, 55);
-      const sz = Math.max(3, shapeSize * (avgAmp / 255 + 0.2) * (4.5 - ring * 0.4));
+    for (let p = 0; p < numP; p++) {
+      const angle = (p / numP) * Math.PI * 2 + (f.spinAngle * dir * speed * Math.PI / 180);
+      const px = CX + Math.cos(angle) * ringRad;
+      const py = CY + Math.sin(angle) * ringRad;
+      const hue = (p * (360 / numP) + f.colorOffset * 1.8 + ring * 45 + f.amp * 150) % 360;
+      const color = hsl(hue, 100, 55 + f.amp * 20);
+      const s = Math.max(2.5, sz * (f.amp * 1.3 + 0.25) * (4.5 - ring * 0.35));
+      const opacity = 0.7 + f.amp * 0.3;
 
-      if (maxAmp > 200) {
-        elements.push(
-          <Polygon
-            key={`p-${ring}-${p}`}
-            points={`${px},${py - sz} ${px - sz},${py + sz} ${px + sz},${py + sz}`}
-            fill={color}
-            opacity={0.85}
-          />
-        );
+      if (f.amp > 0.7 || ring === 0) {
+        els.push(<Polygon key={`pr-${ring}-${p}`} points={`${px},${py - s} ${px - s},${py + s} ${px + s},${py + s}`} fill={color} opacity={opacity} />);
       } else {
-        elements.push(
-          <Circle key={`p-${ring}-${p}`} cx={px} cy={py} r={sz} fill={color} opacity={0.85} />
-        );
+        els.push(<Circle key={`pr-${ring}-${p}`} cx={px} cy={py} r={s} fill={color} opacity={opacity} />);
       }
     }
   }
-
-  elements.push(
-    <Circle
-      key="glow"
-      cx={CX}
-      cy={CY}
-      r={16 + (avgAmp / 255) * 32}
-      fill={hslToHex(Math.round(colorOffset % 360), 100, 70)}
-      opacity={0.4}
-    />
-  );
-
-  return <G>{elements}</G>;
+  return <G>{els}</G>;
 }
 
+// ── Pulsing glow core (always rendered) ──────────────────────────────────────
+function GlowCore({ f }: { f: VisFrame }) {
+  const r1 = 10 + f.amp * 45;
+  const r2 = 28 + f.amp * 80;
+  const r3 = 55 + f.amp * 110;
+  const hue1 = f.colorOffset % 360;
+  const hue2 = (f.colorOffset + 90) % 360;
+  const hue3 = (f.colorOffset + 200) % 360;
+
+  return (
+    <G>
+      <Defs>
+        <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <Stop offset="0%" stopColor={hsl(hue1, 100, 75)} stopOpacity={0.9} />
+          <Stop offset="40%" stopColor={hsl(hue2, 100, 55)} stopOpacity={0.5} />
+          <Stop offset="100%" stopColor={hsl(hue3, 100, 40)} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={CX} cy={CY} r={r3} fill={`url(#glow)`} opacity={0.35 + f.amp * 0.35} />
+      <Ellipse cx={CX} cy={CY} rx={r2} ry={r2 * 0.7} fill={hsl(hue2, 100, 65)} opacity={0.2 + f.amp * 0.3} />
+      <Circle cx={CX} cy={CY} r={r1} fill={hsl(hue1, 100, 80)} opacity={0.7 + f.amp * 0.3} />
+    </G>
+  );
+}
+
+// ── Waveform bars ─────────────────────────────────────────────────────────────
 function WaveformBars({ bars, colorOffset }: { bars: number[]; colorOffset: number }) {
-  const barWidth = SCREEN_WIDTH / bars.length - 1;
+  const bw = SW / bars.length - 1;
   return (
     <G>
       {bars.map((h, i) => {
-        const hue = Math.round((i * (360 / bars.length) + colorOffset) % 360);
+        const hue = (i * (360 / bars.length) + colorOffset * 2) % 360;
         return (
-          <Rect
-            key={i}
-            x={i * (barWidth + 1)}
-            y={60 - Math.max(2, h)}
-            width={barWidth}
-            height={Math.max(2, h)}
-            fill={hslToHex(hue, 100, 55)}
-            rx={barWidth / 2}
-            opacity={0.9}
-          />
+          <Rect key={i} x={i * (bw + 1)} y={60 - Math.max(2, h)} width={bw} height={Math.max(2, h)}
+            fill={hsl(hue)} rx={bw / 2} opacity={0.92} />
         );
       })}
     </G>
   );
 }
 
+// ── Main screen ───────────────────────────────────────────────────────────────
 export default function VisualizerScreen() {
   const insets = useSafeAreaInsets();
   const topPad = IS_WEB ? Math.max(67, insets.top) : insets.top;
@@ -268,63 +204,49 @@ export default function VisualizerScreen() {
   const [isListening, setIsListening] = useState(false);
   const [visMode, setVisMode] = useState<VisMode>("fractal");
   const [spinSpeed, setSpinSpeed] = useState(1);
-  const [spreadFactor, setSpreadFactor] = useState(4);
+  const [spreadFactor, setSpreadFactor] = useState(3);
   const [shapeSize, setShapeSize] = useState(1);
   const [showControls, setShowControls] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [frame, setFrame] = useState<VisFrame>({
-    avgAmp: 80,
-    maxAmp: 130,
-    spinAngle: 0,
-    colorOffset: 0,
-    bars: Array(BAR_COUNT).fill(20),
+    amp: 0.3, spinAngle: 0, colorOffset: 0,
+    bars: Array(BAR_COUNT).fill(20), beat: false,
   });
 
   const spinAngleRef = useRef(0);
   const colorOffsetRef = useRef(0);
   const spinSpeedRef = useRef(spinSpeed);
-  const isListeningRef = useRef(false);
   const ampRef = useRef(0);
+  const smoothAmpRef = useRef(0.3);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef(0);
+  const beatRef = useRef(false);
+  const prevAmpRef = useRef(0);
   const isMountedRef = useRef(true);
-
+  const isListeningRef = useRef(false);
   const webAudioRef = useRef<{
-    ctx: AudioContext;
-    analyser: AnalyserNode;
-    stream: MediaStream;
-    source: MediaStreamAudioSourceNode;
+    ctx: AudioContext; analyser: AnalyserNode; stream: MediaStream; data: Uint8Array;
   } | null>(null);
 
-  useEffect(() => {
-    spinSpeedRef.current = spinSpeed;
-  }, [spinSpeed]);
+  useEffect(() => { spinSpeedRef.current = spinSpeed; }, [spinSpeed]);
+  useEffect(() => { isListeningRef.current = isListening; }, [isListening]);
 
-  useEffect(() => {
-    isListeningRef.current = isListening;
-  }, [isListening]);
-
+  // Native audio recorder
   const recorder = useAudioRecorder(
     { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true },
-    (status) => {
-      if (!isListeningRef.current) return;
-      const level = (status as any).metering ?? -60;
-      const normalized = Math.max(0, Math.min(1, (level + 60) / 60));
-      ampRef.current = normalized;
-    }
   );
+  // Poll metering at 50ms on native
+  const recorderState = useAudioRecorderState(recorder, 50);
+  useEffect(() => {
+    if (!isListeningRef.current) return;
+    const db = recorderState.metering ?? -60;
+    const norm = Math.max(0, Math.min(1, (db + 60) / 60));
+    ampRef.current = norm;
+  }, [recorderState.metering]);
 
+  // Persistent RAF loop — never stops
   useEffect(() => {
     isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-      stopWebAudio();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
 
     const loop = (ts: number) => {
       if (!isMountedRef.current) return;
@@ -335,50 +257,61 @@ export default function VisualizerScreen() {
       lastFrameRef.current = ts;
 
       const listening = isListeningRef.current;
+      let rawAmp = 0;
 
-      let normalized = ampRef.current;
-      if (!listening) {
-        const t = spinAngleRef.current * 0.04;
-        normalized = (0.3 + Math.sin(t) * 0.2 + Math.sin(t * 1.7) * 0.12);
+      if (listening) {
+        if (IS_WEB && webAudioRef.current) {
+          webAudioRef.current.analyser.getByteFrequencyData(webAudioRef.current.data);
+          const d = webAudioRef.current.data;
+          const avg = d.reduce((s: number, v: number) => s + v, 0) / d.length;
+          rawAmp = Math.min(1, avg / 100);
+        } else {
+          rawAmp = ampRef.current;
+        }
+      } else {
+        // Idle: gentle breathing animation
+        const t = ts / 1000;
+        rawAmp = 0.22 + Math.sin(t * 1.1) * 0.13 + Math.sin(t * 2.3) * 0.07;
       }
 
-      if (IS_WEB && listening && webAudioRef.current) {
-        const data = new Uint8Array(webAudioRef.current.analyser.frequencyBinCount);
-        webAudioRef.current.analyser.getByteFrequencyData(data);
-        const avg = data.reduce((s, v) => s + v, 0) / data.length;
-        normalized = Math.min(1, avg / 128);
-        ampRef.current = normalized;
-      }
+      // Smooth amplitude (attack fast, release slow)
+      const prev = smoothAmpRef.current;
+      const attack = rawAmp > prev ? 0.45 : 0.12;
+      const amp = prev + (rawAmp - prev) * attack;
+      smoothAmpRef.current = amp;
 
-      const spin = spinSpeedRef.current * (0.4 + normalized * 1.2);
-      spinAngleRef.current += spin;
-      colorOffsetRef.current += 0.7 + normalized * 1.5;
+      // Beat detection
+      const beat = amp - prevAmpRef.current > 0.18;
+      prevAmpRef.current = amp;
+      beatRef.current = beat;
 
-      const avgAmp = normalized * 220;
-      const maxAmp = normalized * 255;
+      const speedMult = spinSpeedRef.current * (0.5 + amp * 2.5);
+      spinAngleRef.current += speedMult;
+      colorOffsetRef.current += 1.2 + amp * 5;
+
       const sa = spinAngleRef.current;
       const co = colorOffsetRef.current;
 
-      const bars = Array(BAR_COUNT).fill(0).map((_, i) =>
-        Math.max(2,
-          normalized * 55 * Math.sin((i / BAR_COUNT) * Math.PI) +
-          Math.sin(sa * 0.08 + i * 0.35) * normalized * 18
-        )
-      );
+      const bars = Array(BAR_COUNT).fill(0).map((_, i) => {
+        const env = Math.sin((i / BAR_COUNT) * Math.PI);
+        const wobble = Math.sin(sa * 0.07 + i * 0.38) * amp * 20;
+        return Math.max(2, amp * 58 * env + wobble + (beat && i % 3 === 0 ? 12 : 0));
+      });
 
-      setFrame({ avgAmp, maxAmp, spinAngle: sa, colorOffset: co, bars });
-
+      setFrame({ amp, spinAngle: sa, colorOffset: co, bars, beat });
       rafRef.current = requestAnimationFrame(loop);
     };
 
     rafRef.current = requestAnimationFrame(loop);
-    return () => { if (rafRef.current != null) cancelAnimationFrame(rafRef.current); };
+    return () => {
+      isMountedRef.current = false;
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
   function stopWebAudio() {
     if (webAudioRef.current) {
       try {
-        webAudioRef.current.source.disconnect();
         webAudioRef.current.analyser.disconnect();
         webAudioRef.current.stream.getTracks().forEach((t) => t.stop());
         webAudioRef.current.ctx.close();
@@ -390,15 +323,16 @@ export default function VisualizerScreen() {
   async function startWebAudio() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const ctx = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.75;
+      analyser.smoothingTimeConstant = 0.7;
       source.connect(analyser);
-      webAudioRef.current = { ctx, analyser, stream, source };
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      webAudioRef.current = { ctx, analyser, stream, data };
     } catch (e) {
-      console.error("Web audio error:", e);
+      console.error("Web audio:", e);
       setPermissionDenied(true);
     }
   }
@@ -411,17 +345,16 @@ export default function VisualizerScreen() {
         setIsListening(true);
         return;
       }
-
       const { granted } = await requestRecordingPermissionsAsync();
       if (!granted) { setPermissionDenied(true); return; }
-
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      ampRef.current = 0;
       setIsListening(true);
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch (e) {
-      console.error("Error starting recording:", e);
+      console.error("Start error:", e);
     }
   }, [recorder]);
 
@@ -439,14 +372,13 @@ export default function VisualizerScreen() {
       setIsListening(false);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (e) {
-      console.error("Error stopping:", e);
+      console.error("Stop error:", e);
       setIsListening(false);
     }
   }, [recorder]);
 
   const toggleListening = useCallback(() => {
-    if (isListening) stopListening();
-    else startListening();
+    isListening ? stopListening() : startListening();
   }, [isListening, startListening, stopListening]);
 
   const cycleMode = useCallback(() => {
@@ -459,41 +391,35 @@ export default function VisualizerScreen() {
   const modeIcon: any = visMode === "fractal" ? "git-branch-outline" : visMode === "spiral" ? "sync-outline" : "ellipse-outline";
 
   return (
-    <View style={[styles.container, { paddingTop: topPad }]}>
-      <View style={styles.header}>
+    <View style={[s.container, { paddingTop: topPad }]}>
+      {/* Header */}
+      <View style={s.header}>
         <View>
-          <Text style={styles.title}>Sound Visualizer</Text>
-          <Text style={styles.subtitle}>FOOD4THOTH</Text>
+          <Text style={s.title}>Sound Visualizer</Text>
+          <Text style={s.subtitle}>FOOD4THOTH</Text>
         </View>
-        <Pressable
-          onPress={() => { setShowControls((v) => !v); if (!IS_WEB) Haptics.selectionAsync(); }}
-          style={({ pressed }) => [styles.controlsBtn, pressed && { opacity: 0.7 }]}
-        >
+        <Pressable onPress={() => { setShowControls((v) => !v); if (!IS_WEB) Haptics.selectionAsync(); }}
+          style={({ pressed }) => [s.controlsBtn, pressed && { opacity: 0.7 }]}>
           <Ionicons name={showControls ? "close" : "options-outline"} size={20} color={Colors.primary} />
         </Pressable>
       </View>
 
+      {/* Controls panel */}
       {showControls && (
-        <View style={styles.controlsPanel}>
+        <View style={s.controlsPanel}>
           {[
-            { label: "Spin Speed", value: spinSpeed, set: setSpinSpeed, step: 0.5, min: 0.1, max: 10 },
-            { label: "Spread", value: spreadFactor, set: setSpreadFactor, step: 1, min: 1, max: 12 },
-            { label: "Shape Size", value: shapeSize, set: setShapeSize, step: 0.2, min: 0.1, max: 5 },
+            { label: "Spin Speed", value: spinSpeed, set: setSpinSpeed, step: 0.5, min: 0.1, max: 12 },
+            { label: "Spread", value: spreadFactor, set: setSpreadFactor, step: 0.5, min: 0.5, max: 8 },
+            { label: "Shape Size", value: shapeSize, set: setShapeSize, step: 0.2, min: 0.2, max: 4 },
           ].map(({ label, value, set, step, min, max }) => (
-            <View key={label} style={styles.controlRow}>
-              <Text style={styles.controlLabel}>{label}</Text>
-              <View style={styles.stepper}>
-                <Pressable
-                  onPress={() => { set((s: number) => Math.max(min, parseFloat((s - step).toFixed(1)))); if (!IS_WEB) Haptics.selectionAsync(); }}
-                  style={styles.stepBtn}
-                >
+            <View key={label} style={s.controlRow}>
+              <Text style={s.controlLabel}>{label}</Text>
+              <View style={s.stepper}>
+                <Pressable onPress={() => { set((v: number) => Math.max(min, parseFloat((v - step).toFixed(1)))); if (!IS_WEB) Haptics.selectionAsync(); }} style={s.stepBtn}>
                   <Ionicons name="remove" size={16} color={Colors.text} />
                 </Pressable>
-                <Text style={styles.stepValue}>{value.toFixed(label === "Spread" ? 0 : 1)}</Text>
-                <Pressable
-                  onPress={() => { set((s: number) => Math.min(max, parseFloat((s + step).toFixed(1)))); if (!IS_WEB) Haptics.selectionAsync(); }}
-                  style={styles.stepBtn}
-                >
+                <Text style={s.stepValue}>{value.toFixed(1)}</Text>
+                <Pressable onPress={() => { set((v: number) => Math.min(max, parseFloat((v + step).toFixed(1)))); if (!IS_WEB) Haptics.selectionAsync(); }} style={s.stepBtn}>
                   <Ionicons name="add" size={16} color={Colors.text} />
                 </Pressable>
               </View>
@@ -502,139 +428,92 @@ export default function VisualizerScreen() {
         </View>
       )}
 
-      <View style={[styles.visContainer, { height: VIS_HEIGHT }]}>
-        <Svg width={SCREEN_WIDTH} height={VIS_HEIGHT} style={StyleSheet.absoluteFill}>
-          {visMode === "fractal" && <FractalVisualizer frame={frame} spreadFactor={spreadFactor} shapeSize={shapeSize} />}
-          {visMode === "spiral" && <SpiralVisualizer frame={frame} spreadFactor={spreadFactor} shapeSize={shapeSize} />}
-          {visMode === "particles" && <ParticleVisualizer frame={frame} shapeSize={shapeSize} />}
+      {/* Visualizer canvas */}
+      <View style={[s.vis, { height: VH }]}>
+        <Svg width={SW} height={VH} style={StyleSheet.absoluteFill}>
+          {/* All 3 layers always rendered — mode controls which is in front / dominant */}
+          {visMode === "particles" && <FractalLayer f={frame} spread={spreadFactor} sz={shapeSize * 0.55} speed={spinSpeed} />}
+          {visMode === "fractal" && <SpiralLayer f={frame} spread={spreadFactor} sz={shapeSize * 0.6} />}
+          {visMode === "spiral" && <ParticleLayer f={frame} sz={shapeSize * 0.65} />}
+
+          {/* Dominant mode */}
+          {visMode === "fractal" && <FractalLayer f={frame} spread={spreadFactor} sz={shapeSize} speed={spinSpeed} />}
+          {visMode === "spiral" && <SpiralLayer f={frame} spread={spreadFactor} sz={shapeSize} />}
+          {visMode === "particles" && <ParticleLayer f={frame} sz={shapeSize} />}
+
+          {/* Always: glow core + bonus counter-rotate */}
+          <GlowCore f={frame} />
+          {visMode !== "particles" && <ParticleLayer f={{ ...frame, spinAngle: -frame.spinAngle * 0.6, colorOffset: frame.colorOffset + 130 }} sz={shapeSize * 0.45} />}
+          {visMode !== "fractal" && <FractalLayer f={{ ...frame, spinAngle: frame.spinAngle * 1.3 + 90, colorOffset: frame.colorOffset + 220 }} spread={spreadFactor * 0.6} sz={shapeSize * 0.4} speed={spinSpeed} />}
         </Svg>
 
         {isListening && (
-          <View style={styles.listeningBadge}>
-            <View style={styles.listeningDot} />
-            <Text style={styles.listeningText}>LIVE</Text>
+          <View style={s.liveBadge}>
+            <View style={s.liveDot} />
+            <Text style={s.liveText}>LIVE</Text>
           </View>
         )}
-
         {permissionDenied && (
-          <View style={styles.permissionBanner}>
-            <Ionicons name="mic-off-outline" size={16} color={Colors.pink} />
-            <Text style={styles.permissionText}>Mic permission required</Text>
+          <View style={s.permBanner}>
+            <Ionicons name="mic-off-outline" size={15} color={Colors.pink} />
+            <Text style={s.permText}>Mic permission required</Text>
           </View>
         )}
       </View>
 
-      <View style={styles.waveformContainer}>
-        <Svg width={SCREEN_WIDTH} height={60}>
+      {/* Waveform */}
+      <View style={s.waveformWrap}>
+        <Svg width={SW} height={60}>
           <WaveformBars bars={frame.bars} colorOffset={frame.colorOffset} />
         </Svg>
       </View>
 
-      <View style={[styles.controls, { paddingBottom: bottomPad + 72 }]}>
-        <Pressable
-          onPress={cycleMode}
-          style={({ pressed }) => [styles.modeBtn, pressed && { opacity: 0.7 }]}
-        >
+      {/* Bottom controls */}
+      <View style={[s.controls, { paddingBottom: bottomPad + 72 }]}>
+        <Pressable onPress={cycleMode} style={({ pressed }) => [s.modeBtn, pressed && { opacity: 0.7 }]}>
           <Ionicons name={modeIcon} size={18} color={Colors.accent} />
-          <Text style={styles.modeBtnText}>{modeLabel}</Text>
+          <Text style={s.modeTxt}>{modeLabel}</Text>
         </Pressable>
 
-        <Pressable
-          onPress={toggleListening}
-          style={({ pressed }) => [
-            styles.mainBtn,
-            isListening && styles.mainBtnActive,
-            pressed && { transform: [{ scale: 0.94 }] },
-          ]}
-        >
+        <Pressable onPress={toggleListening}
+          style={({ pressed }) => [s.mainBtn, isListening && s.mainBtnActive, pressed && { transform: [{ scale: 0.92 }] }]}>
           <Ionicons name={isListening ? "stop" : "mic"} size={28} color={Colors.text} />
         </Pressable>
 
-        <View style={styles.ampDisplay}>
-          <Text style={styles.ampValue}>{Math.round(frame.avgAmp)}</Text>
-          <Text style={styles.ampLabel}>AVG AMP</Text>
+        <View style={s.ampBox}>
+          <Text style={s.ampVal}>{Math.round(frame.amp * 220)}</Text>
+          <Text style={s.ampLbl}>AVG AMP</Text>
         </View>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 12 },
   title: { fontFamily: "Inter_700Bold", fontSize: 20, color: Colors.text, letterSpacing: 0.5 },
   subtitle: { fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.primary, letterSpacing: 2 },
-  controlsBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
-    alignItems: "center", justifyContent: "center",
-  },
-  controlsPanel: {
-    marginHorizontal: 16, marginBottom: 8,
-    backgroundColor: Colors.surfaceElevated,
-    borderRadius: 16, borderWidth: 1, borderColor: Colors.border,
-    padding: 14, gap: 12,
-  },
+  controlsBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, alignItems: "center", justifyContent: "center" },
+  controlsPanel: { marginHorizontal: 16, marginBottom: 8, backgroundColor: Colors.surfaceElevated, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, padding: 14, gap: 12 },
   controlRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   controlLabel: { fontFamily: "Inter_500Medium", fontSize: 13, color: Colors.textSecondary },
-  stepper: {
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: Colors.surface, borderRadius: 10, borderWidth: 1,
-    borderColor: Colors.border, overflow: "hidden",
-  },
+  stepper: { flexDirection: "row", alignItems: "center", backgroundColor: Colors.surface, borderRadius: 10, borderWidth: 1, borderColor: Colors.border, overflow: "hidden" },
   stepBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
-  stepValue: {
-    fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text,
-    minWidth: 32, textAlign: "center",
-  },
-  visContainer: {
-    width: SCREEN_WIDTH, backgroundColor: Colors.background, overflow: "hidden",
-  },
-  listeningBadge: {
-    position: "absolute", top: 12, right: 16,
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: "rgba(255, 64, 129, 0.2)",
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 20, borderWidth: 1, borderColor: Colors.pink, gap: 6,
-  },
-  listeningDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: Colors.pink },
-  listeningText: { fontFamily: "Inter_700Bold", fontSize: 10, color: Colors.pink, letterSpacing: 2 },
-  permissionBanner: {
-    position: "absolute", bottom: 12, alignSelf: "center",
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: "rgba(255, 64, 129, 0.15)",
-    paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: 16, borderWidth: 1, borderColor: Colors.pink, gap: 6,
-  },
-  permissionText: { fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.pink },
-  waveformContainer: {
-    height: 60, backgroundColor: Colors.surface,
-    borderTopWidth: 1, borderBottomWidth: 1, borderColor: Colors.border,
-  },
-  controls: {
-    flex: 1, flexDirection: "row", alignItems: "center",
-    justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 16,
-  },
-  modeBtn: {
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: Colors.surface, borderRadius: 16, borderWidth: 1,
-    borderColor: Colors.border, paddingHorizontal: 14, paddingVertical: 10, gap: 6,
-  },
-  modeBtnText: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.accent },
-  mainBtn: {
-    width: 72, height: 72, borderRadius: 36,
-    backgroundColor: Colors.primary, alignItems: "center", justifyContent: "center",
-    shadowColor: Colors.primary, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7, shadowRadius: 20, elevation: 10,
-  },
+  stepValue: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.text, minWidth: 36, textAlign: "center" },
+  vis: { width: SW, backgroundColor: Colors.background, overflow: "hidden" },
+  liveBadge: { position: "absolute", top: 12, right: 16, flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,64,129,0.2)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, borderWidth: 1, borderColor: Colors.pink, gap: 6 },
+  liveDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: Colors.pink },
+  liveText: { fontFamily: "Inter_700Bold", fontSize: 10, color: Colors.pink, letterSpacing: 2 },
+  permBanner: { position: "absolute", bottom: 12, alignSelf: "center", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,64,129,0.15)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: Colors.pink, gap: 6 },
+  permText: { fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.pink },
+  waveformWrap: { height: 60, backgroundColor: Colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: Colors.border },
+  controls: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 16 },
+  modeBtn: { flexDirection: "row", alignItems: "center", backgroundColor: Colors.surface, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
+  modeTxt: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.accent },
+  mainBtn: { width: 72, height: 72, borderRadius: 36, backgroundColor: Colors.primary, alignItems: "center", justifyContent: "center", shadowColor: Colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 22, elevation: 10 },
   mainBtnActive: { backgroundColor: Colors.pink, shadowColor: Colors.pink },
-  ampDisplay: { alignItems: "center", minWidth: 70 },
-  ampValue: { fontFamily: "Inter_700Bold", fontSize: 22, color: Colors.text },
-  ampLabel: { fontFamily: "Inter_500Medium", fontSize: 9, color: Colors.textMuted, letterSpacing: 1.5 },
+  ampBox: { alignItems: "center", minWidth: 70 },
+  ampVal: { fontFamily: "Inter_700Bold", fontSize: 22, color: Colors.text },
+  ampLbl: { fontFamily: "Inter_500Medium", fontSize: 9, color: Colors.textMuted, letterSpacing: 1.5 },
 });
