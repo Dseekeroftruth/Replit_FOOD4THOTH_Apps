@@ -941,7 +941,7 @@ export default function ArpSynth() {
           </div>
         )}
 
-        <div className="panel main-panel">
+        <div className={`panel main-panel${isTransparent ? " panel--transparent" : ""}`}>
           <div className="panel-columns">
             <div className="panel-col">
               <h3>Sequencer</h3>
