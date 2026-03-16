@@ -776,7 +776,7 @@ export default function ArpSynth() {
   }
   function handleVibratoDepth(v: number) {
     setVibratoDepth(v);
-    if (vibratoRef.current) (vibratoRef.current as any).depth = v;
+    if (vibratoRef.current) vibratoRef.current.depth.value = v;
   }
   function handleVibratoWet(v: number) {
     setVibratoWet(v);
@@ -792,7 +792,7 @@ export default function ArpSynth() {
   }
   function handleAfDepth(v: number) {
     setAfDepth(v);
-    if (autoFilterRef.current) (autoFilterRef.current as any).depth = v;
+    if (autoFilterRef.current) autoFilterRef.current.depth.value = v;
   }
   function handleAfWet(v: number) {
     setAfWet(v);
