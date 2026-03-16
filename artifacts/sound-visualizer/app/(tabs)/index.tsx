@@ -483,7 +483,7 @@ export default function VisualizerScreen() {
           {[
             { label: "Spin Speed", value: spinSpeed, set: setSpinSpeed, step: 0.5, min: 0.1, max: 14 },
             { label: "Spread", value: spreadFactor, set: setSpreadFactor, step: 0.5, min: 0.5, max: 9 },
-            { label: "Shape Size", value: shapeSize, set: setShapeSize, step: 0.2, min: 0.2, max: 4 },
+            { label: "Shape Size", value: shapeSize, set: setShapeSize, step: shapeSize < 1 ? 0.05 : shapeSize < 5 ? 0.5 : 2, min: 0.05, max: 40 },
           ].map(({ label, value, set, step, min, max }) => (
             <View key={label} style={s.controlRow}>
               <Text style={s.controlLabel}>{label}</Text>
