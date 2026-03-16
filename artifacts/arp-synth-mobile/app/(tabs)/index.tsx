@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
@@ -16,10 +17,10 @@ const C = Colors.dark;
 const WEB_APP_URL = `https://${process.env.EXPO_PUBLIC_DOMAIN}/`;
 
 // ── Web platform: render a plain iframe ──────────────────────────────────────
-function SynthIframe() {
+function SynthIframe({ tabBarHeight }: { tabBarHeight: number }) {
   const [key, setKey] = useState(0);
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, paddingBottom: tabBarHeight }}>
       {/* @ts-ignore — iframe is valid in React Native Web */}
       <iframe
         key={key}
@@ -45,7 +46,7 @@ function SynthIframe() {
 }
 
 // ── Native platform: react-native-webview ────────────────────────────────────
-function SynthWebView() {
+function SynthWebView({ tabBarHeight }: { tabBarHeight: number }) {
   // Lazy import so the module isn't resolved on web
   const { WebView } = require("react-native-webview");
   const webViewRef = useRef<any>(null);
@@ -72,7 +73,7 @@ function SynthWebView() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, paddingBottom: tabBarHeight }}>
       {!error && (
         <WebView
           ref={webViewRef}
@@ -114,6 +115,7 @@ function SynthWebView() {
 // ── Screen ────────────────────────────────────────────────────────────────────
 export default function SynthScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -124,7 +126,9 @@ export default function SynthScreen() {
         </View>
       </View>
 
-      {Platform.OS === "web" ? <SynthIframe /> : <SynthWebView />}
+      {Platform.OS === "web"
+        ? <SynthIframe tabBarHeight={tabBarHeight} />
+        : <SynthWebView tabBarHeight={tabBarHeight} />}
     </View>
   );
 }
