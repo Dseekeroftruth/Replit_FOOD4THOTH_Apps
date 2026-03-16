@@ -32,7 +32,7 @@ export function useAudioManager(skin: keyof typeof SOUND_FILES, audioSettings: A
   const gameOverPlayer = useAudioPlayer(skinFiles.gameover);
 
   useEffect(() => {
-    setAudioModeAsync({ playsInSilentModeIOS: true }).catch(() => {});
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
   }, []);
 
   const loadAndPlay = useCallback(async () => {

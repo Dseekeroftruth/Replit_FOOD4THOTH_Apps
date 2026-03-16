@@ -26,19 +26,20 @@ export default function GameScreen() {
   const HUD_H = 60;
   const DPAD_H = 130;
   const gameAreaH = SCREEN_H - topPad - bottomPad;
-  const gameH = Math.max(gameAreaH - HUD_H - DPAD_H, 150);
+  const gameH = Math.max(gameAreaH - HUD_H - DPAD_H, 200);
   const gameW = SCREEN_W;
 
-  const { getState, startGame, setDirection, setCallbacks, renderTick } = useGameEngine(
+  const { gameState, startGame, setDirection, setCallbacks } = useGameEngine(
     gameW, gameH, settings.difficulty
   );
+
   const { loadAndPlay, playGem, playGameOver, stopMusic, resumeMusic } = useAudioManager(
     activeSkin,
     { sfxEnabled: settings.sfxEnabled, musicEnabled: settings.musicEnabled }
   );
 
   const haptic = useCallback(async (fn: () => Promise<void>) => {
-    if (settings.vibrationEnabled) await fn();
+    if (settings.vibrationEnabled) await fn().catch(() => {});
   }, [settings.vibrationEnabled]);
 
   const [phase, setPhase] = useState<Phase>('start');
@@ -54,9 +55,8 @@ export default function GameScreen() {
         playGameOver();
         haptic(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
         setPhase('gameover');
-        const s = getState();
-        addHighScore(activeSkin, s.score);
-        addToTotalScore(s.score);
+        addHighScore(activeSkin, gameState.score);
+        addToTotalScore(gameState.score);
       },
       (_lvl: number) => {
         haptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
@@ -65,7 +65,7 @@ export default function GameScreen() {
         levelUpTimerRef.current = setTimeout(() => setLevelUpVisible(false), 1500);
       }
     );
-  }, [activeSkin, setCallbacks, playGem, playGameOver, getState, addHighScore, addToTotalScore, haptic]);
+  }, [activeSkin, setCallbacks, playGem, playGameOver, haptic, addHighScore, addToTotalScore, gameState.score]);
 
   const handleStart = useCallback(async () => {
     await loadAndPlay();
@@ -80,7 +80,7 @@ export default function GameScreen() {
     setPhase('playing');
   }, [gameW, gameH, loadAndPlay, startGame]);
 
-  const handlePause = useCallback(async () => {
+  const handlePause = useCallback(() => {
     stopMusic();
     setPhase('paused');
     haptic(() => Haptics.selectionAsync());
@@ -101,10 +101,8 @@ export default function GameScreen() {
   }, [setDirection]);
 
   const handleTap = useCallback((x: number, y: number) => {
-    const state = getState();
-    if (!state) return;
-    const px = state.player.x + state.player.size / 2;
-    const py = state.player.y + state.player.size / 2;
+    const px = gameState.player.x + gameState.player.size / 2;
+    const py = gameState.player.y + gameState.player.size / 2;
     const rawDx = x - px;
     const rawDy = y - py;
     const len = Math.hypot(rawDx, rawDy);
@@ -113,54 +111,58 @@ export default function GameScreen() {
       const snap = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
       setDirection(Math.cos(snap), Math.sin(snap));
     }
-  }, [getState, setDirection]);
-
-  const state = getState();
+  }, [gameState.player.x, gameState.player.y, gameState.player.size, setDirection]);
 
   return (
     <View style={[styles.screen, { paddingTop: topPad, paddingBottom: bottomPad }]}>
-      <View style={{ height: HUD_H, position: 'relative' }}>
+      {/* HUD */}
+      <View style={{ height: HUD_H }}>
         {phase !== 'start' && (
           <HUD
-            score={state.score}
-            level={state.level}
-            lives={state.lives}
-            multiplier={state.multiplier}
-            multiplierTime={state.multiplierTime}
+            score={gameState.score}
+            level={gameState.level}
+            lives={gameState.lives}
+            multiplier={gameState.multiplier}
+            multiplierTime={gameState.multiplierTime}
             skin={activeSkin}
             onPause={handlePause}
           />
         )}
       </View>
 
+      {/* Game canvas + swipe area */}
       <SwipeArea
         onSwipe={handleSwipe}
         onTap={handleTap}
+        disabled={phase !== 'playing'}
         style={{ width: gameW, height: gameH }}
       >
         <GameCanvas
-          state={state}
+          state={gameState}
           skin={activeSkin}
           width={gameW}
           height={gameH}
         />
-        {levelUpVisible && <LevelUpBanner level={state.level} />}
+        {levelUpVisible && <LevelUpBanner level={gameState.level} />}
       </SwipeArea>
 
+      {/* D-Pad */}
       <View style={[styles.controls, { height: DPAD_H }]}>
         <DPad
           size={120}
-          onDirection={(dx, dy) => setDirection(dx, dy)}
+          onDirection={setDirection}
           onRelease={() => {}}
+          disabled={phase !== 'playing'}
         />
       </View>
 
+      {/* Overlays */}
       {phase === 'start' && (
         <StartOverlay skin={activeSkin} highScore={highScore} onStart={handleStart} />
       )}
       {phase === 'gameover' && (
         <GameOverOverlay
-          score={state.score}
+          score={gameState.score}
           highScore={highScore}
           skin={activeSkin}
           onRestart={handleRestart}
@@ -175,10 +177,7 @@ export default function GameScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#0a0e1a',
-  },
+  screen: { flex: 1, backgroundColor: '#0a0e1a' },
   controls: {
     alignItems: 'center',
     justifyContent: 'center',

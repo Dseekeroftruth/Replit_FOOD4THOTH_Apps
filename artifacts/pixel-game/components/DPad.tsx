@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Colors from '@/constants/colors';
 
@@ -7,35 +7,27 @@ interface Props {
   onDirection: (dx: number, dy: number) => void;
   onRelease: () => void;
   size?: number;
+  disabled?: boolean;
 }
 
-export function DPad({ onDirection, onRelease, size = 120 }: Props) {
+export function DPad({ onDirection, onRelease, size = 120, disabled = false }: Props) {
   const buttonSize = size / 3;
   const iconSize = 16;
 
   const press = useCallback((dx: number, dy: number) => {
-    onDirection(dx, dy);
-  }, [onDirection]);
+    if (!disabled) onDirection(dx, dy);
+  }, [onDirection, disabled]);
 
   return (
-    <View style={[styles.container, { width: size, height: size }]}>
-      {/* Up-left */}
+    <View style={[styles.container, { width: size, height: size }, disabled && styles.disabled]}>
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(-1, -1)} onRelease={onRelease} icon="arrow-up-left" />
-      {/* Up */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(0, -1)} onRelease={onRelease} icon="arrow-up" />
-      {/* Up-right */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(1, -1)} onRelease={onRelease} icon="arrow-up-right" />
-      {/* Left */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(-1, 0)} onRelease={onRelease} icon="arrow-left" />
-      {/* Center */}
       <View style={[styles.center, { width: buttonSize, height: buttonSize }]} />
-      {/* Right */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(1, 0)} onRelease={onRelease} icon="arrow-right" />
-      {/* Down-left */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(-1, 1)} onRelease={onRelease} icon="arrow-down-left" />
-      {/* Down */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(0, 1)} onRelease={onRelease} icon="arrow-down" />
-      {/* Down-right */}
       <DPadButton size={buttonSize} iconSize={iconSize} onPress={() => press(1, 1)} onRelease={onRelease} icon="arrow-down-right" />
     </View>
   );
@@ -63,6 +55,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  disabled: {
+    opacity: 0.4,
   },
   btn: {
     alignItems: 'center',
