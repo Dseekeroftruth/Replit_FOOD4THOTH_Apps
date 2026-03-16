@@ -91,6 +91,32 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/arp-synth` (`@workspace/arp-synth`)
+
+React + Vite web app — the full Arp Synth Sequencer with Tone.js audio engine, 3 canvas visualizers, 7 synth types, 9 effects, 60+ chord presets, and a web-based donation panel. Served at `/`.
+
+- Marketing page: `public/marketing.html`
+- Privacy policy: `public/privacy-policy.html`
+- Web donations: `src/components/DonationModal.tsx` (Web Payment Request API — Apple Pay / Google Pay in browser)
+
+### `artifacts/arp-synth-mobile` (`@workspace/arp-synth-mobile`)
+
+Expo React Native mobile app for App Store / Google Play submission.
+
+- **Tab 1 (Synth)**: Full WebView of the running arp-synth web app
+- **Tab 2 (Donate)**: Native donation UI powered by RevenueCat (Apple StoreKit + Google Play Billing)
+- RevenueCat integration: `lib/revenuecat.tsx`
+- 6 donation tiers seeded via `scripts/src/seedRevenueCat.ts`
+- Bundle ID: `com.food4thoth.arpsynth`
+
+**RevenueCat IDs (stored in `.env` and env vars):**
+- Project: `projdcc9d56a`
+- Test Store App: `app35f67d3d3f`
+- App Store App: `app7879920ef8`
+- Play Store App: `appe3fab144d1`
+- Entitlement: `donor`
+- Offering: `donations`
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
