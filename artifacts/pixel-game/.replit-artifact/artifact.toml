@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Pixel Quest Game"
+version = "1.0.0"
+id = "artifacts/pixel-game"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+localPort = 19119
+name = "expo"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/pixel-game run dev"
+
+[services.env]
+PORT = "19119"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/pixel-game", "run", "build"]
+run = ["pnpm", "--filter", "@workspace/pixel-game", "run", "serve"]
