@@ -2,45 +2,55 @@ import React, { createContext, useContext } from "react";
 import { Platform } from "react-native";
 import Purchases from "react-native-purchases";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import Constants from "expo-constants";
 
-const REVENUECAT_TEST_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
-const REVENUECAT_IOS_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY;
-const REVENUECAT_ANDROID_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY;
+const REVENUECAT_TEST_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY ?? "";
+const REVENUECAT_IOS_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY ?? "";
+const REVENUECAT_ANDROID_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY ?? "";
 
 export const REVENUECAT_ENTITLEMENT_IDENTIFIER = "supporter";
 
-function getRevenueCatApiKey() {
-  if (!REVENUECAT_TEST_API_KEY || !REVENUECAT_IOS_API_KEY || !REVENUECAT_ANDROID_API_KEY) {
-    throw new Error("RevenueCat Public API Keys not found");
-  }
-  if (__DEV__ || Platform.OS === "web" || Constants.executionEnvironment === "storeClient") {
-    return REVENUECAT_TEST_API_KEY;
-  }
-  if (Platform.OS === "ios") return REVENUECAT_IOS_API_KEY;
-  if (Platform.OS === "android") return REVENUECAT_ANDROID_API_KEY;
+function getRevenueCatApiKey(): string {
+  if (Platform.OS === "android") return REVENUECAT_ANDROID_API_KEY || REVENUECAT_TEST_API_KEY;
+  if (Platform.OS === "ios") return REVENUECAT_IOS_API_KEY || REVENUECAT_TEST_API_KEY;
   return REVENUECAT_TEST_API_KEY;
 }
 
 export function initializeRevenueCat() {
   const apiKey = getRevenueCatApiKey();
-  if (!apiKey) throw new Error("RevenueCat Public API Key not found");
+  if (!apiKey) {
+    console.warn("RevenueCat: no API key available");
+    return;
+  }
   Purchases.setLogLevel(Purchases.LOG_LEVEL.DEBUG);
   Purchases.configure({ apiKey });
-  console.log("Configured RevenueCat");
+  console.log("[RevenueCat] configured with key prefix:", apiKey.slice(0, 8));
 }
 
 function useSubscriptionContext() {
   const customerInfoQuery = useQuery({
     queryKey: ["revenuecat", "customer-info"],
-    queryFn: async () => Purchases.getCustomerInfo(),
+    queryFn: async () => {
+      const info = await Purchases.getCustomerInfo();
+      return info;
+    },
     staleTime: 60 * 1000,
+    retry: 2,
   });
 
   const offeringsQuery = useQuery({
     queryKey: ["revenuecat", "offerings"],
-    queryFn: async () => Purchases.getOfferings(),
+    queryFn: async () => {
+      const offerings = await Purchases.getOfferings();
+      console.log(
+        "[RevenueCat] offerings keys:",
+        Object.keys(offerings.all ?? {}).join(", ") || "none",
+        "| current packages:",
+        offerings.current?.availablePackages?.length ?? 0,
+      );
+      return offerings;
+    },
     staleTime: 300 * 1000,
+    retry: 2,
   });
 
   const purchaseMutation = useMutation({
@@ -62,6 +72,7 @@ function useSubscriptionContext() {
   return {
     customerInfo: customerInfoQuery.data,
     offerings: offeringsQuery.data,
+    offeringsError: offeringsQuery.error as Error | null,
     isSupporter,
     isLoading: customerInfoQuery.isLoading || offeringsQuery.isLoading,
     purchase: purchaseMutation.mutateAsync,
@@ -69,6 +80,7 @@ function useSubscriptionContext() {
     isPurchasing: purchaseMutation.isPending,
     isRestoring: restoreMutation.isPending,
     purchaseError: purchaseMutation.error,
+    refetchOfferings: offeringsQuery.refetch,
   };
 }
 

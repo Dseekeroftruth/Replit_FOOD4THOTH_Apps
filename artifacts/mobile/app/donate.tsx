@@ -166,6 +166,7 @@ export default function DonateScreen() {
   const router = useRouter();
   const {
     offerings,
+    offeringsError,
     isLoading,
     isPurchasing,
     purchase,
@@ -173,6 +174,7 @@ export default function DonateScreen() {
     customerInfo,
     restore,
     isRestoring,
+    refetchOfferings,
   } = useSubscription();
 
   const [selectedPkg, setSelectedPkg] = useState<any>(null);
@@ -288,6 +290,29 @@ export default function DonateScreen() {
           <View style={styles.loadingBox}>
             <ActivityIndicator color="#00ff99" size="large" />
             <Text style={styles.loadingTxt}>Loading donation options...</Text>
+          </View>
+        )}
+
+        {/* Offerings load error */}
+        {!isLoading && offeringsError && (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorTxt}>
+              Could not load donation options.{"\n"}
+              {offeringsError.message || "Please check your connection and try again."}
+            </Text>
+            <Pressable style={styles.retryBtn} onPress={() => refetchOfferings()}>
+              <Text style={styles.retryTxt}>Tap to retry</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {/* Empty — no error but nothing came back */}
+        {!isLoading && !offeringsError && packages.length === 0 && (
+          <View style={styles.loadingBox}>
+            <Text style={styles.loadingTxt}>No donation options found.{"\n"}Pull down to refresh or tap below.</Text>
+            <Pressable style={styles.retryBtn} onPress={() => refetchOfferings()}>
+              <Text style={styles.retryTxt}>Retry</Text>
+            </Pressable>
           </View>
         )}
 
@@ -492,7 +517,16 @@ const styles = StyleSheet.create({
   },
   errorTxt: { color: "#ff4444", fontSize: 14, textAlign: "center" },
   loadingBox: { alignItems: "center", paddingVertical: 40, gap: 12 },
-  loadingTxt: { color: "#888", fontSize: 14 },
+  loadingTxt: { color: "#888", fontSize: 14, textAlign: "center", lineHeight: 22 },
+  retryBtn: {
+    marginTop: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#0077ff",
+  },
+  retryTxt: { color: "#0077ff", fontSize: 14, fontWeight: "600" },
   ratingBox: { alignItems: "center", paddingVertical: 24, gap: 4 },
   ratingTitle: { color: "#fff", fontSize: 28, fontWeight: "700" },
   ratingOf: { color: "#888", fontSize: 16 },
