@@ -8,7 +8,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 
@@ -115,7 +114,8 @@ function SynthWebView({ tabBarHeight }: { tabBarHeight: number }) {
 // ── Screen ────────────────────────────────────────────────────────────────────
 export default function SynthScreen() {
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
+  // Standard tab bar content height (49 on iOS, ~56 on Android) + home indicator
+  const tabBarHeight = insets.bottom + 60;
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
