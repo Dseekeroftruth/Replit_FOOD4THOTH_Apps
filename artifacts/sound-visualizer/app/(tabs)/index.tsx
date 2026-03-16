@@ -1,6 +1,7 @@
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
+  setAudioModeAsync,
   useAudioRecorder,
 } from "expo-audio";
 import * as Haptics from "expo-haptics";
@@ -34,6 +35,8 @@ const CX = SCREEN_WIDTH / 2;
 const VIS_HEIGHT = SCREEN_HEIGHT * 0.52;
 const CY = VIS_HEIGHT / 2;
 
+const IS_WEB = Platform.OS === "web";
+
 type VisMode = "fractal" | "spiral" | "particles";
 
 interface VisualizerState {
@@ -65,35 +68,31 @@ function FractalVisualizer({
   shapeSize: number;
 }) {
   const { avgAmp, maxAmp, spinAngle, colorOffset } = state;
-  const totalSpirals = 18;
+  const totalSpirals = IS_WEB ? 10 : 16;
+  const angleStep = IS_WEB ? 20 : 12;
   const elements: React.ReactNode[] = [];
 
   for (let j = 0; j < totalSpirals; j++) {
     const isMirrored = j >= totalSpirals / 2;
     const spiralBaseAngle = (j * spreadFactor * Math.PI) / totalSpirals;
 
-    for (let i = 0; i < 360; i += 10) {
+    for (let i = 0; i < 360; i += angleStep) {
       const fraction = i / 360;
       const isSpiral = maxAmp > 128;
-      let rad: number;
-      if (isSpiral) {
-        rad = fraction * 160 + (avgAmp / 255) * 120;
-      } else {
-        rad = (avgAmp / 255) * 160;
-      }
+      const rad = isSpiral
+        ? fraction * 160 + (avgAmp / 255) * 120
+        : (avgAmp / 255) * 160;
       if (rad < 8) continue;
 
       const sign = isMirrored ? -1 : 1;
-      const shapeRotation =
-        spiralBaseAngle + sign * ((spinAngle + i) * Math.PI) / 180;
-
+      const shapeRotation = spiralBaseAngle + sign * ((spinAngle + i) * Math.PI) / 180;
       const x = CX + Math.cos(shapeRotation) * rad;
       const y = CY + Math.sin(shapeRotation) * rad;
 
       const hue = Math.round((i + colorOffset + avgAmp * 2 + j * 18) % 360);
       const saturation = 60 + Math.round((avgAmp / 255) * 40);
       const color = hslToHex(hue, saturation, 55);
-      const sz = Math.max(2.5, 9 * shapeSize * (avgAmp / 255 + 0.25));
+      const sz = Math.max(3, 9 * shapeSize * (avgAmp / 255 + 0.25));
 
       if (maxAmp > 190) {
         elements.push(
@@ -122,7 +121,7 @@ function FractalVisualizer({
             key={`f-${j}-${i}`}
             cx={x}
             cy={y}
-            r={Math.max(2, sz * 0.65)}
+            r={Math.max(2.5, sz * 0.65)}
             fill={color}
             opacity={0.75}
           />
@@ -144,20 +143,21 @@ function SpiralVisualizer({
   shapeSize: number;
 }) {
   const { avgAmp, maxAmp, spinAngle, colorOffset } = state;
-  const totalSpirals = 20;
+  const totalSpirals = IS_WEB ? 10 : 16;
+  const angleStep = IS_WEB ? 18 : 12;
   const elements: React.ReactNode[] = [];
 
   for (let i = 0; i < totalSpirals; i++) {
     const baseAngle = (i * spreadFactor * Math.PI) / totalSpirals + (spinAngle * Math.PI) / 180;
 
-    for (let j = 0; j < 360; j += 10) {
+    for (let j = 0; j < 360; j += angleStep) {
       const radius = j * 0.7 + avgAmp * 0.6;
       const x = CX + Math.cos(baseAngle + (j * Math.PI) / 180) * radius;
       const y = CY + Math.sin(baseAngle + (j * Math.PI) / 180) * radius;
 
       const hue = Math.round((j + colorOffset + i * 18) % 360);
       const color = hslToHex(hue, 100, 55);
-      const sz = Math.max(2, (avgAmp / 10) * shapeSize * 0.7);
+      const sz = Math.max(2.5, (avgAmp / 10) * shapeSize * 0.7);
 
       if (maxAmp > 210) {
         elements.push(
@@ -186,7 +186,7 @@ function SpiralVisualizer({
             key={`s-${i}-${j}`}
             cx={x}
             cy={y}
-            r={Math.max(2, sz * 0.7)}
+            r={Math.max(2.5, sz * 0.7)}
             fill={color}
             opacity={0.7}
           />
@@ -207,11 +207,11 @@ function ParticleVisualizer({
 }) {
   const { avgAmp, maxAmp, spinAngle, colorOffset } = state;
   const elements: React.ReactNode[] = [];
-  const numRings = 7;
+  const numRings = IS_WEB ? 5 : 7;
 
   for (let ring = 0; ring < numRings; ring++) {
     const ringRadius = 25 + ring * (avgAmp / 255 + 0.3) * 38;
-    const numParticles = 8 + ring * 4;
+    const numParticles = IS_WEB ? 8 : 8 + ring * 3;
     const direction = ring % 2 === 0 ? 1 : -1;
 
     for (let p = 0; p < numParticles; p++) {
@@ -225,7 +225,7 @@ function ParticleVisualizer({
         (p * (360 / numParticles) + colorOffset + ring * 40) % 360
       );
       const color = hslToHex(hue, 100, 55);
-      const sz = Math.max(2.5, shapeSize * (avgAmp / 255 + 0.2) * (4.5 - ring * 0.4));
+      const sz = Math.max(3, shapeSize * (avgAmp / 255 + 0.2) * (4.5 - ring * 0.4));
 
       if (maxAmp > 200) {
         elements.push(
@@ -244,13 +244,12 @@ function ParticleVisualizer({
     }
   }
 
-  const innerGlowRadius = 18 + (avgAmp / 255) * 35;
   elements.push(
     <Circle
       key="inner-glow"
       cx={CX}
       cy={CY}
-      r={innerGlowRadius}
+      r={18 + (avgAmp / 255) * 35}
       fill={hslToHex(Math.round(colorOffset % 360), 100, 70)}
       opacity={0.4}
     />
@@ -266,20 +265,20 @@ function WaveformBars({
   bars: number[];
   colorOffset: number;
 }) {
-  const barWidth = SCREEN_WIDTH / bars.length - 1;
+  const barCount = bars.length;
+  const barWidth = SCREEN_WIDTH / barCount - 1;
   return (
     <G>
       {bars.map((h, i) => {
-        const hue = Math.round((i * (360 / bars.length) + colorOffset) % 360);
+        const hue = Math.round((i * (360 / barCount) + colorOffset) % 360);
         const color = hslToHex(hue, 100, 55);
-        const barH = Math.max(2, h);
         return (
           <Rect
             key={i}
             x={i * (barWidth + 1)}
-            y={60 - barH}
+            y={60 - Math.max(2, h)}
             width={barWidth}
-            height={barH}
+            height={Math.max(2, h)}
             fill={color}
             rx={barWidth / 2}
             opacity={0.9}
@@ -292,9 +291,10 @@ function WaveformBars({
 
 export default function VisualizerScreen() {
   const insets = useSafeAreaInsets();
-  const isWeb = Platform.OS === "web";
-  const topPad = isWeb ? Math.max(67, insets.top) : insets.top;
-  const bottomPad = isWeb ? 34 : insets.bottom;
+  const topPad = IS_WEB ? Math.max(67, insets.top) : insets.top;
+  const bottomPad = IS_WEB ? 34 : insets.bottom;
+
+  const BAR_COUNT = IS_WEB ? 20 : 28;
 
   const [isListening, setIsListening] = useState(false);
   const [visMode, setVisMode] = useState<VisMode>("fractal");
@@ -310,34 +310,26 @@ export default function VisualizerScreen() {
     spinAngle: 0,
     colorOffset: 0,
   });
-
-  const [waveformBars, setWaveformBars] = useState<number[]>(
-    Array(32).fill(20)
-  );
+  const [waveformBars, setWaveformBars] = useState<number[]>(Array(BAR_COUNT).fill(20));
 
   const recorder = useAudioRecorder(
     { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true },
     (status) => {
-      if (!isListening) return;
       const level = (status as any).metering ?? -60;
       const normalized = Math.max(0, Math.min(1, (level + 60) / 60));
 
-      spinAngleRef.current += spinSpeedRef.current * (0.2 + normalized * 0.8);
+      spinAngleRef.current += spinSpeedRef.current * (0.3 + normalized * 0.8);
       colorOffsetRef.current += 0.9 + normalized;
 
       const avgAmp = normalized * 220;
       const maxAmp = normalized * 255;
 
-      const barsData = Array(32).fill(0).map((_, i) => {
-        const freq = Math.sin((i / 32) * Math.PI);
-        return Math.max(
-          2,
-          normalized * 52 * freq +
-          Math.sin(spinAngleRef.current * 0.1 + i * 0.3) * normalized * 15
-        );
-      });
-
-      setWaveformBars(barsData);
+      setWaveformBars(
+        Array(BAR_COUNT).fill(0).map((_, i) =>
+          Math.max(2, normalized * 52 * Math.sin((i / BAR_COUNT) * Math.PI) +
+            Math.sin(spinAngleRef.current * 0.1 + i * 0.3) * normalized * 14)
+        )
+      );
       setVisState({
         avgAmp,
         maxAmp,
@@ -347,66 +339,74 @@ export default function VisualizerScreen() {
     }
   );
 
-  const animFrameRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
   const spinAngleRef = useRef(0);
   const colorOffsetRef = useRef(0);
   const isMountedRef = useRef(true);
   const isListeningRef = useRef(false);
   const spinSpeedRef = useRef(spinSpeed);
+  const lastFrameRef = useRef(0);
 
-  useEffect(() => {
-    spinSpeedRef.current = spinSpeed;
-  }, [spinSpeed]);
+  useEffect(() => { spinSpeedRef.current = spinSpeed; }, [spinSpeed]);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   useEffect(() => {
     isListeningRef.current = isListening;
+
     if (!isListening) {
-      const idleLoop = () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+
+      const FRAME_INTERVAL = IS_WEB ? 80 : 50;
+
+      const idleLoop = (timestamp: number) => {
         if (!isMountedRef.current || isListeningRef.current) return;
+
+        if (timestamp - lastFrameRef.current < FRAME_INTERVAL) {
+          rafRef.current = requestAnimationFrame(idleLoop);
+          return;
+        }
+        lastFrameRef.current = timestamp;
+
         spinAngleRef.current += spinSpeedRef.current * 0.8;
         colorOffsetRef.current += 0.5;
 
         const t = spinAngleRef.current * 0.04;
         const idleAmp = 80 + Math.sin(t) * 50 + Math.sin(t * 1.7) * 30;
-        const idleMax = idleAmp * 1.8;
 
         setVisState({
           avgAmp: idleAmp,
-          maxAmp: idleMax,
+          maxAmp: idleAmp * 1.8,
           spinAngle: spinAngleRef.current,
           colorOffset: colorOffsetRef.current,
         });
 
-        const barsData = Array(32).fill(0).map((_, i) =>
-          Math.max(
-            3,
-            28 +
-            Math.sin(t + (i * Math.PI) / 16) * 22 +
-            Math.sin(t * 1.5 + (i * Math.PI) / 8) * 12 +
-            Math.abs(Math.sin(t * 0.7 + i * 0.2)) * 8
+        setWaveformBars(
+          Array(BAR_COUNT).fill(0).map((_, i) =>
+            Math.max(3,
+              28 + Math.sin(t + (i * Math.PI) / (BAR_COUNT / 2)) * 22 +
+              Math.sin(t * 1.5 + i * 0.3) * 12
+            )
           )
         );
-        setWaveformBars(barsData);
 
-        animFrameRef.current = setTimeout(idleLoop, 40);
+        rafRef.current = requestAnimationFrame(idleLoop);
       };
 
-      if (animFrameRef.current) clearTimeout(animFrameRef.current);
-      idleLoop();
+      rafRef.current = requestAnimationFrame(idleLoop);
     } else {
-      if (animFrameRef.current) {
-        clearTimeout(animFrameRef.current);
-        animFrameRef.current = null;
+      if (rafRef.current != null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       }
     }
-  }, [isListening]);
+  }, [isListening, BAR_COUNT]);
 
   const startListening = useCallback(async () => {
     try {
@@ -415,6 +415,12 @@ export default function VisualizerScreen() {
         setPermissionDenied(true);
         return;
       }
+
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+
       await recorder.prepareToRecordAsync();
       recorder.record();
       setIsListening(true);
@@ -427,6 +433,7 @@ export default function VisualizerScreen() {
   const stopListening = useCallback(async () => {
     try {
       await recorder.stop();
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: false });
       setIsListening(false);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (e) {
@@ -436,134 +443,70 @@ export default function VisualizerScreen() {
   }, [recorder]);
 
   const toggleListening = useCallback(() => {
-    if (isListening) {
-      stopListening();
-    } else {
-      startListening();
-    }
+    if (isListening) stopListening();
+    else startListening();
   }, [isListening, startListening, stopListening]);
 
   const cycleMode = useCallback(() => {
     const modes: VisMode[] = ["fractal", "spiral", "particles"];
-    setVisMode((m) => {
-      const idx = modes.indexOf(m);
-      return modes[(idx + 1) % modes.length];
-    });
+    setVisMode((m) => modes[(modes.indexOf(m) + 1) % modes.length]);
     Haptics.selectionAsync();
   }, []);
 
-  const modeLabel =
-    visMode === "fractal" ? "Fractal" : visMode === "spiral" ? "Spiral" : "Particles";
-  const modeIcon =
-    visMode === "fractal"
-      ? "git-branch-outline"
-      : visMode === "spiral"
-      ? "sync-outline"
-      : "ellipse-outline";
+  const modeLabel = visMode === "fractal" ? "Fractal" : visMode === "spiral" ? "Spiral" : "Particles";
+  const modeIcon = visMode === "fractal" ? "git-branch-outline" : visMode === "spiral" ? "sync-outline" : "ellipse-outline";
 
   return (
     <View style={[styles.container, { paddingTop: topPad }]}>
       <View style={styles.header}>
-        <View style={styles.headerLeft}>
+        <View>
           <Text style={styles.title}>Sound Visualizer</Text>
           <Text style={styles.subtitle}>FOOD4THOTH</Text>
         </View>
         <Pressable
-          onPress={() => {
-            setShowControls((v) => !v);
-            Haptics.selectionAsync();
-          }}
-          style={({ pressed }) => [
-            styles.controlsBtn,
-            pressed && styles.controlsBtnPressed,
-          ]}
+          onPress={() => { setShowControls((v) => !v); Haptics.selectionAsync(); }}
+          style={({ pressed }) => [styles.controlsBtn, pressed && { opacity: 0.7 }]}
         >
-          <Ionicons
-            name={showControls ? "close" : "options-outline"}
-            size={20}
-            color={Colors.primary}
-          />
+          <Ionicons name={showControls ? "close" : "options-outline"} size={20} color={Colors.primary} />
         </Pressable>
       </View>
 
       {showControls && (
         <View style={styles.controlsPanel}>
-          <View style={styles.controlRow}>
-            <Text style={styles.controlLabel}>Spin Speed</Text>
-            <View style={styles.stepper}>
-              <Pressable
-                onPress={() => { setSpinSpeed((s) => Math.max(0.1, parseFloat((s - 0.5).toFixed(1)))); Haptics.selectionAsync(); }}
-                style={styles.stepBtn}
-              >
-                <Ionicons name="remove" size={16} color={Colors.text} />
-              </Pressable>
-              <Text style={styles.stepValue}>{spinSpeed.toFixed(1)}</Text>
-              <Pressable
-                onPress={() => { setSpinSpeed((s) => Math.min(10, parseFloat((s + 0.5).toFixed(1)))); Haptics.selectionAsync(); }}
-                style={styles.stepBtn}
-              >
-                <Ionicons name="add" size={16} color={Colors.text} />
-              </Pressable>
+          {[
+            { label: "Spin Speed", value: spinSpeed, set: setSpinSpeed, step: 0.5, min: 0.1, max: 10 },
+            { label: "Spread", value: spreadFactor, set: setSpreadFactor, step: 1, min: 1, max: 12 },
+            { label: "Shape Size", value: shapeSize, set: setShapeSize, step: 0.2, min: 0.1, max: 5 },
+          ].map(({ label, value, set, step, min, max }) => (
+            <View key={label} style={styles.controlRow}>
+              <Text style={styles.controlLabel}>{label}</Text>
+              <View style={styles.stepper}>
+                <Pressable
+                  onPress={() => { set((s: number) => Math.max(min, parseFloat((s - step).toFixed(1)))); Haptics.selectionAsync(); }}
+                  style={styles.stepBtn}
+                >
+                  <Ionicons name="remove" size={16} color={Colors.text} />
+                </Pressable>
+                <Text style={styles.stepValue}>{value.toFixed(label === "Spread" ? 0 : 1)}</Text>
+                <Pressable
+                  onPress={() => { set((s: number) => Math.min(max, parseFloat((s + step).toFixed(1)))); Haptics.selectionAsync(); }}
+                  style={styles.stepBtn}
+                >
+                  <Ionicons name="add" size={16} color={Colors.text} />
+                </Pressable>
+              </View>
             </View>
-          </View>
-          <View style={styles.controlRow}>
-            <Text style={styles.controlLabel}>Spread</Text>
-            <View style={styles.stepper}>
-              <Pressable
-                onPress={() => { setSpreadFactor((s) => Math.max(1, s - 1)); Haptics.selectionAsync(); }}
-                style={styles.stepBtn}
-              >
-                <Ionicons name="remove" size={16} color={Colors.text} />
-              </Pressable>
-              <Text style={styles.stepValue}>{spreadFactor}</Text>
-              <Pressable
-                onPress={() => { setSpreadFactor((s) => Math.min(12, s + 1)); Haptics.selectionAsync(); }}
-                style={styles.stepBtn}
-              >
-                <Ionicons name="add" size={16} color={Colors.text} />
-              </Pressable>
-            </View>
-          </View>
-          <View style={styles.controlRow}>
-            <Text style={styles.controlLabel}>Shape Size</Text>
-            <View style={styles.stepper}>
-              <Pressable
-                onPress={() => { setShapeSize((s) => Math.max(0.1, parseFloat((s - 0.2).toFixed(1)))); Haptics.selectionAsync(); }}
-                style={styles.stepBtn}
-              >
-                <Ionicons name="remove" size={16} color={Colors.text} />
-              </Pressable>
-              <Text style={styles.stepValue}>{shapeSize.toFixed(1)}</Text>
-              <Pressable
-                onPress={() => { setShapeSize((s) => Math.min(5, parseFloat((s + 0.2).toFixed(1)))); Haptics.selectionAsync(); }}
-                style={styles.stepBtn}
-              >
-                <Ionicons name="add" size={16} color={Colors.text} />
-              </Pressable>
-            </View>
-          </View>
+          ))}
         </View>
       )}
 
       <View style={[styles.visContainer, { height: VIS_HEIGHT }]}>
-        <Svg
-          width={SCREEN_WIDTH}
-          height={VIS_HEIGHT}
-          style={StyleSheet.absoluteFill}
-        >
+        <Svg width={SCREEN_WIDTH} height={VIS_HEIGHT} style={StyleSheet.absoluteFill}>
           {visMode === "fractal" && (
-            <FractalVisualizer
-              state={visState}
-              spreadFactor={spreadFactor}
-              shapeSize={shapeSize}
-            />
+            <FractalVisualizer state={visState} spreadFactor={spreadFactor} shapeSize={shapeSize} />
           )}
           {visMode === "spiral" && (
-            <SpiralVisualizer
-              state={visState}
-              spreadFactor={spreadFactor}
-              shapeSize={shapeSize}
-            />
+            <SpiralVisualizer state={visState} spreadFactor={spreadFactor} shapeSize={shapeSize} />
           )}
           {visMode === "particles" && (
             <ParticleVisualizer state={visState} shapeSize={shapeSize} />
@@ -594,10 +537,7 @@ export default function VisualizerScreen() {
       <View style={[styles.controls, { paddingBottom: bottomPad + 72 }]}>
         <Pressable
           onPress={cycleMode}
-          style={({ pressed }) => [
-            styles.modeBtn,
-            pressed && styles.modeBtnPressed,
-          ]}
+          style={({ pressed }) => [styles.modeBtn, pressed && { opacity: 0.7 }]}
         >
           <Ionicons name={modeIcon as any} size={18} color={Colors.accent} />
           <Text style={styles.modeBtnText}>{modeLabel}</Text>
@@ -608,14 +548,10 @@ export default function VisualizerScreen() {
           style={({ pressed }) => [
             styles.mainBtn,
             isListening && styles.mainBtnActive,
-            pressed && styles.mainBtnPressed,
+            pressed && { transform: [{ scale: 0.94 }] },
           ]}
         >
-          <Ionicons
-            name={isListening ? "stop" : "mic"}
-            size={28}
-            color={Colors.text}
-          />
+          <Ionicons name={isListening ? "stop" : "mic"} size={28} color={Colors.text} />
         </Pressable>
 
         <View style={styles.ampDisplay}>
@@ -628,10 +564,7 @@ export default function VisualizerScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
+  container: { flex: 1, backgroundColor: Colors.background },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -639,21 +572,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
-  headerLeft: {
-    gap: 2,
-  },
-  title: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 20,
-    color: Colors.text,
-    letterSpacing: 0.5,
-  },
-  subtitle: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 11,
-    color: Colors.primary,
-    letterSpacing: 2,
-  },
+  title: { fontFamily: "Inter_700Bold", fontSize: 20, color: Colors.text, letterSpacing: 0.5 },
+  subtitle: { fontFamily: "Inter_500Medium", fontSize: 11, color: Colors.primary, letterSpacing: 2 },
   controlsBtn: {
     width: 40,
     height: 40,
@@ -663,9 +583,6 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     alignItems: "center",
     justifyContent: "center",
-  },
-  controlsBtnPressed: {
-    opacity: 0.7,
   },
   controlsPanel: {
     marginHorizontal: 16,
@@ -677,16 +594,8 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
   },
-  controlRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  controlLabel: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
+  controlRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  controlLabel: { fontFamily: "Inter_500Medium", fontSize: 13, color: Colors.textSecondary },
   stepper: {
     flexDirection: "row",
     alignItems: "center",
@@ -696,12 +605,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     overflow: "hidden",
   },
-  stepBtn: {
-    width: 34,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  stepBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
   stepValue: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 13,
@@ -709,11 +613,7 @@ const styles = StyleSheet.create({
     minWidth: 32,
     textAlign: "center",
   },
-  visContainer: {
-    width: SCREEN_WIDTH,
-    backgroundColor: Colors.background,
-    overflow: "hidden",
-  },
+  visContainer: { width: SCREEN_WIDTH, backgroundColor: Colors.background, overflow: "hidden" },
   listeningBadge: {
     position: "absolute",
     top: 12,
@@ -728,18 +628,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.pink,
     gap: 6,
   },
-  listeningDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: Colors.pink,
-  },
-  listeningText: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 10,
-    color: Colors.pink,
-    letterSpacing: 2,
-  },
+  listeningDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: Colors.pink },
+  listeningText: { fontFamily: "Inter_700Bold", fontSize: 10, color: Colors.pink, letterSpacing: 2 },
   permissionBanner: {
     position: "absolute",
     bottom: 12,
@@ -754,11 +644,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.pink,
     gap: 6,
   },
-  permissionText: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 12,
-    color: Colors.pink,
-  },
+  permissionText: { fontFamily: "Inter_500Medium", fontSize: 12, color: Colors.pink },
   waveformContainer: {
     height: 60,
     backgroundColor: Colors.surface,
@@ -785,14 +671,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     gap: 6,
   },
-  modeBtnPressed: {
-    opacity: 0.7,
-  },
-  modeBtnText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 13,
-    color: Colors.accent,
-  },
+  modeBtnText: { fontFamily: "Inter_600SemiBold", fontSize: 13, color: Colors.accent },
   mainBtn: {
     width: 72,
     height: 72,
@@ -806,26 +685,8 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 10,
   },
-  mainBtnActive: {
-    backgroundColor: Colors.pink,
-    shadowColor: Colors.pink,
-  },
-  mainBtnPressed: {
-    transform: [{ scale: 0.94 }],
-  },
-  ampDisplay: {
-    alignItems: "center",
-    minWidth: 70,
-  },
-  ampValue: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 22,
-    color: Colors.text,
-  },
-  ampLabel: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1.5,
-  },
+  mainBtnActive: { backgroundColor: Colors.pink, shadowColor: Colors.pink },
+  ampDisplay: { alignItems: "center", minWidth: 70 },
+  ampValue: { fontFamily: "Inter_700Bold", fontSize: 22, color: Colors.text },
+  ampLabel: { fontFamily: "Inter_500Medium", fontSize: 9, color: Colors.textMuted, letterSpacing: 1.5 },
 });
