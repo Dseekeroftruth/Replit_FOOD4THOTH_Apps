@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as Tone from "tone";
+import DonationModal from "../components/DonationModal";
 
 const CHORD_PRESETS = [
   { label: "-- Custom / Manual --", value: "" },
@@ -113,6 +114,7 @@ export default function ArpSynth() {
 
   const [isStarted, setIsStarted] = useState(false);
   const [isTransparent, setIsTransparent] = useState(false);
+  const [showDonation, setShowDonation] = useState(false);
   const [isArpMuted, setIsArpMuted] = useState(false);
   const [warning, setWarning] = useState("");
   const [showVisControls, setShowVisControls] = useState(false);
@@ -913,7 +915,16 @@ export default function ArpSynth() {
           >
             {isTransparent ? "◈ Opaque" : "◇ See-through"}
           </button>
+          <button
+            className="btn-small btn-donate"
+            onClick={() => setShowDonation(true)}
+            title="Support the project"
+          >
+            💛 Donate
+          </button>
         </div>
+
+        {showDonation && <DonationModal onClose={() => setShowDonation(false)} />}
 
         {showVisControls && (
           <div className={`panel vis-panel${isTransparent ? " panel--transparent" : ""}`}>
