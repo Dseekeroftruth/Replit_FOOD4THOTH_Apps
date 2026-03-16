@@ -1,5 +1,5 @@
-import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
-import { useCallback, useEffect, useRef } from 'react';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
+import { useCallback, useEffect } from 'react';
 
 const SOUND_FILES = {
   bit: {
@@ -19,47 +19,65 @@ const SOUND_FILES = {
   },
 };
 
-export function useAudioManager(skin: keyof typeof SOUND_FILES) {
+interface AudioSettings {
+  sfxEnabled: boolean;
+  musicEnabled: boolean;
+}
+
+export function useAudioManager(skin: keyof typeof SOUND_FILES, audioSettings: AudioSettings) {
+  const { sfxEnabled, musicEnabled } = audioSettings;
   const skinFiles = SOUND_FILES[skin];
   const musicPlayer = useAudioPlayer(skinFiles.music);
   const gemPlayer = useAudioPlayer(skinFiles.gem);
   const gameOverPlayer = useAudioPlayer(skinFiles.gameover);
-  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    setAudioModeAsync({ playsInSilentModeIOS: true }).catch(() => {});
+  }, []);
 
   const loadAndPlay = useCallback(async () => {
     try {
-      await setAudioModeAsync({ playsInSilentModeIOS: true });
-      musicPlayer.volume = 0.4;
+      musicPlayer.volume = musicEnabled ? 0.4 : 0;
       musicPlayer.loop = true;
-      musicPlayer.play();
-      initializedRef.current = true;
+      if (musicEnabled) musicPlayer.play();
     } catch {}
-  }, [musicPlayer]);
+  }, [musicPlayer, musicEnabled]);
 
   const playGem = useCallback(() => {
+    if (!sfxEnabled) return;
     try {
       gemPlayer.seekTo(0);
       gemPlayer.volume = 0.7;
       gemPlayer.play();
     } catch {}
-  }, [gemPlayer]);
+  }, [gemPlayer, sfxEnabled]);
 
   const playGameOver = useCallback(() => {
     try {
       musicPlayer.pause();
-      gameOverPlayer.seekTo(0);
-      gameOverPlayer.volume = 0.8;
-      gameOverPlayer.play();
+      if (sfxEnabled) {
+        gameOverPlayer.seekTo(0);
+        gameOverPlayer.volume = 0.8;
+        gameOverPlayer.play();
+      }
     } catch {}
-  }, [musicPlayer, gameOverPlayer]);
+  }, [musicPlayer, gameOverPlayer, sfxEnabled]);
 
   const stopMusic = useCallback(() => {
     try { musicPlayer.pause(); } catch {}
   }, [musicPlayer]);
 
   const resumeMusic = useCallback(() => {
+    if (!musicEnabled) return;
     try { musicPlayer.play(); } catch {}
-  }, [musicPlayer]);
+  }, [musicPlayer, musicEnabled]);
+
+  // React to musicEnabled changes while playing
+  useEffect(() => {
+    try {
+      musicPlayer.volume = musicEnabled ? 0.4 : 0;
+    } catch {}
+  }, [musicEnabled, musicPlayer]);
 
   return { loadAndPlay, playGem, playGameOver, stopMusic, resumeMusic };
 }

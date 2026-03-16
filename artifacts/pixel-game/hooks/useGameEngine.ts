@@ -118,21 +118,30 @@ function initialState(w: number, h: number): GameState {
   };
 }
 
-export function useGameEngine(canvasWidth: number, canvasHeight: number) {
+export type DifficultyLevel = 'easy' | 'normal' | 'hard';
+const DIFFICULTY_SPEED: Record<DifficultyLevel, number> = { easy: 0.65, normal: 1.0, hard: 1.5 };
+
+export function useGameEngine(canvasWidth: number, canvasHeight: number, difficulty: DifficultyLevel = 'normal') {
   const stateRef = useRef<GameState>(initialState(canvasWidth, canvasHeight));
   const [renderTick, setRenderTick] = useState(0);
   const lastTimeRef = useRef<number>(0);
   const rafRef = useRef<number | null>(null);
   const directionRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const difficultyRef = useRef<DifficultyLevel>(difficulty);
   const onGemRef = useRef<(() => void) | null>(null);
   const onGameOverRef = useRef<(() => void) | null>(null);
   const onLevelUpRef = useRef<((level: number) => void) | null>(null);
+
+  useEffect(() => { difficultyRef.current = difficulty; }, [difficulty]);
 
   const getState = useCallback(() => stateRef.current, []);
 
   const startGame = useCallback((w: number, h: number) => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    stateRef.current = initialState(w, h);
+    const diffMult = DIFFICULTY_SPEED[difficultyRef.current];
+    const state = initialState(w, h);
+    state.enemies = Array.from({ length: 3 }, () => makeEnemy(w, h, 2 * diffMult, 0));
+    stateRef.current = state;
     stateRef.current.started = true;
     directionRef.current = { x: 0, y: 0 };
     lastTimeRef.current = 0;
@@ -205,9 +214,10 @@ export function useGameEngine(canvasWidth: number, canvasHeight: number) {
         const prevLevel = s.level;
         s.level = Math.floor(s.score / 10) + 1;
         if (s.level !== prevLevel) {
+          const diffMult = DIFFICULTY_SPEED[difficultyRef.current];
           const extraEnemy = Math.floor(s.level / 2) + 3;
           while (s.enemies.length < extraEnemy) {
-            s.enemies.push(makeEnemy(s.canvasWidth, s.canvasHeight, 2 + s.level * 0.3, pattern));
+            s.enemies.push(makeEnemy(s.canvasWidth, s.canvasHeight, (2 + s.level * 0.3) * diffMult, pattern));
           }
           onLevelUpRef.current?.(s.level);
         }

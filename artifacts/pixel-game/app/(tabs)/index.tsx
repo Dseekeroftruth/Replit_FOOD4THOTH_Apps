@@ -37,6 +37,11 @@ export default function HomeScreen() {
     router.push('/donate');
   };
 
+  const handleSettings = async () => {
+    await Haptics.selectionAsync();
+    router.push('/settings');
+  };
+
   const ownedCount = Object.keys(SKINS).filter(k => purchasedSkins[k]).length;
 
   return (
@@ -48,10 +53,15 @@ export default function HomeScreen() {
             <Text style={styles.appName}>PIXEL</Text>
             <Text style={[styles.appNameAccent, { color: skinData.color }]}>QUEST</Text>
           </View>
-          <TouchableOpacity style={styles.donateBtn} onPress={handleDonate} activeOpacity={0.85}>
-            <Feather name="heart" size={14} color={Colors.danger} />
-            <Text style={styles.donateBtnText}>Support</Text>
-          </TouchableOpacity>
+          <View style={styles.headerRight}>
+            <TouchableOpacity style={styles.iconBtn} onPress={handleSettings} activeOpacity={0.8}>
+              <Feather name="settings" size={18} color={Colors.textMuted} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.donateBtn} onPress={handleDonate} activeOpacity={0.85}>
+              <Feather name="heart" size={14} color={Colors.danger} />
+              <Text style={styles.donateBtnText}>Support</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Active skin card */}
@@ -100,6 +110,7 @@ export default function HomeScreen() {
         {/* Menu buttons */}
         <View style={styles.menuGrid}>
           <MenuButton icon="layers" label="Skins" sub="Change style" onPress={handleSkins} color={Colors.primary} />
+          <MenuButton icon="settings" label="Settings" sub="Audio & more" onPress={handleSettings} color={Colors.cyan} />
           <MenuButton icon="heart" label="Donate" sub="Support us" onPress={handleDonate} color={Colors.danger} />
         </View>
 
@@ -186,6 +197,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.bgMid,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   appName: { fontSize: 30, fontFamily: 'Inter_700Bold', color: Colors.text, lineHeight: 32 },
   appNameAccent: { fontSize: 30, fontFamily: 'Inter_700Bold', lineHeight: 32 },

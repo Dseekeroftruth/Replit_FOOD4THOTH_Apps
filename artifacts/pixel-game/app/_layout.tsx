@@ -25,6 +25,7 @@ function RootLayoutNav() {
       <Stack.Screen name="game" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
       <Stack.Screen name="skins" options={{ headerShown: false, animation: 'slide_from_right' }} />
       <Stack.Screen name="donate" options={{ headerShown: false, animation: 'slide_from_bottom', presentation: 'modal' }} />
+      <Stack.Screen name="settings" options={{ headerShown: false, animation: 'slide_from_right' }} />
     </Stack>
   );
 }

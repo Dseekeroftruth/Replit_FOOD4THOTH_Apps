@@ -4,6 +4,14 @@ import { type SkinId } from '@/constants/theme';
 
 type PurchasedSkins = Record<string, boolean>;
 type HighScores = Record<string, number[]>;
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+export interface GameSettings {
+  sfxEnabled: boolean;
+  musicEnabled: boolean;
+  vibrationEnabled: boolean;
+  difficulty: Difficulty;
+}
 
 interface GameContextValue {
   currentSkin: SkinId;
@@ -16,6 +24,8 @@ interface GameContextValue {
   addDonation: (donationId: string) => void;
   totalScore: number;
   addToTotalScore: (pts: number) => void;
+  settings: GameSettings;
+  updateSettings: (patch: Partial<GameSettings>) => void;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -26,6 +36,14 @@ const STORAGE_KEYS = {
   highScores: 'pixelquest_high_scores',
   donations: 'pixelquest_donations',
   totalScore: 'pixelquest_total_score',
+  settings: 'pixelquest_settings',
+};
+
+const DEFAULT_SETTINGS: GameSettings = {
+  sfxEnabled: true,
+  musicEnabled: true,
+  vibrationEnabled: true,
+  difficulty: 'normal',
 };
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
@@ -34,6 +52,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [highScores, setHighScores] = useState<HighScores>({});
   const [donations, setDonations] = useState<string[]>([]);
   const [totalScore, setTotalScore] = useState(0);
+  const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
     loadData();
@@ -41,20 +60,30 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const loadData = async () => {
     try {
-      const [skin, purchased, scores, dons, total] = await Promise.all([
+      const [skin, purchased, scores, dons, total, savedSettings] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.currentSkin),
         AsyncStorage.getItem(STORAGE_KEYS.purchasedSkins),
         AsyncStorage.getItem(STORAGE_KEYS.highScores),
         AsyncStorage.getItem(STORAGE_KEYS.donations),
         AsyncStorage.getItem(STORAGE_KEYS.totalScore),
+        AsyncStorage.getItem(STORAGE_KEYS.settings),
       ]);
       if (skin) setCurrentSkinState(skin as SkinId);
       if (purchased) setPurchasedSkins({ bit: true, ...JSON.parse(purchased) });
       if (scores) setHighScores(JSON.parse(scores));
       if (dons) setDonations(JSON.parse(dons));
       if (total) setTotalScore(parseInt(total, 10));
+      if (savedSettings) setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) });
     } catch {}
   };
+
+  const updateSettings = useCallback(async (patch: Partial<GameSettings>) => {
+    setSettings(prev => {
+      const next = { ...prev, ...patch };
+      AsyncStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(next));
+      return next;
+    });
+  }, []);
 
   const setCurrentSkin = useCallback(async (skin: SkinId) => {
     setCurrentSkinState(skin);
@@ -103,6 +132,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       addDonation,
       totalScore,
       addToTotalScore,
+      settings,
+      updateSettings,
     }}>
       {children}
     </GameContext.Provider>

@@ -18,7 +18,7 @@ const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
 export default function GameScreen() {
   const insets = useSafeAreaInsets();
-  const { currentSkin, highScores, addHighScore, addToTotalScore, purchasedSkins } = useGame();
+  const { currentSkin, highScores, addHighScore, addToTotalScore, purchasedSkins, settings } = useGame();
   const activeSkin = purchasedSkins[currentSkin] ? currentSkin : 'bit';
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
@@ -29,8 +29,17 @@ export default function GameScreen() {
   const gameH = Math.max(gameAreaH - HUD_H - DPAD_H, 150);
   const gameW = SCREEN_W;
 
-  const { getState, startGame, setDirection, setCallbacks, renderTick } = useGameEngine(gameW, gameH);
-  const { loadAndPlay, playGem, playGameOver, stopMusic, resumeMusic } = useAudioManager(activeSkin);
+  const { getState, startGame, setDirection, setCallbacks, renderTick } = useGameEngine(
+    gameW, gameH, settings.difficulty
+  );
+  const { loadAndPlay, playGem, playGameOver, stopMusic, resumeMusic } = useAudioManager(
+    activeSkin,
+    { sfxEnabled: settings.sfxEnabled, musicEnabled: settings.musicEnabled }
+  );
+
+  const haptic = useCallback(async (fn: () => Promise<void>) => {
+    if (settings.vibrationEnabled) await fn();
+  }, [settings.vibrationEnabled]);
 
   const [phase, setPhase] = useState<Phase>('start');
   const [levelUpVisible, setLevelUpVisible] = useState(false);
@@ -43,27 +52,27 @@ export default function GameScreen() {
       () => { playGem(); },
       () => {
         playGameOver();
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        haptic(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
         setPhase('gameover');
         const s = getState();
         addHighScore(activeSkin, s.score);
         addToTotalScore(s.score);
       },
       (_lvl: number) => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        haptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
         setLevelUpVisible(true);
         if (levelUpTimerRef.current) clearTimeout(levelUpTimerRef.current);
         levelUpTimerRef.current = setTimeout(() => setLevelUpVisible(false), 1500);
       }
     );
-  }, [activeSkin, setCallbacks, playGem, playGameOver, getState, addHighScore, addToTotalScore]);
+  }, [activeSkin, setCallbacks, playGem, playGameOver, getState, addHighScore, addToTotalScore, haptic]);
 
   const handleStart = useCallback(async () => {
     await loadAndPlay();
     startGame(gameW, gameH);
     setPhase('playing');
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  }, [gameW, gameH, loadAndPlay, startGame]);
+    haptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
+  }, [gameW, gameH, loadAndPlay, startGame, haptic]);
 
   const handleRestart = useCallback(async () => {
     await loadAndPlay();
@@ -74,8 +83,8 @@ export default function GameScreen() {
   const handlePause = useCallback(async () => {
     stopMusic();
     setPhase('paused');
-    Haptics.selectionAsync();
-  }, [stopMusic]);
+    haptic(() => Haptics.selectionAsync());
+  }, [stopMusic, haptic]);
 
   const handleResume = useCallback(() => {
     resumeMusic();
@@ -110,7 +119,6 @@ export default function GameScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: topPad, paddingBottom: bottomPad }]}>
-      {/* HUD area */}
       <View style={{ height: HUD_H, position: 'relative' }}>
         {phase !== 'start' && (
           <HUD
@@ -125,7 +133,6 @@ export default function GameScreen() {
         )}
       </View>
 
-      {/* Game canvas */}
       <SwipeArea
         onSwipe={handleSwipe}
         onTap={handleTap}
@@ -140,7 +147,6 @@ export default function GameScreen() {
         {levelUpVisible && <LevelUpBanner level={state.level} />}
       </SwipeArea>
 
-      {/* D-Pad controls */}
       <View style={[styles.controls, { height: DPAD_H }]}>
         <DPad
           size={120}
@@ -149,7 +155,6 @@ export default function GameScreen() {
         />
       </View>
 
-      {/* Overlays */}
       {phase === 'start' && (
         <StartOverlay skin={activeSkin} highScore={highScore} onStart={handleStart} />
       )}
