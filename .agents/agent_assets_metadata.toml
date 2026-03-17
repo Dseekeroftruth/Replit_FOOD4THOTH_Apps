@@ -1,0 +1,62 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "y51ZAi08jYKnYvuKlIf3U"
+uri = "file://app-store-screenshots/screenshot_01_hero.jpg"
+type = "image"
+title = "01 — Hero / App Intro"
+
+[[outputs]]
+id = "Kc4WrsEIKF1LTHM8EHUHf"
+uri = "file://app-store-screenshots/screenshot_02_coin_toss.jpg"
+type = "image"
+title = "02 — Coin Toss Divination"
+
+[[outputs]]
+id = "3nDLgX_8i5zuqKzQz2jPH"
+uri = "file://app-store-screenshots/screenshot_03_fractal.jpg"
+type = "image"
+title = "03 — Fractal Oracle"
+
+[[outputs]]
+id = "w3dSF6it1aMqPN_5U_nTI"
+uri = "file://app-store-screenshots/screenshot_04_photo.jpg"
+type = "image"
+title = "04 — Photo Oracle"
+
+[[outputs]]
+id = "Nskf3ZNCPjZ3pDfae7Uzz"
+uri = "file://app-store-screenshots/screenshot_05_reading.jpg"
+type = "image"
+title = "05 — Reading Result"
+
+[[outputs]]
+id = "0KNC8ZZk87P1eqI4ZF_cj"
+uri = "file://app-store-screenshots/screenshot_06_changing.jpg"
+type = "image"
+title = "06 — Changing Lines"
+
+[[outputs]]
+id = "j8cZN60IOdQKO8iwh1I65"
+uri = "file://app-store-screenshots/screenshot_07_readings.jpg"
+type = "image"
+title = "07 — Saved Readings Journal"
+
+[[outputs]]
+id = "3ApgTsATBiHek7QljOj4M"
+uri = "file://app-store-screenshots/screenshot_08_trigrams.jpg"
+type = "image"
+title = "08 — Eight Trigrams Guide"
+
+[[outputs]]
+id = "35NsdE-z4m0lJMjZOCCoR"
+uri = "file://app-store-screenshots/screenshot_09_manual.jpg"
+type = "image"
+title = "09 — Manual Input"
+
+[[outputs]]
+id = "KcA3ci6WoLczlqUVLGu-u"
+uri = "file://app-store-screenshots/screenshot_10_features.jpg"
+type = "image"
+title = "10 — Feature Overview"
