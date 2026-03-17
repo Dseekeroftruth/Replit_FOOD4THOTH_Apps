@@ -20,8 +20,8 @@ import { useTarot } from "@/context/TarotContext";
 import Colors from "@/constants/colors";
 import { SUIT_COLORS, SUIT_LABELS } from "@/constants/tarotData";
 
-const CARD_WIDTH = 180;
-const CARD_HEIGHT = 285;
+const CARD_WIDTH = 240;
+const CARD_HEIGHT = 384;
 
 function AnimatedCard({ isRevealed, card, reversed }: { isRevealed: boolean; card: any; reversed: boolean }) {
   const flipAnim = useRef(new Animated.Value(0)).current;
@@ -294,8 +294,18 @@ export default function DailyDrawScreen() {
           )}
 
           {/* Short description */}
-          <View style={[styles.shortDescBox, { borderColor: accentColor + "35", backgroundColor: accentColor + "0D" }]}>
-            <Text style={styles.shortDesc}>{dailyCard.description}</Text>
+          <View style={[
+            styles.shortDescBox,
+            dailyReversed
+              ? { borderColor: "#E6394660", backgroundColor: "#E6394610" }
+              : { borderColor: accentColor + "35", backgroundColor: accentColor + "0D" },
+          ]}>
+            {dailyReversed && (
+              <Text style={styles.reversedDescLabel}>↓ Reversed Reading</Text>
+            )}
+            <Text style={styles.shortDesc}>
+              {dailyReversed ? dailyCard.reversedDescription : dailyCard.description}
+            </Text>
           </View>
 
           {/* Read full description */}
@@ -484,6 +494,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
+    gap: 6,
+  },
+  reversedDescLabel: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 11,
+    color: "#E63946",
+    textAlign: "center",
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
   },
   shortDesc: {
     fontSize: 14,

@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useMemo, useState } from "react";
 import {
+  Dimensions,
   FlatList,
   Platform,
   Pressable,
@@ -33,9 +34,10 @@ const SUITS: { key: TarotSuit | "all"; label: string }[] = [
   { key: "pentacles", label: "Pentacles" },
 ];
 
-const CARD_WIDTH = 96;
-const CARD_HEIGHT = 152;
-const NUM_COLS = 3;
+const NUM_COLS = 2;
+const CARD_GAP = 12;
+const CARD_WIDTH = Math.floor((Dimensions.get("window").width - 40 - CARD_GAP) / NUM_COLS);
+const CARD_HEIGHT = Math.floor(CARD_WIDTH * 1.6);
 
 function CardItem({ card }: { card: TarotCard }) {
   const handlePress = useCallback(() => {
@@ -254,12 +256,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   grid: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingTop: 4,
     alignItems: "center",
   },
   cardWrapper: {
-    margin: 6,
+    margin: CARD_GAP / 2,
   },
   empty: {
     alignItems: "center",

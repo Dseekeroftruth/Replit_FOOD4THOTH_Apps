@@ -23,7 +23,7 @@ import { CARD_BY_ID, SUIT_COLORS, SUIT_LABELS } from "@/constants/tarotData";
 import { useTarot } from "@/context/TarotContext";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const CARD_WIDTH = Math.min(SCREEN_WIDTH * 0.55, 220);
+const CARD_WIDTH = Math.min(SCREEN_WIDTH * 0.78, 310);
 const CARD_HEIGHT = CARD_WIDTH * 1.6;
 
 export default function CardDetailScreen() {
@@ -196,9 +196,16 @@ export default function CardDetailScreen() {
             </View>
           </View>
 
-          {/* Short description */}
+          {/* Short description — Upright */}
           <View style={[styles.shortDescBox, { borderColor: accentColor + "35", backgroundColor: accentColor + "0D" }]}>
+            <Text style={[styles.shortDescLabel, { color: accentColor }]}>↑ Upright</Text>
             <Text style={styles.shortDesc}>{card.description}</Text>
+          </View>
+
+          {/* Short description — Reversed */}
+          <View style={[styles.shortDescBox, { borderColor: "#E6394650", backgroundColor: "#E6394610", marginTop: 10 }]}>
+            <Text style={[styles.shortDescLabel, { color: "#E63946" }]}>↓ Reversed</Text>
+            <Text style={styles.shortDesc}>{card.reversedDescription}</Text>
           </View>
 
           {/* Divider */}
@@ -372,6 +379,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 14,
     marginBottom: 4,
+    gap: 6,
+  },
+  shortDescLabel: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textAlign: "center",
+    textTransform: "uppercase",
   },
   shortDesc: {
     fontSize: 15,
