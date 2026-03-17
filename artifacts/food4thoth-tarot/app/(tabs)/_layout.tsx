@@ -20,6 +20,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "sparkles", selected: "sparkles" }} />
         <Label>Daily Draw</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="spreads">
+        <Icon sf={{ default: "square.grid.3x3", selected: "square.grid.3x3.fill" }} />
+        <Label>Spreads</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="favorites">
         <Icon sf={{ default: "heart", selected: "heart.fill" }} />
         <Label>Saved</Label>
@@ -86,6 +90,18 @@ function ClassicTabLayout() {
               <SymbolView name="sparkles" tintColor={color} size={22} />
             ) : (
               <MaterialCommunityIcons name="star-four-points" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="spreads"
+        options={{
+          title: "Spreads",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="square.grid.3x3.fill" tintColor={color} size={22} />
+            ) : (
+              <MaterialCommunityIcons name="view-grid" size={22} color={color} />
             ),
         }}
       />
