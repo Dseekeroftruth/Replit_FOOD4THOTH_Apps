@@ -91,6 +91,29 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/iching-photo` (`@workspace/iching-photo`)
+
+Food4Thoth I Ching Oracle — Expo React Native mobile app.
+
+**Features:**
+- **Divination tab** (`app/(tabs)/index.tsx`): Coin toss (auto cast all 6 or one at a time) + manual line selection. Displays animated hexagram lines, changing lines, transformed hexagram. Save readings to AsyncStorage.
+- **Fractal tab** (`app/(tabs)/fractal.tsx`): WebView interactive canvas with 7 fractal types (Flow Field, Spiral, Tree, Julia Set, Labyrinth, Mandelbrot, Barnsley Fern). Touch to draw → pixel sum → hexagram.
+- **Photo tab** (`app/(tabs)/photo.tsx`): ImagePicker → hidden WebView canvas pixel analysis → hexagram from photo color composition.
+- **Readings tab** (`app/(tabs)/readings.tsx`): FlatList of saved readings with search, method filter (all/coin/manual/fractal/photo), expand/delete.
+
+**Key files:**
+- `context/IChingContext.tsx` — IChingProvider, buildReading, saveReading/delete/clear (AsyncStorage)
+- `assets/hexagrams.json` — All 64 hexagrams with descriptions, lines, changingLines
+- `assets/hexagram-map.ts` — Maps "closed/open,..." keys (reversed line order) → hexagram number
+- `constants/colors.ts` — Gold/parchment/ink dark+light theme
+- `components/HexagramDisplay.tsx` — Animated hexagram line renderer (sm/md/lg sizes)
+- `components/ReadingCard.tsx` — Expandable card with delete for Readings list
+- `components/AnimatedCoins.tsx` — Spinning coin animation overlay
+
+**Deps:** react-native-webview, expo-image-picker, @expo-google-fonts/inter, expo-blur, expo-symbols
+
+- `pnpm --filter @workspace/iching-photo run dev` — start Expo dev server
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
