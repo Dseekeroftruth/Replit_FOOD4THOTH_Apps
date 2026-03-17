@@ -196,8 +196,16 @@ export default function CardDetailScreen() {
             </View>
           </View>
 
+          {/* Short description */}
+          <View style={[styles.shortDescBox, { borderColor: accentColor + "35", backgroundColor: accentColor + "0D" }]}>
+            <Text style={styles.shortDesc}>{card.description}</Text>
+          </View>
+
           {/* Divider */}
           <View style={[styles.divider, { backgroundColor: accentColor + "40" }]} />
+
+          {/* Full description header */}
+          <Text style={[styles.fullDescHeader, { color: accentColor }]}>Full Sacred Interpretation</Text>
 
           {/* Full description */}
           <View style={styles.descBlock}>
@@ -358,6 +366,28 @@ const styles = StyleSheet.create({
     height: 1,
     marginVertical: 20,
     borderRadius: 1,
+  },
+  shortDescBox: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 4,
+  },
+  shortDesc: {
+    fontSize: 15,
+    color: Colors.cream,
+    lineHeight: 24,
+    fontStyle: "italic",
+    textAlign: "center",
+    opacity: 0.9,
+  },
+  fullDescHeader: {
+    fontFamily: "Cinzel_700Bold",
+    fontSize: 13,
+    letterSpacing: 2,
+    textAlign: "center",
+    marginBottom: 8,
+    opacity: 0.85,
   },
   descBlock: {
     gap: 4,

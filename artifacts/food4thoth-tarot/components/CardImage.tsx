@@ -117,8 +117,8 @@ export function CardImage({ card, width, height, reversed = false, showBack = fa
       {!imgError ? (
         <Image
           source={{ uri: card.imageUrl }}
-          style={[styles.image, { width, height }]}
-          resizeMode="cover"
+          style={styles.image}
+          resizeMode="contain"
           onError={() => setImgError(true)}
         />
       ) : (
@@ -133,9 +133,13 @@ export { CardBack, SvgFallback };
 const styles = StyleSheet.create({
   container: {
     borderRadius: 10,
-    overflow: "hidden",
+    overflow: "visible",
+    alignItems: "center",
+    justifyContent: "center",
   },
   image: {
+    width: "100%",
+    height: "100%",
     borderRadius: 10,
   },
 });

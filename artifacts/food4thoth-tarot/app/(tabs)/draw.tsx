@@ -293,6 +293,11 @@ export default function DailyDrawScreen() {
             </View>
           )}
 
+          {/* Short description */}
+          <View style={[styles.shortDescBox, { borderColor: accentColor + "35", backgroundColor: accentColor + "0D" }]}>
+            <Text style={styles.shortDesc}>{dailyCard.description}</Text>
+          </View>
+
           {/* Read full description */}
           <Pressable
             onPress={() => {
@@ -474,6 +479,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     marginTop: 2,
+  },
+  shortDescBox: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+  },
+  shortDesc: {
+    fontSize: 14,
+    color: Colors.cream,
+    lineHeight: 22,
+    fontStyle: "italic",
+    textAlign: "center",
+    opacity: 0.9,
   },
   readMoreButton: {
     flexDirection: "row",
