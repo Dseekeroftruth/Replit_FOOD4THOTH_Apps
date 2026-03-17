@@ -27,6 +27,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "books.vertical", selected: "books.vertical.fill" }} />
         <Label>Readings</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="guide">
+        <Icon sf={{ default: "info.circle", selected: "info.circle.fill" }} />
+        <Label>Guide</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -111,6 +115,18 @@ function ClassicTabLayout() {
               <SymbolView name="books.vertical" tintColor={color} size={24} />
             ) : (
               <Feather name="bookmark" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="guide"
+        options={{
+          title: "Guide",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="info.circle" tintColor={color} size={24} />
+            ) : (
+              <Feather name="info" size={22} color={color} />
             ),
         }}
       />
