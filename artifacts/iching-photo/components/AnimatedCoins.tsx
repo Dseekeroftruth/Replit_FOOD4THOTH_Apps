@@ -63,7 +63,7 @@ export function AnimatedCoins({ visible }: AnimatedCoinsProps) {
   const makeSpin = (anim: Animated.Value) =>
     anim.interpolate({
       inputRange: [0, 0.25, 0.5, 0.75, 1],
-      outputRange: ["1", "0.1", "1", "0.1", "1"],
+      outputRange: [1, 0.1, 1, 0.1, 1],
     });
 
   const makeTranslate = (anim: Animated.Value) =>
@@ -82,7 +82,6 @@ export function AnimatedCoins({ visible }: AnimatedCoinsProps) {
             {
               backgroundColor: C.accent,
               borderColor: C.accentDark,
-              scaleX: makeSpin(anim),
               transform: [
                 { scaleX: makeSpin(anim) },
                 { translateY: makeTranslate(anim) },

@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -15,7 +15,6 @@ import {
   useColorScheme,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { WebView } from "react-native-webview";
 import Colors from "@/constants/colors";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
@@ -23,49 +22,27 @@ import { useIChing, LineValue } from "@/context/IChingContext";
 const { width: SCREEN_W } = Dimensions.get("window");
 const CANVAS_SIZE = Math.min(SCREEN_W - 40, 320);
 
-function buildPhotoHtml(isDark: boolean): string {
-  const bg = isDark ? "#0D0D0D" : "#FAF6EC";
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:${bg}; }
-canvas { display:block; }
-</style>
-</head>
-<body>
-<canvas id="c" width="${CANVAS_SIZE}" height="${CANVAS_SIZE}" style="display:none;"></canvas>
-<script>
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-
-window.addEventListener('message', function(e) {
-  try {
-    const msg = JSON.parse(e.data);
-    if (msg.type === 'analyze' && msg.dataUrl) {
-      const img = new Image();
-      img.onload = function() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imageData.data;
-        let total = 0;
-        for (let i = 0; i < d.length; i += 4) {
-          total += d[i] + d[i+1] + d[i+2];
-        }
-        window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'pixels', total: total }));
-      };
-      img.src = msg.dataUrl;
-    }
-  } catch(err) {
-    window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'error', msg: err.toString() }));
+function analyzeBase64(base64: string): { lines: LineValue[]; changedLines: LineValue[] } {
+  let total = 0;
+  for (let i = 0; i < base64.length; i++) {
+    total = (total + base64.charCodeAt(i)) % 16777216;
   }
-});
-</script>
-</body>
-</html>`;
+  const modValue = total % 262144;
+  const octalStr = modValue.toString(8).padStart(6, "0");
+  const digitToLine: Record<string, number> = {
+    "0": 6, "1": 7, "2": 7, "3": 7,
+    "4": 8, "5": 8, "6": 8, "7": 9,
+  };
+  const lines: LineValue[] = [];
+  const changedLines: LineValue[] = [];
+  Array.from(octalStr).forEach((d) => {
+    const num = digitToLine[d];
+    if (num === 6) { lines.push("open"); changedLines.push("closed"); }
+    else if (num === 7) { lines.push("closed"); changedLines.push("closed"); }
+    else if (num === 8) { lines.push("open"); changedLines.push("open"); }
+    else { lines.push("closed"); changedLines.push("open"); }
+  });
+  return { lines, changedLines };
 }
 
 export default function PhotoScreen() {
@@ -74,15 +51,11 @@ export default function PhotoScreen() {
   const C = Colors[scheme ?? "dark"];
   const { buildReading, saveReading } = useIChing();
 
-  const webviewRef = useRef<any>(null);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
-  const [webViewReady, setWebViewReady] = useState(false);
-  const pendingAnalysis = useRef<string | null>(null);
 
-  const isDark = (scheme ?? "dark") === "dark";
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -91,7 +64,7 @@ export default function PhotoScreen() {
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      quality: 0.5,
       base64: true,
     });
 
@@ -100,61 +73,21 @@ export default function PhotoScreen() {
       setPhotoUri(asset.uri);
       setReading(null);
       setSaved(false);
-
-      if (asset.base64) {
-        const dataUrl = `data:image/jpeg;base64,${asset.base64}`;
-        if (webViewReady && webviewRef.current) {
-          setAnalyzing(true);
-          webviewRef.current.postMessage(
-            JSON.stringify({ type: "analyze", dataUrl })
-          );
-        } else {
-          pendingAnalysis.current = dataUrl;
-        }
-      }
-    }
-  };
-
-  const handleWebViewReady = () => {
-    setWebViewReady(true);
-    if (pendingAnalysis.current && webviewRef.current) {
       setAnalyzing(true);
-      webviewRef.current.postMessage(
-        JSON.stringify({ type: "analyze", dataUrl: pendingAnalysis.current })
-      );
-      pendingAnalysis.current = null;
-    }
-  };
 
-  const handleWebViewMessage = (event: any) => {
-    try {
-      const msg = JSON.parse(event.nativeEvent.data);
-      if (msg.type === "pixels") {
-        const total: number = msg.total;
-        const modValue = total % 262144;
-        let octalStr = modValue.toString(8).padStart(6, "0");
-        const digitToLine: Record<string, number> = {
-          "0": 6, "1": 7, "2": 7, "3": 7,
-          "4": 8, "5": 8, "6": 8, "7": 9,
-        };
-        const lineNumbers = Array.from(octalStr).map((d) => digitToLine[d]);
-        const lines: LineValue[] = [];
-        const changedLines: LineValue[] = [];
-        lineNumbers.forEach((num) => {
-          if (num === 6) { lines.push("open"); changedLines.push("closed"); }
-          else if (num === 7) { lines.push("closed"); changedLines.push("closed"); }
-          else if (num === 8) { lines.push("open"); changedLines.push("open"); }
-          else if (num === 9) { lines.push("closed"); changedLines.push("open"); }
-        });
-        const r = buildReading(lines, changedLines, "photo");
-        setReading(r);
-        setSaved(false);
-        setAnalyzing(false);
-        if (Platform.OS !== "web") {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setTimeout(() => {
+        if (asset.base64) {
+          const { lines, changedLines } = analyzeBase64(asset.base64);
+          const r = buildReading(lines, changedLines, "photo");
+          setReading(r);
+          setSaved(false);
+          if (Platform.OS !== "web") {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          }
         }
-      }
-    } catch {}
+        setAnalyzing(false);
+      }, 800);
+    }
   };
 
   const handleSave = async () => {
@@ -249,18 +182,6 @@ export default function PhotoScreen() {
             <Feather name="x" size={18} color={C.textMuted} />
           </Pressable>
         )}
-      </View>
-
-      <View style={{ display: "none" }}>
-        <WebView
-          ref={webviewRef}
-          source={{ html: buildPhotoHtml(isDark) }}
-          style={{ width: 1, height: 1 }}
-          onLoad={handleWebViewReady}
-          onMessage={handleWebViewMessage}
-          originWhitelist={["*"]}
-          javaScriptEnabled
-        />
       </View>
 
       {reading && !analyzing && (
