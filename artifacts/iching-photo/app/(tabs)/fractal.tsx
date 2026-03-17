@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import Colors from "@/constants/colors";
 import { AnimatedSprite } from "@/components/AnimatedSprite";
+import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
 
@@ -410,6 +411,8 @@ export default function FractalScreen() {
       <Text style={[styles.subtitle, { color: C.textMuted }]}>
         Draw on the canvas to generate your hexagram
       </Text>
+
+      <AnimationToggle />
 
       <ScrollView
         horizontal

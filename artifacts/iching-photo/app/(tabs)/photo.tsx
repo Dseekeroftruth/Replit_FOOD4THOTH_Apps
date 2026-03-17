@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { AnimatedSprite } from "@/components/AnimatedSprite";
+import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
 
@@ -131,6 +132,8 @@ export default function PhotoScreen() {
         <Text style={[styles.subtitle, { color: C.textMuted }]}>
           Let your photograph reveal the hidden hexagram
         </Text>
+
+        <AnimationToggle />
 
         <View style={styles.uploadSection}>
           <Pressable

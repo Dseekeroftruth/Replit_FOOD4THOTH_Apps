@@ -58,24 +58,37 @@ interface IChingContextType {
   saveReading: (reading: Reading) => Promise<void>;
   deleteReading: (id: string) => Promise<void>;
   clearAllReadings: () => Promise<void>;
+  animationsEnabled: boolean;
+  toggleAnimations: () => void;
 }
 
 const IChingContext = createContext<IChingContextType | null>(null);
 
-const STORAGE_KEY = "iching_readings_v2";
+const READINGS_KEY = "iching_readings_v2";
+const ANIM_KEY = "iching_animations_enabled";
 
 export function IChingProvider({ children }: { children: React.ReactNode }) {
   const hexagramDataArr = (hexagramsData as { hexagrams: HexagramEntry[] })
     .hexagrams;
   const [savedReadings, setSavedReadings] = useState<Reading[]>([]);
+  const [animationsEnabled, setAnimationsEnabled] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
+    AsyncStorage.multiGet([READINGS_KEY, ANIM_KEY]).then(([[, raw], [, animRaw]]) => {
       if (raw) {
-        try {
-          setSavedReadings(JSON.parse(raw));
-        } catch {}
+        try { setSavedReadings(JSON.parse(raw)); } catch {}
       }
+      if (animRaw !== null) {
+        setAnimationsEnabled(animRaw !== "false");
+      }
+    });
+  }, []);
+
+  const toggleAnimations = useCallback(() => {
+    setAnimationsEnabled((prev) => {
+      const next = !prev;
+      AsyncStorage.setItem(ANIM_KEY, String(next));
+      return next;
     });
   }, []);
 
@@ -120,11 +133,7 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
         },
       };
 
-      if (
-        changedNum &&
-        changedHex &&
-        changedNum !== primaryNum
-      ) {
+      if (changedNum && changedHex && changedNum !== primaryNum) {
         reading.changedHexagram = {
           number: changedNum,
           name: changedHex.name,
@@ -141,7 +150,7 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
   const saveReading = useCallback(async (reading: Reading) => {
     setSavedReadings((prev) => {
       const updated = [reading, ...prev];
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      AsyncStorage.setItem(READINGS_KEY, JSON.stringify(updated));
       return updated;
     });
   }, []);
@@ -149,13 +158,13 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
   const deleteReading = useCallback(async (id: string) => {
     setSavedReadings((prev) => {
       const updated = prev.filter((r) => r.id !== id);
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      AsyncStorage.setItem(READINGS_KEY, JSON.stringify(updated));
       return updated;
     });
   }, []);
 
   const clearAllReadings = useCallback(async () => {
-    await AsyncStorage.removeItem(STORAGE_KEY);
+    await AsyncStorage.removeItem(READINGS_KEY);
     setSavedReadings([]);
   }, []);
 
@@ -169,6 +178,8 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
         saveReading,
         deleteReading,
         clearAllReadings,
+        animationsEnabled,
+        toggleAnimations,
       }}
     >
       {children}

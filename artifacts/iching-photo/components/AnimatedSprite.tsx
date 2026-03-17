@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import {
   Animated,
   Image,
@@ -6,6 +6,7 @@ import {
   useColorScheme,
 } from "react-native";
 import Colors from "@/constants/colors";
+import { useIChing } from "@/context/IChingContext";
 
 const BASE =
   "https://cdn.jsdelivr.net/gh/Dseekeroftruth/Food4Thoth@main/IchingPhoto/images/";
@@ -35,6 +36,7 @@ const FRAME_NAMES = [
 const FRAMES = FRAME_NAMES.map((f) => ({ uri: BASE + f }));
 const FRAME_COUNT = FRAMES.length;
 const FRAME_DURATION = 320;
+const CROSSFADE_MS = 90;
 const MIN_LOADED_TO_START = 4;
 
 interface AnimatedSpriteProps {
@@ -46,13 +48,17 @@ interface AnimatedSpriteProps {
 export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteProps) {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
+  const { animationsEnabled } = useIChing();
 
-  const [frameIndex, setFrameIndex] = useState(0);
   const containerOpacity = useRef(new Animated.Value(0)).current;
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const frameOpacities = useRef(
+    FRAMES.map((_, i) => new Animated.Value(i === 0 ? 1 : 0))
+  ).current;
 
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isActiveRef = useRef(false);
   const animStartedRef = useRef(false);
+  const currentFrameRef = useRef(0);
   const loadedCountRef = useRef(0);
   const loadedFlagsRef = useRef<boolean[]>(new Array(FRAME_COUNT).fill(false));
   const onCompleteRef = useRef(onComplete);
@@ -65,14 +71,39 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
     }
   }, []);
 
+  const resetFrameOpacities = useCallback(() => {
+    frameOpacities.forEach((op, i) => op.setValue(i === 0 ? 1 : 0));
+    currentFrameRef.current = 0;
+  }, [frameOpacities]);
+
+  const crossFadeTo = useCallback(
+    (nextFrame: number) => {
+      const prevFrame = currentFrameRef.current;
+      currentFrameRef.current = nextFrame;
+      Animated.parallel([
+        Animated.timing(frameOpacities[prevFrame], {
+          toValue: 0,
+          duration: CROSSFADE_MS,
+          useNativeDriver: true,
+        }),
+        Animated.timing(frameOpacities[nextFrame], {
+          toValue: 1,
+          duration: CROSSFADE_MS,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    },
+    [frameOpacities]
+  );
+
   const beginPlayback = useCallback(() => {
     if (animStartedRef.current) return;
     animStartedRef.current = true;
-    setFrameIndex(0);
+    resetFrameOpacities();
 
     Animated.timing(containerOpacity, {
       toValue: 1,
-      duration: 200,
+      duration: 250,
       useNativeDriver: true,
     }).start(() => {
       if (!isActiveRef.current) return;
@@ -83,17 +114,17 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
           stopInterval();
           Animated.timing(containerOpacity, {
             toValue: 0,
-            duration: 400,
+            duration: 450,
             useNativeDriver: true,
           }).start(() => {
-            onCompleteRef.current?.();
+            if (isActiveRef.current) onCompleteRef.current?.();
           });
         } else {
-          setFrameIndex(frame);
+          crossFadeTo(frame);
         }
       }, FRAME_DURATION);
     });
-  }, [stopInterval]);
+  }, [containerOpacity, crossFadeTo, resetFrameOpacities, stopInterval]);
 
   const handleFrameLoad = useCallback(
     (index: number) => {
@@ -112,17 +143,20 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
       isActiveRef.current = false;
       animStartedRef.current = false;
       stopInterval();
-      Animated.timing(containerOpacity, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
+      containerOpacity.setValue(0);
+      resetFrameOpacities();
+      return;
+    }
+
+    if (!animationsEnabled) {
+      onCompleteRef.current?.();
       return;
     }
 
     isActiveRef.current = true;
     animStartedRef.current = false;
-    setFrameIndex(0);
+    resetFrameOpacities();
+    containerOpacity.setValue(0);
 
     if (loadedCountRef.current >= MIN_LOADED_TO_START) {
       beginPlayback();
@@ -132,7 +166,9 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
       isActiveRef.current = false;
       stopInterval();
     };
-  }, [visible, animKey]);
+  }, [visible, animKey, animationsEnabled]);
+
+  if (!animationsEnabled) return null;
 
   return (
     <Animated.View
@@ -143,10 +179,10 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
       pointerEvents="none"
     >
       {FRAMES.map((src, i) => (
-        <Image
+        <Animated.Image
           key={i}
           source={src}
-          style={[styles.frame, { opacity: i === frameIndex ? 1 : 0 }]}
+          style={[styles.frame, { opacity: frameOpacities[i] }]}
           resizeMode="contain"
           onLoad={() => handleFrameLoad(i)}
           fadeDuration={0}

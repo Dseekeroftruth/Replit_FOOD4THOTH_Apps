@@ -20,6 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { AnimatedSprite } from "@/components/AnimatedSprite";
+import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
 
@@ -197,6 +198,8 @@ export default function DivinationScreen() {
         <Text style={[styles.subtitle, { color: C.textMuted }]}>
           Consult the Ancient Wisdom
         </Text>
+
+        <AnimationToggle />
 
         <View style={[styles.modeRow, { borderColor: C.border, backgroundColor: C.surface }]}>
           <Pressable
