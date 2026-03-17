@@ -302,10 +302,13 @@ export default function FractalScreen() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
-  const { buildReading, saveReading } = useIChing();
+  const { buildReading, saveReading, animationsEnabled } = useIChing();
 
   const webviewRef = useRef<any>(null);
   const pendingReading = useRef<ReturnType<typeof buildReading> | null>(null);
+  const animationsEnabledRef = useRef(animationsEnabled);
+  animationsEnabledRef.current = animationsEnabled;
+
   const [fractalType, setFractalType] = useState<FractalType>("flow");
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
@@ -338,7 +341,14 @@ export default function FractalScreen() {
             else if (num === 8) { lines.push("open"); changedLines.push("open"); }
             else if (num === 9) { lines.push("closed"); changedLines.push("open"); }
           });
-          pendingReading.current = buildReading(lines, changedLines, "fractal");
+          const r = buildReading(lines, changedLines, "fractal");
+          if (animationsEnabledRef.current) {
+            pendingReading.current = r;
+          } else {
+            setReading(r);
+            setSaved(false);
+            setIsAnimating(false);
+          }
         }
       } catch {}
     },
