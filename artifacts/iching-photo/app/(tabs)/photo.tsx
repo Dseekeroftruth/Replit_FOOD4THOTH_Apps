@@ -1,9 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Dimensions,
   Image,
   Platform,
@@ -16,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { AnimatedSprite } from "@/components/AnimatedSprite";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
 
@@ -52,9 +52,11 @@ export default function PhotoScreen() {
   const { buildReading, saveReading } = useIChing();
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [animKey, setAnimKey] = useState(0);
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
+  const pendingReading = useRef<ReturnType<typeof buildReading> | null>(null);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -73,20 +75,28 @@ export default function PhotoScreen() {
       setPhotoUri(asset.uri);
       setReading(null);
       setSaved(false);
-      setAnalyzing(true);
 
-      setTimeout(() => {
-        if (asset.base64) {
-          const { lines, changedLines } = analyzeBase64(asset.base64);
-          const r = buildReading(lines, changedLines, "photo");
-          setReading(r);
-          setSaved(false);
-          if (Platform.OS !== "web") {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          }
+      if (asset.base64) {
+        const { lines, changedLines } = analyzeBase64(asset.base64);
+        const r = buildReading(lines, changedLines, "photo");
+        pendingReading.current = r;
+        setIsAnimating(true);
+        setAnimKey((k) => k + 1);
+        if (Platform.OS !== "web") {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
         }
-        setAnalyzing(false);
-      }, 800);
+      }
+    }
+  };
+
+  const handleAnimationComplete = () => {
+    setIsAnimating(false);
+    if (pendingReading.current) {
+      setReading(pendingReading.current);
+      pendingReading.current = null;
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
     }
   };
 
@@ -103,191 +113,189 @@ export default function PhotoScreen() {
     setPhotoUri(null);
     setReading(null);
     setSaved(false);
-    setAnalyzing(false);
+    setIsAnimating(false);
+    pendingReading.current = null;
   };
 
   return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: C.background }]}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: topPad + 16, paddingBottom: botPad + 100 },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={[styles.title, { color: C.accent }]}>Photo Oracle</Text>
-      <Text style={[styles.subtitle, { color: C.textMuted }]}>
-        Let your photograph reveal the hidden hexagram
-      </Text>
+    <View style={[styles.root, { backgroundColor: C.background }]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: topPad + 16, paddingBottom: botPad + 100 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.title, { color: C.accent }]}>Photo Oracle</Text>
+        <Text style={[styles.subtitle, { color: C.textMuted }]}>
+          Let your photograph reveal the hidden hexagram
+        </Text>
 
-      <View style={styles.uploadSection}>
-        <Pressable
-          style={[
-            styles.uploadArea,
-            {
-              borderColor: photoUri ? C.accent : C.border,
-              backgroundColor: C.surface,
-            },
-          ]}
-          onPress={handlePickPhoto}
-        >
-          {photoUri ? (
-            <>
+        <View style={styles.uploadSection}>
+          <Pressable
+            style={[
+              styles.uploadArea,
+              {
+                borderColor: photoUri ? C.accent : C.border,
+                backgroundColor: C.surface,
+              },
+            ]}
+            onPress={handlePickPhoto}
+          >
+            {photoUri ? (
               <Image
                 source={{ uri: photoUri }}
                 style={styles.photoPreview}
                 resizeMode="cover"
               />
-              {analyzing && (
-                <View style={styles.analyzingOverlay}>
-                  <ActivityIndicator size="large" color={C.accent} />
-                  <Text style={[styles.analyzingText, { color: C.accent }]}>
-                    Analyzing...
-                  </Text>
+            ) : (
+              <View style={styles.uploadPrompt}>
+                <View style={[styles.uploadIcon, { backgroundColor: C.accent + "22" }]}>
+                  <Feather name="image" size={32} color={C.accent} />
                 </View>
-              )}
-            </>
-          ) : (
-            <View style={styles.uploadPrompt}>
-              <View style={[styles.uploadIcon, { backgroundColor: C.accent + "22" }]}>
-                <Feather name="image" size={32} color={C.accent} />
+                <Text style={[styles.uploadTitle, { color: C.text }]}>
+                  Select a Photo
+                </Text>
+                <Text style={[styles.uploadSub, { color: C.textMuted }]}>
+                  Colors & brightness will generate your hexagram
+                </Text>
               </View>
-              <Text style={[styles.uploadTitle, { color: C.text }]}>
-                Select a Photo
-              </Text>
-              <Text style={[styles.uploadSub, { color: C.textMuted }]}>
-                Colors & brightness will generate your hexagram
-              </Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
-
-      <View style={styles.buttonRow}>
-        <Pressable
-          style={[styles.selectBtn, { backgroundColor: C.accent }]}
-          onPress={handlePickPhoto}
-        >
-          <Feather name="image" size={18} color={C.background} />
-          <Text style={[styles.selectBtnText, { color: C.background }]}>
-            {photoUri ? "Choose Different" : "Choose Photo"}
-          </Text>
-        </Pressable>
-
-        {photoUri && (
-          <Pressable
-            style={[styles.clearBtn, { borderColor: C.border }]}
-            onPress={handleClear}
-          >
-            <Feather name="x" size={18} color={C.textMuted} />
+            )}
           </Pressable>
-        )}
-      </View>
+        </View>
 
-      {reading && !analyzing && (
-        <View
-          style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}
-        >
-          <View style={styles.readingHeader}>
-            <Text style={[styles.readingNumber, { color: C.textMuted }]}>
-              Hexagram {reading.primaryHexagram.number}
+        <View style={styles.buttonRow}>
+          <Pressable
+            style={[styles.selectBtn, { backgroundColor: C.accent }]}
+            onPress={handlePickPhoto}
+          >
+            <Feather name="image" size={18} color={C.background} />
+            <Text style={[styles.selectBtnText, { color: C.background }]}>
+              {photoUri ? "Choose Different" : "Choose Photo"}
             </Text>
-            <Text style={[styles.readingName, { color: C.accent }]}>
-              {reading.primaryHexagram.name}
-            </Text>
-          </View>
+          </Pressable>
 
-          <View style={styles.readingCenter}>
-            <HexagramDisplay
-              lines={reading.primaryHexagram.lines}
-              changedLines={reading.changedHexagram?.lines}
-              size="lg"
-            />
-          </View>
-
-          <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
-            {reading.primaryHexagram.description}
-          </Text>
-
-          {reading.primaryHexagram.changingLines.length > 0 && (
-            <View style={[styles.section, { borderTopColor: C.border }]}>
-              <Text style={[styles.sectionTitle, { color: C.accent }]}>
-                Changing Lines
-              </Text>
-              {reading.primaryHexagram.changingLines.map((cl) => (
-                <View key={cl.line} style={styles.clItem}>
-                  <Text style={[styles.clNum, { color: C.accentLight }]}>
-                    Line {cl.line}:
-                  </Text>
-                  <Text style={[styles.clText, { color: C.textSecondary }]}>
-                    {cl.meaning}
-                  </Text>
-                </View>
-              ))}
-            </View>
+          {photoUri && (
+            <Pressable
+              style={[styles.clearBtn, { borderColor: C.border }]}
+              onPress={handleClear}
+            >
+              <Feather name="x" size={18} color={C.textMuted} />
+            </Pressable>
           )}
+        </View>
 
-          {reading.changedHexagram && (
-            <View style={[styles.section, { borderTopColor: C.border }]}>
-              <Text style={[styles.sectionTitle, { color: C.accent }]}>
-                Transforms To
+        {reading && (
+          <View
+            style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}
+          >
+            <View style={styles.readingHeader}>
+              <Text style={[styles.readingNumber, { color: C.textMuted }]}>
+                Hexagram {reading.primaryHexagram.number}
               </Text>
-              <View style={styles.changedRow}>
-                <HexagramDisplay lines={reading.changedHexagram.lines} size="md" />
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={[styles.changedName, { color: C.text }]}>
-                    {reading.changedHexagram.number}. {reading.changedHexagram.name}
-                  </Text>
-                  <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
-                    {reading.changedHexagram.description}
-                  </Text>
+              <Text style={[styles.readingName, { color: C.accent }]}>
+                {reading.primaryHexagram.name}
+              </Text>
+            </View>
+
+            <View style={styles.readingCenter}>
+              <HexagramDisplay
+                lines={reading.primaryHexagram.lines}
+                changedLines={reading.changedHexagram?.lines}
+                size="lg"
+              />
+            </View>
+
+            <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
+              {reading.primaryHexagram.description}
+            </Text>
+
+            {reading.primaryHexagram.changingLines.length > 0 && (
+              <View style={[styles.section, { borderTopColor: C.border }]}>
+                <Text style={[styles.sectionTitle, { color: C.accent }]}>
+                  Changing Lines
+                </Text>
+                {reading.primaryHexagram.changingLines.map((cl) => (
+                  <View key={cl.line} style={styles.clItem}>
+                    <Text style={[styles.clNum, { color: C.accentLight }]}>
+                      Line {cl.line}:
+                    </Text>
+                    <Text style={[styles.clText, { color: C.textSecondary }]}>
+                      {cl.meaning}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {reading.changedHexagram && (
+              <View style={[styles.section, { borderTopColor: C.border }]}>
+                <Text style={[styles.sectionTitle, { color: C.accent }]}>
+                  Transforms To
+                </Text>
+                <View style={styles.changedRow}>
+                  <HexagramDisplay lines={reading.changedHexagram.lines} size="md" />
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={[styles.changedName, { color: C.text }]}>
+                      {reading.changedHexagram.number}. {reading.changedHexagram.name}
+                    </Text>
+                    <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
+                      {reading.changedHexagram.description}
+                    </Text>
+                  </View>
                 </View>
               </View>
+            )}
+
+            <View style={styles.actionRow}>
+              <Pressable
+                style={[
+                  styles.saveBtn,
+                  {
+                    backgroundColor: saved ? C.success + "22" : C.accent,
+                    borderColor: saved ? C.success : "transparent",
+                    borderWidth: saved ? 1 : 0,
+                  },
+                ]}
+                onPress={handleSave}
+                disabled={saved}
+              >
+                <Feather
+                  name={saved ? "check" : "bookmark"}
+                  size={16}
+                  color={saved ? C.success : C.background}
+                />
+                <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }]}>
+                  {saved ? "Saved" : "Save Reading"}
+                </Text>
+              </Pressable>
             </View>
-          )}
-
-          <View style={styles.actionRow}>
-            <Pressable
-              style={[
-                styles.saveBtn,
-                {
-                  backgroundColor: saved ? C.success + "22" : C.accent,
-                  borderColor: saved ? C.success : "transparent",
-                  borderWidth: saved ? 1 : 0,
-                },
-              ]}
-              onPress={handleSave}
-              disabled={saved}
-            >
-              <Feather
-                name={saved ? "check" : "bookmark"}
-                size={16}
-                color={saved ? C.success : C.background}
-              />
-              <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }]}>
-                {saved ? "Saved" : "Save Reading"}
-              </Text>
-            </Pressable>
           </View>
-        </View>
-      )}
+        )}
 
-      <View
-        style={[styles.infoBox, { backgroundColor: C.surface, borderColor: C.border }]}
-      >
-        <Text style={[styles.infoTitle, { color: C.accent }]}>How It Works</Text>
-        <Text style={[styles.infoText, { color: C.textSecondary }]}>
-          Your photo's color composition and brightness are analyzed to produce
-          a unique hexagram. The RGB values are summed and converted through
-          the traditional yarrow stalk method to determine each of the 6 lines.
-        </Text>
-      </View>
-    </ScrollView>
+        <View style={[styles.infoBox, { backgroundColor: C.surface, borderColor: C.border }]}>
+          <Text style={[styles.infoTitle, { color: C.accent }]}>How It Works</Text>
+          <Text style={[styles.infoText, { color: C.textSecondary }]}>
+            Your photo's color composition is analyzed to produce a unique hexagram.
+            The image data is summed and converted through the traditional yarrow stalk
+            method to determine each of the 6 lines.
+          </Text>
+        </View>
+      </ScrollView>
+
+      <AnimatedSprite
+        visible={isAnimating}
+        animKey={animKey}
+        onComplete={handleAnimationComplete}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
   content: { paddingHorizontal: 20, gap: 20 },
   title: {
     fontSize: 30,
@@ -316,17 +324,6 @@ const styles = StyleSheet.create({
   photoPreview: {
     width: "100%",
     height: "100%",
-  },
-  analyzingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  analyzingText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 16,
   },
   uploadPrompt: {
     alignItems: "center",

@@ -6,11 +6,9 @@ import React, {
   useState,
 } from "react";
 import {
-  Alert,
   Dimensions,
   Platform,
   Pressable,
-  PanResponder,
   ScrollView,
   StyleSheet,
   Text,
@@ -20,9 +18,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import Colors from "@/constants/colors";
+import { AnimatedSprite } from "@/components/AnimatedSprite";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
-import { HEXAGRAM_MAP } from "@/assets/hexagram-map";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const CANVAS_SIZE = Math.min(SCREEN_W - 40, 380);
@@ -301,12 +299,15 @@ export default function FractalScreen() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
-  const { buildReading, findHexagramByNumber, saveReading } = useIChing();
+  const { buildReading, saveReading } = useIChing();
 
   const webviewRef = useRef<any>(null);
+  const pendingReading = useRef<ReturnType<typeof buildReading> | null>(null);
   const [fractalType, setFractalType] = useState<FractalType>("flow");
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [animKey, setAnimKey] = useState(0);
 
   const isDark = (scheme ?? "dark") === "dark";
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -319,7 +320,7 @@ export default function FractalScreen() {
         if (msg.type === "pixels") {
           const total: number = msg.total;
           const modValue = total % 262144;
-          let octalStr = modValue.toString(8).padStart(6, "0");
+          const octalStr = modValue.toString(8).padStart(6, "0");
           const digitToLine: Record<string, number> = {
             "0": 6, "1": 7, "2": 7, "3": 7,
             "4": 8, "5": 8, "6": 8, "7": 9,
@@ -333,9 +334,7 @@ export default function FractalScreen() {
             else if (num === 8) { lines.push("open"); changedLines.push("open"); }
             else if (num === 9) { lines.push("closed"); changedLines.push("open"); }
           });
-          const r = buildReading(lines, changedLines, "fractal");
-          setReading(r);
-          setSaved(false);
+          pendingReading.current = buildReading(lines, changedLines, "fractal");
         }
       } catch {}
     },
@@ -357,12 +356,29 @@ export default function FractalScreen() {
     sendMsg({ type: "clear" });
     setReading(null);
     setSaved(false);
+    pendingReading.current = null;
   };
 
   const handleGetHexagram = () => {
+    if (isAnimating) return;
+    pendingReading.current = null;
     sendMsg({ type: "getDataURL" });
+    setIsAnimating(true);
+    setAnimKey((k) => k + 1);
     if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }
+  };
+
+  const handleAnimationComplete = () => {
+    setIsAnimating(false);
+    if (pendingReading.current) {
+      setReading(pendingReading.current);
+      setSaved(false);
+      pendingReading.current = null;
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
     }
   };
 
@@ -378,8 +394,9 @@ export default function FractalScreen() {
   const fractalTypes = Object.keys(FRACTAL_LABELS) as FractalType[];
 
   return (
+    <View style={[styles.root, { backgroundColor: C.background }]}>
     <ScrollView
-      style={[styles.root, { backgroundColor: C.background }]}
+      style={styles.scroll}
       contentContainerStyle={[
         styles.content,
         { paddingTop: topPad + 16, paddingBottom: botPad + 100 },
@@ -554,11 +571,19 @@ export default function FractalScreen() {
         </View>
       )}
     </ScrollView>
+
+    <AnimatedSprite
+      visible={isAnimating}
+      animKey={animKey}
+      onComplete={handleAnimationComplete}
+    />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
   content: { paddingHorizontal: 20, gap: 18 },
   title: {
     fontSize: 30,

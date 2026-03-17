@@ -2,7 +2,6 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useRef, useState } from "react";
 import {
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -20,7 +19,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
-import { AnimatedCoins } from "@/components/AnimatedCoins";
+import { AnimatedSprite } from "@/components/AnimatedSprite";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
 
@@ -52,9 +51,11 @@ export default function DivinationScreen() {
   const [isManual, setIsManual] = useState(false);
   const [selectedLineType, setSelectedLineType] = useState<LineType>("open");
   const [isAnimating, setIsAnimating] = useState(false);
+  const [animKey, setAnimKey] = useState(0);
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
 
+  const pendingLines = useRef<{ lines: LineValue[]; changed: LineValue[] } | null>(null);
   const buttonScale = useSharedValue(1);
   const lineContainerOpacity = useSharedValue(1);
 
@@ -78,9 +79,7 @@ export default function DivinationScreen() {
     const line: LineValue = val % 2 === 0 ? "open" : "closed";
     const isChanging = val === 6 || val === 9;
     const changed: LineValue = isChanging
-      ? line === "open"
-        ? "closed"
-        : "open"
+      ? line === "open" ? "closed" : "open"
       : line;
     return { line, changed };
   };
@@ -116,14 +115,8 @@ export default function DivinationScreen() {
 
   const handleTossAll = () => {
     if (isAnimating) return;
-    setIsAnimating(true);
-    setSaved(false);
-    setReading(null);
 
-    buttonScale.value = withSequence(
-      withSpring(0.95),
-      withSpring(1)
-    );
+    buttonScale.value = withSequence(withSpring(0.95), withSpring(1));
 
     const newLines: LineValue[] = [];
     const newChanged: LineValue[] = [];
@@ -135,15 +128,29 @@ export default function DivinationScreen() {
 
     setLines(newLines);
     setChangedLines(newChanged);
+    setReading(null);
+    setSaved(false);
 
-    setTimeout(() => {
-      setIsAnimating(false);
-      const r = buildReading(newLines, newChanged, "coin");
+    pendingLines.current = { lines: newLines, changed: newChanged };
+    setIsAnimating(true);
+    setAnimKey((k) => k + 1);
+
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }
+  };
+
+  const handleAnimationComplete = () => {
+    setIsAnimating(false);
+    if (pendingLines.current) {
+      const { lines: l, changed: c } = pendingLines.current;
+      pendingLines.current = null;
+      const r = buildReading(l, c, "coin");
       setReading(r);
       if (Platform.OS !== "web") {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-    }, 1800);
+    }
   };
 
   const reset = () => {
@@ -174,258 +181,232 @@ export default function DivinationScreen() {
   }));
 
   return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: C.background }]}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: topPad + 16,
-          paddingBottom: botPad + 100,
-        },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={[styles.title, { color: C.accent }]}>I Ching Oracle</Text>
-      <Text style={[styles.subtitle, { color: C.textMuted }]}>
-        Consult the Ancient Wisdom
-      </Text>
+    <View style={[styles.root, { backgroundColor: C.background }]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: topPad + 16,
+            paddingBottom: botPad + 100,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.title, { color: C.accent }]}>I Ching Oracle</Text>
+        <Text style={[styles.subtitle, { color: C.textMuted }]}>
+          Consult the Ancient Wisdom
+        </Text>
 
-      <View style={[styles.modeRow, { borderColor: C.border, backgroundColor: C.surface }]}>
-        <Pressable
-          style={[
-            styles.modeBtn,
-            !isManual && { backgroundColor: C.accent },
-          ]}
-          onPress={() => setIsManual(false)}
-        >
-          <Text
-            style={[
-              styles.modeBtnText,
-              { color: !isManual ? C.background : C.textMuted },
-            ]}
-          >
-            Coin Toss
-          </Text>
-        </Pressable>
-        <Pressable
-          style={[
-            styles.modeBtn,
-            isManual && { backgroundColor: C.accent },
-          ]}
-          onPress={() => setIsManual(true)}
-        >
-          <Text
-            style={[
-              styles.modeBtnText,
-              { color: isManual ? C.background : C.textMuted },
-            ]}
-          >
-            Manual
-          </Text>
-        </Pressable>
-      </View>
-
-      <AnimatedCoins visible={isAnimating} />
-
-      <Animated.View style={[styles.linesContainer, linesOpacityStyle]}>
-        {lines.length === 0 ? (
-          <View style={styles.emptyLines}>
-            <Feather name="circle" size={40} color={C.border} />
-            <Text style={[styles.emptyText, { color: C.textMuted }]}>
-              {isManual ? "Select a line type below" : "Tap below to cast coins"}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.hexCenter}>
-            <HexagramDisplay
-              lines={lines}
-              changedLines={changedLines}
-              size="lg"
-            />
-            <Text style={[styles.lineCount, { color: C.textMuted }]}>
-              {lines.length} / 6 lines
-            </Text>
-          </View>
-        )}
-      </Animated.View>
-
-      {isManual && lines.length < 6 && (
-        <View style={styles.manualPicker}>
-          {LINE_TYPES.map((lt) => (
-            <Pressable
-              key={lt}
-              style={[
-                styles.lineTypePill,
-                {
-                  borderColor: selectedLineType === lt ? C.accent : C.border,
-                  backgroundColor:
-                    selectedLineType === lt
-                      ? C.accent + "22"
-                      : C.surface,
-                },
-              ]}
-              onPress={() => setSelectedLineType(lt)}
-            >
-              <Text
-                style={[
-                  styles.lineTypePillText,
-                  {
-                    color: selectedLineType === lt ? C.accent : C.textMuted,
-                  },
-                ]}
-              >
-                {LINE_DISPLAY[lt]}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {!isManual && lines.length < 6 && !isAnimating && (
-        <Animated.View style={buttonAnimStyle}>
+        <View style={[styles.modeRow, { borderColor: C.border, backgroundColor: C.surface }]}>
           <Pressable
-            style={[styles.bigButton, { backgroundColor: C.accent }]}
-            onPress={handleTossAll}
+            style={[styles.modeBtn, !isManual && { backgroundColor: C.accent }]}
+            onPress={() => setIsManual(false)}
           >
-            <Feather name="refresh-cw" size={20} color={C.background} />
-            <Text style={[styles.bigButtonText, { color: C.background }]}>
-              Cast All 6 Lines
+            <Text style={[styles.modeBtnText, { color: !isManual ? C.background : C.textMuted }]}>
+              Coin Toss
             </Text>
           </Pressable>
-        </Animated.View>
-      )}
-
-      {isManual && lines.length < 6 && (
-        <Pressable
-          style={[styles.bigButton, { backgroundColor: C.accent }]}
-          onPress={() => addLine(selectedLineType)}
-        >
-          <Feather name="plus" size={20} color={C.background} />
-          <Text style={[styles.bigButtonText, { color: C.background }]}>
-            Add Line {lines.length + 1}
-          </Text>
-        </Pressable>
-      )}
-
-      {lines.length > 0 && !reading && (
-        <Pressable
-          style={[styles.secondaryBtn, { borderColor: C.border }]}
-          onPress={reset}
-        >
-          <Text style={[styles.secondaryBtnText, { color: C.textMuted }]}>
-            Start Over
-          </Text>
-        </Pressable>
-      )}
-
-      {reading && (
-        <View style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}>
-          <View style={styles.readingHeader}>
-            <Text style={[styles.readingNumber, { color: C.textMuted }]}>
-              Hexagram {reading.primaryHexagram.number}
+          <Pressable
+            style={[styles.modeBtn, isManual && { backgroundColor: C.accent }]}
+            onPress={() => setIsManual(true)}
+          >
+            <Text style={[styles.modeBtnText, { color: isManual ? C.background : C.textMuted }]}>
+              Manual
             </Text>
-            <Text style={[styles.readingName, { color: C.accent }]}>
-              {reading.primaryHexagram.name}
-            </Text>
-          </View>
+          </Pressable>
+        </View>
 
-          <View style={styles.readingHexCenter}>
-            <HexagramDisplay
-              lines={reading.primaryHexagram.lines}
-              changedLines={reading.changedHexagram?.lines}
-              size="lg"
-            />
-          </View>
-
-          <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
-            {reading.primaryHexagram.description}
-          </Text>
-
-          {reading.primaryHexagram.changingLines.length > 0 && (
-            <View style={[styles.changingSection, { borderTopColor: C.border }]}>
-              <Text style={[styles.changingTitle, { color: C.accent }]}>
-                Changing Lines
+        <Animated.View style={[styles.linesContainer, linesOpacityStyle]}>
+          {lines.length === 0 ? (
+            <View style={styles.emptyLines}>
+              <Feather name="circle" size={40} color={C.border} />
+              <Text style={[styles.emptyText, { color: C.textMuted }]}>
+                {isManual ? "Select a line type below" : "Tap below to cast coins"}
               </Text>
-              {reading.primaryHexagram.changingLines.map((cl) => (
-                <View key={cl.line} style={styles.changingItem}>
-                  <Text style={[styles.changingLineNum, { color: C.accentLight }]}>
-                    Line {cl.line}:
-                  </Text>
-                  <Text style={[styles.changingMeaning, { color: C.textSecondary }]}>
-                    {cl.meaning}
-                  </Text>
-                </View>
-              ))}
+            </View>
+          ) : (
+            <View style={styles.hexCenter}>
+              <HexagramDisplay lines={lines} changedLines={changedLines} size="lg" />
+              <Text style={[styles.lineCount, { color: C.textMuted }]}>
+                {lines.length} / 6 lines
+              </Text>
             </View>
           )}
+        </Animated.View>
 
-          {reading.changedHexagram && (
-            <View style={[styles.changedSection, { borderTopColor: C.border }]}>
-              <Text style={[styles.changingTitle, { color: C.accent }]}>
-                Transforms To
+        {isManual && lines.length < 6 && (
+          <View style={styles.manualPicker}>
+            {LINE_TYPES.map((lt) => (
+              <Pressable
+                key={lt}
+                style={[
+                  styles.lineTypePill,
+                  {
+                    borderColor: selectedLineType === lt ? C.accent : C.border,
+                    backgroundColor: selectedLineType === lt ? C.accent + "22" : C.surface,
+                  },
+                ]}
+                onPress={() => setSelectedLineType(lt)}
+              >
+                <Text
+                  style={[
+                    styles.lineTypePillText,
+                    { color: selectedLineType === lt ? C.accent : C.textMuted },
+                  ]}
+                >
+                  {LINE_DISPLAY[lt]}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {!isManual && lines.length < 6 && !isAnimating && (
+          <Animated.View style={buttonAnimStyle}>
+            <Pressable
+              style={[styles.bigButton, { backgroundColor: C.accent }]}
+              onPress={handleTossAll}
+            >
+              <Feather name="refresh-cw" size={20} color={C.background} />
+              <Text style={[styles.bigButtonText, { color: C.background }]}>
+                Cast All 6 Lines
               </Text>
-              <View style={styles.changedRow}>
-                <HexagramDisplay
-                  lines={reading.changedHexagram.lines}
-                  size="md"
-                />
-                <View style={styles.changedInfo}>
-                  <Text style={[styles.changedName, { color: C.text }]}>
-                    {reading.changedHexagram.number}. {reading.changedHexagram.name}
-                  </Text>
-                  <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
-                    {reading.changedHexagram.description}
-                  </Text>
+            </Pressable>
+          </Animated.View>
+        )}
+
+        {isManual && lines.length < 6 && (
+          <Pressable
+            style={[styles.bigButton, { backgroundColor: C.accent }]}
+            onPress={() => addLine(selectedLineType)}
+          >
+            <Feather name="plus" size={20} color={C.background} />
+            <Text style={[styles.bigButtonText, { color: C.background }]}>
+              Add Line {lines.length + 1}
+            </Text>
+          </Pressable>
+        )}
+
+        {lines.length > 0 && !reading && !isAnimating && (
+          <Pressable
+            style={[styles.secondaryBtn, { borderColor: C.border }]}
+            onPress={reset}
+          >
+            <Text style={[styles.secondaryBtnText, { color: C.textMuted }]}>
+              Start Over
+            </Text>
+          </Pressable>
+        )}
+
+        {reading && (
+          <View style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}>
+            <View style={styles.readingHeader}>
+              <Text style={[styles.readingNumber, { color: C.textMuted }]}>
+                Hexagram {reading.primaryHexagram.number}
+              </Text>
+              <Text style={[styles.readingName, { color: C.accent }]}>
+                {reading.primaryHexagram.name}
+              </Text>
+            </View>
+
+            <View style={styles.readingHexCenter}>
+              <HexagramDisplay
+                lines={reading.primaryHexagram.lines}
+                changedLines={reading.changedHexagram?.lines}
+                size="lg"
+              />
+            </View>
+
+            <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
+              {reading.primaryHexagram.description}
+            </Text>
+
+            {reading.primaryHexagram.changingLines.length > 0 && (
+              <View style={[styles.changingSection, { borderTopColor: C.border }]}>
+                <Text style={[styles.changingTitle, { color: C.accent }]}>
+                  Changing Lines
+                </Text>
+                {reading.primaryHexagram.changingLines.map((cl) => (
+                  <View key={cl.line} style={styles.changingItem}>
+                    <Text style={[styles.changingLineNum, { color: C.accentLight }]}>
+                      Line {cl.line}:
+                    </Text>
+                    <Text style={[styles.changingMeaning, { color: C.textSecondary }]}>
+                      {cl.meaning}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {reading.changedHexagram && (
+              <View style={[styles.changedSection, { borderTopColor: C.border }]}>
+                <Text style={[styles.changingTitle, { color: C.accent }]}>
+                  Transforms To
+                </Text>
+                <View style={styles.changedRow}>
+                  <HexagramDisplay lines={reading.changedHexagram.lines} size="md" />
+                  <View style={styles.changedInfo}>
+                    <Text style={[styles.changedName, { color: C.text }]}>
+                      {reading.changedHexagram.number}. {reading.changedHexagram.name}
+                    </Text>
+                    <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
+                      {reading.changedHexagram.description}
+                    </Text>
+                  </View>
                 </View>
               </View>
-            </View>
-          )}
+            )}
 
-          <View style={styles.actionRow}>
-            <Pressable
-              style={[
-                styles.saveBtn,
-                {
-                  backgroundColor: saved ? C.success + "22" : C.accent,
-                  borderColor: saved ? C.success : "transparent",
-                  borderWidth: saved ? 1 : 0,
-                },
-              ]}
-              onPress={handleSave}
-              disabled={saved}
-            >
-              <Feather
-                name={saved ? "check" : "bookmark"}
-                size={16}
-                color={saved ? C.success : C.background}
-              />
-              <Text
+            <View style={styles.actionRow}>
+              <Pressable
                 style={[
-                  styles.saveBtnText,
-                  { color: saved ? C.success : C.background },
+                  styles.saveBtn,
+                  {
+                    backgroundColor: saved ? C.success + "22" : C.accent,
+                    borderColor: saved ? C.success : "transparent",
+                    borderWidth: saved ? 1 : 0,
+                  },
                 ]}
+                onPress={handleSave}
+                disabled={saved}
               >
-                {saved ? "Saved" : "Save Reading"}
-              </Text>
-            </Pressable>
+                <Feather
+                  name={saved ? "check" : "bookmark"}
+                  size={16}
+                  color={saved ? C.success : C.background}
+                />
+                <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }]}>
+                  {saved ? "Saved" : "Save Reading"}
+                </Text>
+              </Pressable>
 
-            <Pressable
-              style={[styles.resetBtn, { borderColor: C.border }]}
-              onPress={reset}
-            >
-              <Text style={[styles.resetBtnText, { color: C.textMuted }]}>
-                New Reading
-              </Text>
-            </Pressable>
+              <Pressable
+                style={[styles.resetBtn, { borderColor: C.border }]}
+                onPress={reset}
+              >
+                <Text style={[styles.resetBtnText, { color: C.textMuted }]}>
+                  New Reading
+                </Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
-      )}
-    </ScrollView>
+        )}
+      </ScrollView>
+
+      <AnimatedSprite
+        visible={isAnimating}
+        animKey={animKey}
+        onComplete={handleAnimationComplete}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scroll: { flex: 1 },
   content: {
     paddingHorizontal: 20,
     gap: 20,
