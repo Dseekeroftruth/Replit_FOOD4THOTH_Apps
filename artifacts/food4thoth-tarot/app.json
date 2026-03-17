@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Food4Thoth Tarot",
+    "slug": "food4thoth-tarot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "food4thoth-tarot",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0814"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.food4thoth.sacredtarot"
+    },
+    "android": {
+      "package": "com.food4thoth.sacredtarot"
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://replit.com/"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
