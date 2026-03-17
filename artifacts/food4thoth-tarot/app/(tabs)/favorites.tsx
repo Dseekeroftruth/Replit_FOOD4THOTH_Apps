@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CardPlaceholder } from "@/components/CardPlaceholder";
+import { CardImage } from "@/components/CardImage";
 import { SacredGeometry } from "@/components/SacredGeometry";
 import { useTarot } from "@/context/TarotContext";
 import Colors from "@/constants/colors";
@@ -34,7 +34,7 @@ function FavCard({ card, onRemove }: { card: TarotCard; onRemove: () => void }) 
           pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
         ]}
       >
-        <CardPlaceholder card={card} width={CARD_WIDTH} height={CARD_HEIGHT} />
+        <CardImage card={card} width={CARD_WIDTH} height={CARD_HEIGHT} />
       </Pressable>
       <Pressable
         onPress={onRemove}

@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CardPlaceholder } from "@/components/CardPlaceholder";
+import { CardImage } from "@/components/CardImage";
 import { SacredGeometry } from "@/components/SacredGeometry";
 import Colors from "@/constants/colors";
 import {
@@ -51,7 +51,7 @@ function CardItem({ card }: { card: TarotCard }) {
         pressed && { opacity: 0.75, transform: [{ scale: 0.96 }] },
       ]}
     >
-      <CardPlaceholder card={card} width={CARD_WIDTH} height={CARD_HEIGHT} />
+      <CardImage card={card} width={CARD_WIDTH} height={CARD_HEIGHT} />
     </Pressable>
   );
 }

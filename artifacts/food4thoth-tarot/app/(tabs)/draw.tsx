@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CardPlaceholder } from "@/components/CardPlaceholder";
+import { CardImage } from "@/components/CardImage";
 import { SacredGeometry } from "@/components/SacredGeometry";
 import { useTarot } from "@/context/TarotContext";
 import Colors from "@/constants/colors";
@@ -64,14 +64,14 @@ function AnimatedCard({ isRevealed, card, reversed }: { isRevealed: boolean; car
       ]}
     >
       {showFront ? (
-        <CardPlaceholder
+        <CardImage
           card={card}
           width={CARD_WIDTH}
           height={CARD_HEIGHT}
           reversed={reversed}
         />
       ) : (
-        <CardPlaceholder
+        <CardImage
           card={card}
           width={CARD_WIDTH}
           height={CARD_HEIGHT}
@@ -164,7 +164,7 @@ export default function DailyDrawScreen() {
       showsVerticalScrollIndicator={false}
     >
       {/* Background geometry */}
-      <View style={[styles.bgGeometry, { pointerEvents: "none" }]}>
+      <View style={[styles.bgGeometry, { pointerEvents: "none" } as any]}>
         <SacredGeometry size={400} color={accentColor} opacity={0.06} />
       </View>
 
@@ -191,7 +191,6 @@ export default function DailyDrawScreen() {
           </View>
         ) : (
           <View style={styles.revealedCard}>
-            {/* Glow behind card */}
             {isRevealed && (
               <Animated.View
                 style={[
@@ -232,7 +231,7 @@ export default function DailyDrawScreen() {
       {dailyCard && isRevealed && (
         <View style={styles.cardInfo}>
           <View style={styles.cardNameRow}>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={[styles.cardSuit, { color: accentColor }]}>
                 {SUIT_LABELS[dailyCard.suit]}
               </Text>
@@ -258,7 +257,7 @@ export default function DailyDrawScreen() {
 
           {/* Keywords */}
           <View style={styles.keywordsRow}>
-            {dailyCard.keywords.slice(0, 3).map((kw) => (
+            {dailyCard.keywords.slice(0, 4).map((kw) => (
               <View
                 key={kw}
                 style={[styles.keyword, { borderColor: accentColor + "55" }]}
@@ -270,34 +269,41 @@ export default function DailyDrawScreen() {
             ))}
           </View>
 
-          {/* Meaning */}
-          <View style={styles.meaningBox}>
-            <Text style={styles.meaningTitle}>
-              {dailyReversed ? "Reversed" : "Upright"} Meaning
-            </Text>
-            <Text style={styles.meaningText}>
-              {dailyReversed ? dailyCard.reversed : dailyCard.upright}
-            </Text>
-          </View>
+          {/* Attributes */}
+          {(dailyCard.element || dailyCard.planet || dailyCard.zodiac) && (
+            <View style={styles.attrsRow}>
+              {dailyCard.element && (
+                <View style={styles.attrChip}>
+                  <Text style={styles.attrLabel}>Element</Text>
+                  <Text style={[styles.attrValue, { color: accentColor }]}>{dailyCard.element}</Text>
+                </View>
+              )}
+              {dailyCard.planet && (
+                <View style={styles.attrChip}>
+                  <Text style={styles.attrLabel}>Planet</Text>
+                  <Text style={[styles.attrValue, { color: accentColor }]}>{dailyCard.planet}</Text>
+                </View>
+              )}
+              {dailyCard.zodiac && (
+                <View style={styles.attrChip}>
+                  <Text style={styles.attrLabel}>Zodiac</Text>
+                  <Text style={[styles.attrValue, { color: accentColor }]}>{dailyCard.zodiac}</Text>
+                </View>
+              )}
+            </View>
+          )}
 
-          {/* Divider */}
-          <View style={[styles.divider, { backgroundColor: accentColor + "33" }]} />
-
-          {/* Description snippet */}
-          <Text style={styles.descriptionText} numberOfLines={5}>
-            {dailyCard.description}
-          </Text>
-
-          {/* Read more */}
+          {/* Read full description */}
           <Pressable
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               router.push({ pathname: "/card/[id]", params: { id: String(dailyCard.id) } });
             }}
-            style={styles.readMoreButton}
+            style={[styles.readMoreButton, { borderColor: accentColor + "60", backgroundColor: accentColor + "15" }]}
           >
+            <Ionicons name="book-outline" size={16} color={accentColor} />
             <Text style={[styles.readMoreText, { color: accentColor }]}>
-              Full Reading
+              Read Full Sacred Interpretation
             </Text>
             <Ionicons name="chevron-forward" size={14} color={accentColor} />
           </Pressable>
@@ -400,12 +406,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.border + "66",
     padding: 20,
     marginBottom: 20,
+    gap: 14,
   },
   cardNameRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 12,
   },
   cardSuit: {
     fontFamily: "Inter_500Medium",
@@ -433,7 +439,6 @@ const styles = StyleSheet.create({
   keywordsRow: {
     flexDirection: "row",
     gap: 8,
-    marginBottom: 16,
     flexWrap: "wrap",
   },
   keyword: {
@@ -447,46 +452,44 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 0.5,
   },
-  meaningBox: {
-    backgroundColor: Colors.surface + "55",
+  attrsRow: {
+    flexDirection: "row",
+    gap: 10,
+    flexWrap: "wrap",
+  },
+  attrChip: {
+    alignItems: "center",
+    backgroundColor: "#1A0F3C80",
     borderRadius: 10,
-    padding: 14,
-    marginBottom: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
   },
-  meaningTitle: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    color: Colors.text.dim,
-    letterSpacing: 1.5,
+  attrLabel: {
+    fontSize: 10,
+    color: Colors.muted,
+    letterSpacing: 1,
     textTransform: "uppercase",
-    marginBottom: 8,
   },
-  meaningText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.text.secondary,
-    lineHeight: 22,
-  },
-  divider: {
-    height: 1,
-    marginBottom: 14,
-  },
-  descriptionText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.text.secondary,
-    lineHeight: 22,
-    marginBottom: 14,
+  attrValue: {
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: 2,
   },
   readMoreButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    alignSelf: "flex-end",
+    justifyContent: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
   readMoreText: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 13,
     letterSpacing: 0.5,
+    flex: 1,
+    textAlign: "center",
   },
 });

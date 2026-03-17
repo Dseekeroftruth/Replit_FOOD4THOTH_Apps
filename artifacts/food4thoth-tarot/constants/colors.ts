@@ -12,6 +12,7 @@ const SURFACE = "#1E1250";
 
 const Colors = {
   midnight: MIDNIGHT,
+  background: MIDNIGHT,
   indigo: INDIGO,
   deepPurple: DEEP_PURPLE,
   gold: GOLD,
@@ -19,6 +20,7 @@ const Colors = {
   mutedGold: MUTED_GOLD,
   cream: CREAM,
   dimCream: DIM_CREAM,
+  muted: "#6B5F8A",
   cardBg: CARD_BG,
   border: BORDER,
   surface: SURFACE,

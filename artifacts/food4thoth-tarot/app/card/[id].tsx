@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
-  Easing,
+  Dimensions,
   Platform,
   Pressable,
   ScrollView,
@@ -14,220 +15,173 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CardPlaceholder } from "@/components/CardPlaceholder";
+import { CardImage } from "@/components/CardImage";
+import { MarkdownText } from "@/components/MarkdownText";
 import { SacredGeometry } from "@/components/SacredGeometry";
-import { useTarot } from "@/context/TarotContext";
 import Colors from "@/constants/colors";
-import { getCardById, SUIT_COLORS, SUIT_LABELS } from "@/constants/tarotData";
+import { CARD_BY_ID, SUIT_COLORS, SUIT_LABELS } from "@/constants/tarotData";
+import { useTarot } from "@/context/TarotContext";
 
-const CARD_WIDTH = 160;
-const CARD_HEIGHT = 252;
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const CARD_WIDTH = Math.min(SCREEN_WIDTH * 0.55, 220);
+const CARD_HEIGHT = CARD_WIDTH * 1.6;
 
 export default function CardDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { isFavorite, toggleFavorite, markViewed } = useTarot();
-  const [isReversed, setIsReversed] = useState(false);
+  const { favorites, toggleFavorite } = useTarot();
 
-  const card = getCardById(parseInt(id ?? "0"));
+  const cardId = parseInt(id ?? "1", 10);
+  const card = CARD_BY_ID[cardId];
 
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(40)).current;
-  const glowAnim = useRef(new Animated.Value(0)).current;
+  const [description, setDescription] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const glowOpacity = useRef(new Animated.Value(0)).current;
+  const fadeIn = useRef(new Animated.Value(0)).current;
+  const slideUp = useRef(new Animated.Value(40)).current;
+
+  const isFav = favorites.includes(cardId);
+  const accentColor = card ? SUIT_COLORS[card.suit] : Colors.gold;
 
   useEffect(() => {
-    if (card) markViewed(card.id);
-
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
+      Animated.timing(glowOpacity, {
+        toValue: 0.15,
+        duration: 1200,
         useNativeDriver: true,
       }),
-      Animated.timing(slideAnim, {
+      Animated.timing(fadeIn, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideUp, {
         toValue: 0,
         duration: 500,
-        easing: Easing.out(Easing.back(1.5)),
         useNativeDriver: true,
       }),
     ]).start();
+  }, []);
 
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, {
-          toValue: 1,
-          duration: 3000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: false,
-        }),
-        Animated.timing(glowAnim, {
-          toValue: 0,
-          duration: 3000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: false,
-        }),
-      ])
-    ).start();
+  useEffect(() => {
+    if (!card) return;
+    setLoading(true);
+    setError(false);
+    fetch(card.descriptionUrl)
+      .then((r) => r.text())
+      .then((text) => {
+        setDescription(text);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError(true);
+        setLoading(false);
+      });
+  }, [card?.descriptionUrl]);
+
+  const handleFav = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    toggleFavorite(cardId);
+  }, [cardId, toggleFavorite]);
+
+  const handleBack = useCallback(() => {
+    router.back();
   }, []);
 
   if (!card) {
     return (
-      <View style={styles.notFound}>
-        <Text style={styles.notFoundText}>Card not found</Text>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.backLink}>Go back</Text>
-        </Pressable>
+      <View style={styles.root}>
+        <View style={styles.center}>
+          <Text style={styles.errorText}>Card not found</Text>
+        </View>
       </View>
     );
   }
 
-  const accentColor = SUIT_COLORS[card.suit];
-  const favorite = isFavorite(card.id);
-
-  const topPad = Platform.OS === "web" ? 67 : insets.top + 12;
-  const bottomPad = Platform.OS === "web" ? 34 : insets.bottom + 20;
-
-  const glowOpacity = glowAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.05, 0.25],
-  });
-
   return (
     <View style={styles.root}>
-      {/* Animated background glow */}
+      {/* Background glow */}
       <Animated.View
         style={[
           styles.bgGlow,
-          { backgroundColor: accentColor, opacity: glowOpacity, pointerEvents: "none" },
+          { backgroundColor: accentColor, opacity: glowOpacity },
         ]}
       />
 
-      {/* Background geometry */}
-      <View style={[styles.bgGeometry, { pointerEvents: "none" }]}>
-        <SacredGeometry
-          size={400}
-          color={accentColor}
-          opacity={0.06}
-          animated
-        />
+      {/* Background sacred geometry */}
+      <View style={[styles.bgGeometry, { pointerEvents: "none" } as any]}>
+        <SacredGeometry size={400} color={accentColor} opacity={0.06} animate />
       </View>
 
-      {/* Top bar */}
-      <View style={[styles.topBar, { paddingTop: topPad }]}>
+      {/* Header bar */}
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            router.back();
-          }}
-          style={styles.backButton}
+          onPress={handleBack}
+          style={({ pressed }) => [styles.headerBtn, pressed && { opacity: 0.6 }]}
+          hitSlop={12}
         >
-          <Ionicons name="chevron-down" size={24} color={Colors.text.primary} />
+          <Ionicons name="chevron-back" size={24} color={Colors.cream} />
+          <Text style={styles.headerBtnText}>Back</Text>
         </Pressable>
-        <Text style={styles.suitLabel}>{SUIT_LABELS[card.suit]}</Text>
+
         <Pressable
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            toggleFavorite(card.id);
-          }}
-          style={styles.favoriteButton}
+          onPress={handleFav}
+          style={({ pressed }) => [styles.headerBtn, pressed && { opacity: 0.6 }]}
+          hitSlop={12}
         >
           <Ionicons
-            name={favorite ? "heart" : "heart-outline"}
+            name={isFav ? "heart" : "heart-outline"}
             size={24}
-            color={favorite ? "#E63946" : Colors.text.secondary}
+            color={isFav ? "#FF6B9D" : Colors.cream}
           />
         </Pressable>
       </View>
 
       <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 32 }]}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomPad }}
       >
-        <Animated.View
-          style={{
-            opacity: fadeAnim,
-            transform: [{ translateY: slideAnim }],
-          }}
-        >
-          {/* Card display */}
-          <View style={styles.cardSection}>
-            <View style={styles.cardShadowWrapper}>
-              <View
-                style={[
-                  styles.cardGlow,
-                  { shadowColor: accentColor },
-                ]}
-              >
-                <CardPlaceholder
-                  card={card}
-                  width={CARD_WIDTH}
-                  height={CARD_HEIGHT}
-                  reversed={isReversed}
-                />
-              </View>
+        <Animated.View style={{ opacity: fadeIn, transform: [{ translateY: slideUp }] }}>
+          {/* Card image */}
+          <View style={styles.cardWrapper}>
+            <View style={[styles.cardGlow, { shadowColor: accentColor }]}>
+              <CardImage card={card} width={CARD_WIDTH} height={CARD_HEIGHT} />
             </View>
-
-            {/* Reverse toggle */}
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setIsReversed((p) => !p);
-              }}
-              style={[
-                styles.reverseButton,
-                isReversed && {
-                  backgroundColor: accentColor + "22",
-                  borderColor: accentColor,
-                },
-              ]}
-            >
-              <Ionicons
-                name="swap-vertical"
-                size={14}
-                color={isReversed ? accentColor : Colors.text.dim}
-              />
-              <Text
-                style={[
-                  styles.reverseButtonText,
-                  isReversed && { color: accentColor },
-                ]}
-              >
-                {isReversed ? "Reversed" : "Upright"}
-              </Text>
-            </Pressable>
           </View>
 
-          {/* Card info */}
-          <View style={styles.infoSection}>
-            {/* Number + Name */}
-            <View style={styles.nameRow}>
-              <Text style={[styles.cardNumber, { color: accentColor }]}>
-                {card.number}
+          {/* Card title */}
+          <View style={styles.titleBlock}>
+            <Text style={[styles.cardNumber, { color: accentColor }]}>
+              {card.number}
+            </Text>
+            <Text style={styles.cardName}>{card.name}</Text>
+            <View style={[styles.suitBadge, { borderColor: accentColor }]}>
+              <Text style={[styles.suitText, { color: accentColor }]}>
+                {SUIT_LABELS[card.suit]}
               </Text>
-              <Text style={styles.cardName}>{card.name}</Text>
             </View>
 
-            {/* Meta */}
-            <View style={styles.metaRow}>
+            {/* Attributes row */}
+            <View style={styles.attrsRow}>
               {card.element && (
-                <View style={[styles.metaChip, { borderColor: accentColor + "44" }]}>
-                  <Text style={[styles.metaLabel, { color: accentColor }]}>
-                    {card.element}
-                  </Text>
+                <View style={styles.attrChip}>
+                  <Text style={styles.attrLabel}>Element</Text>
+                  <Text style={[styles.attrValue, { color: accentColor }]}>{card.element}</Text>
                 </View>
               )}
               {card.planet && (
-                <View style={[styles.metaChip, { borderColor: accentColor + "44" }]}>
-                  <Text style={[styles.metaLabel, { color: accentColor }]}>
-                    {card.planet}
-                  </Text>
+                <View style={styles.attrChip}>
+                  <Text style={styles.attrLabel}>Planet</Text>
+                  <Text style={[styles.attrValue, { color: accentColor }]}>{card.planet}</Text>
                 </View>
               )}
               {card.zodiac && (
-                <View style={[styles.metaChip, { borderColor: accentColor + "44" }]}>
-                  <Text style={[styles.metaLabel, { color: accentColor }]}>
-                    {card.zodiac}
-                  </Text>
+                <View style={styles.attrChip}>
+                  <Text style={styles.attrLabel}>Zodiac</Text>
+                  <Text style={[styles.attrValue, { color: accentColor }]}>{card.zodiac}</Text>
                 </View>
               )}
             </View>
@@ -235,52 +189,30 @@ export default function CardDetailScreen() {
             {/* Keywords */}
             <View style={styles.keywordsRow}>
               {card.keywords.map((kw) => (
-                <View
-                  key={kw}
-                  style={[styles.keyword, { borderColor: accentColor + "55" }]}
-                >
-                  <Text style={[styles.keywordText, { color: accentColor }]}>
-                    {kw}
-                  </Text>
+                <View key={kw} style={[styles.kwChip, { borderColor: accentColor + "60" }]}>
+                  <Text style={[styles.kwText, { color: accentColor }]}>{kw}</Text>
                 </View>
               ))}
             </View>
+          </View>
 
-            {/* Divider */}
-            <View style={[styles.divider, { backgroundColor: accentColor + "33" }]} />
+          {/* Divider */}
+          <View style={[styles.divider, { backgroundColor: accentColor + "40" }]} />
 
-            {/* Upright / Reversed meaning */}
-            <View style={styles.meaningContainer}>
-              <View style={[styles.meaningBox, isReversed && styles.dimBox]}>
-                <Text style={styles.meaningTitle}>Upright</Text>
-                <Text style={styles.meaningText}>{card.upright}</Text>
+          {/* Full description */}
+          <View style={styles.descBlock}>
+            {loading ? (
+              <View style={styles.loadingBlock}>
+                <ActivityIndicator size="large" color={accentColor} />
+                <Text style={styles.loadingText}>Loading description…</Text>
               </View>
-              <View style={[styles.meaningBox, !isReversed && styles.dimBox]}>
-                <Text style={[styles.meaningTitle, { color: "#B06070" }]}>
-                  Reversed
-                </Text>
-                <Text style={styles.meaningText}>{card.reversed}</Text>
-              </View>
-            </View>
-
-            {/* Divider */}
-            <View style={[styles.divider, { backgroundColor: accentColor + "33" }]} />
-
-            {/* Sacred Geometry description */}
-            <View style={styles.descriptionSection}>
-              <View style={styles.descriptionHeader}>
-                <SacredGeometry
-                  size={30}
-                  color={accentColor}
-                  opacity={0.5}
-                  animated={false}
-                />
-                <Text style={[styles.sectionTitle, { color: accentColor }]}>
-                  Sacred Reading
-                </Text>
-              </View>
-              <Text style={styles.descriptionText}>{card.description}</Text>
-            </View>
+            ) : error ? (
+              <Text style={styles.errorText}>
+                Unable to load the full description. Check your connection.
+              </Text>
+            ) : description ? (
+              <MarkdownText text={description} accentColor={accentColor} />
+            ) : null}
           </View>
         </Animated.View>
       </ScrollView>
@@ -291,23 +223,29 @@ export default function CardDetailScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.midnight,
+    backgroundColor: Colors.background,
   },
   bgGlow: {
+    position: "absolute",
+    top: -100,
+    left: "50%",
+    marginLeft: -200,
+    width: 400,
+    height: 400,
+    borderRadius: 200,
+    zIndex: 0,
+  },
+  bgGeometry: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    height: 300,
-    borderBottomLeftRadius: 200,
-    borderBottomRightRadius: 200,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 0,
   },
-  bgGeometry: {
-    position: "absolute",
-    top: 40,
-    alignSelf: "center",
-  },
-  topBar: {
+  header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -315,174 +253,135 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     zIndex: 10,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-    backgroundColor: Colors.surface + "88",
-  },
-  suitLabel: {
-    fontFamily: "Cinzel_400Regular",
-    fontSize: 12,
-    color: Colors.text.dim,
-    letterSpacing: 2,
-    textTransform: "uppercase",
-  },
-  favoriteButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardSection: {
-    alignItems: "center",
-    paddingVertical: 24,
-    gap: 16,
-  },
-  cardShadowWrapper: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardGlow: {
-    shadowOpacity: 0.5,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 15,
-    borderRadius: 8,
-  },
-  reverseButton: {
+  headerBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 16,
+    gap: 4,
     paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border + "55",
+    paddingHorizontal: 4,
   },
-  reverseButtonText: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 12,
-    color: Colors.text.dim,
-    letterSpacing: 0.5,
+  headerBtnText: {
+    color: Colors.cream,
+    fontSize: 16,
   },
-  infoSection: {
+  scroll: {
+    flex: 1,
+    zIndex: 5,
+  },
+  scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 40,
   },
-  nameRow: {
-    marginBottom: 12,
+  cardWrapper: {
+    alignItems: "center",
+    marginVertical: 20,
+  },
+  cardGlow: {
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 24,
+    elevation: 12,
+    borderRadius: 10,
+  },
+  titleBlock: {
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 16,
   },
   cardNumber: {
-    fontFamily: "Cinzel_400Regular",
-    fontSize: 13,
-    letterSpacing: 2,
-    marginBottom: 4,
+    fontFamily: "Cinzel_700Bold",
+    fontSize: 15,
+    letterSpacing: 3,
+    opacity: 0.8,
   },
   cardName: {
     fontFamily: "Cinzel_700Bold",
     fontSize: 28,
-    color: Colors.text.primary,
-    letterSpacing: 0.5,
-  },
-  metaRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 12,
-  },
-  metaChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  metaLabel: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 11,
+    color: Colors.cream,
+    textAlign: "center",
     letterSpacing: 1,
+  },
+  suitBadge: {
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+  },
+  suitText: {
+    fontFamily: "Cinzel_700Bold",
+    fontSize: 12,
+    letterSpacing: 2,
+  },
+  attrsRow: {
+    flexDirection: "row",
+    gap: 12,
+    flexWrap: "wrap",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  attrChip: {
+    alignItems: "center",
+    backgroundColor: "#1A0F3C80",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  attrLabel: {
+    fontSize: 10,
+    color: Colors.muted,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  attrValue: {
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: 2,
   },
   keywordsRow: {
     flexDirection: "row",
-    gap: 8,
     flexWrap: "wrap",
-    marginBottom: 20,
+    gap: 6,
+    justifyContent: "center",
+    marginTop: 4,
   },
-  keyword: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 14,
+  kwChip: {
     borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
   },
-  keywordText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-    letterSpacing: 0.3,
+  kwText: {
+    fontSize: 11,
+    fontWeight: "600",
+    letterSpacing: 0.5,
   },
   divider: {
     height: 1,
     marginVertical: 20,
+    borderRadius: 1,
   },
-  meaningContainer: {
+  descBlock: {
+    gap: 4,
+  },
+  loadingBlock: {
+    alignItems: "center",
     gap: 12,
+    paddingVertical: 32,
   },
-  meaningBox: {
-    backgroundColor: Colors.surface + "66",
-    borderRadius: 12,
-    padding: 14,
-  },
-  dimBox: {
-    opacity: 0.45,
-  },
-  meaningTitle: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
-    color: Colors.text.gold,
-    letterSpacing: 1.5,
-    textTransform: "uppercase",
-    marginBottom: 8,
-  },
-  meaningText: {
-    fontFamily: "Inter_400Regular",
+  loadingText: {
+    color: Colors.muted,
     fontSize: 14,
-    color: Colors.text.secondary,
+    fontStyle: "italic",
+  },
+  errorText: {
+    color: Colors.muted,
+    fontSize: 14,
+    textAlign: "center",
+    fontStyle: "italic",
     lineHeight: 22,
   },
-  descriptionSection: {
-    gap: 12,
-  },
-  descriptionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  sectionTitle: {
-    fontFamily: "Cinzel_700Bold",
-    fontSize: 16,
-    letterSpacing: 1.5,
-  },
-  descriptionText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 15,
-    color: Colors.text.secondary,
-    lineHeight: 26,
-  },
-  notFound: {
+  center: {
     flex: 1,
-    backgroundColor: Colors.midnight,
     alignItems: "center",
     justifyContent: "center",
-    gap: 16,
-  },
-  notFoundText: {
-    fontFamily: "Cinzel_400Regular",
-    color: Colors.text.primary,
-    fontSize: 18,
-  },
-  backLink: {
-    fontFamily: "Inter_400Regular",
-    color: Colors.gold,
-    fontSize: 14,
   },
 });
