@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, {
   useCallback,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -288,6 +289,7 @@ window.addEventListener('message',(e)=>{
     if(msg.type==='setFractal')fractalType=msg.fractalType;
     if(msg.type==='clear')clearCanvas();
     if(msg.type==='getDataURL')getCanvasDataURL();
+    if(msg.type==='getPixels')getPixelData();
   }catch(err){}
 });
 </script>
@@ -310,6 +312,7 @@ export default function FractalScreen() {
   const [animKey, setAnimKey] = useState(0);
 
   const isDark = (scheme ?? "dark") === "dark";
+  const fractalHtml = useMemo(() => buildFractalHtml(isDark), [isDark]);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -362,7 +365,7 @@ export default function FractalScreen() {
   const handleGetHexagram = () => {
     if (isAnimating) return;
     pendingReading.current = null;
-    sendMsg({ type: "getDataURL" });
+    sendMsg({ type: "getPixels" });
     setIsAnimating(true);
     setAnimKey((k) => k + 1);
     if (Platform.OS !== "web") {
@@ -446,7 +449,7 @@ export default function FractalScreen() {
       >
         <WebView
           ref={webviewRef}
-          source={{ html: buildFractalHtml(isDark) }}
+          source={{ html: fractalHtml }}
           style={{ width: CANVAS_SIZE, height: CANVAS_SIZE, backgroundColor: "transparent" }}
           scrollEnabled={false}
           onMessage={handleWebViewMessage}

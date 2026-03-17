@@ -102,14 +102,14 @@ export default function DivinationScreen() {
     }
 
     if (newLines.length === 6) {
-      setTimeout(() => {
-        const r = buildReading(newLines, newChanged, isManual ? "manual" : "coin");
-        setReading(r);
-        setSaved(false);
-        if (Platform.OS !== "web") {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }
-      }, 300);
+      pendingLines.current = { lines: newLines, changed: newChanged };
+      setReading(null);
+      setSaved(false);
+      setIsAnimating(true);
+      setAnimKey((k) => k + 1);
+      if (Platform.OS !== "web") {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      }
     }
   };
 
