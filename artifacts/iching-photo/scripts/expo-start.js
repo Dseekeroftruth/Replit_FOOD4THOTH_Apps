@@ -1,10 +1,24 @@
 #!/usr/bin/env node
-const { spawn } = require('child_process');
+/**
+ * Expo start wrapper:
+ * - Kills $PORT before starting so no "Use port X instead?" prompt
+ * - Pipes stdin only; stdout+stderr are fully inherited (Metro HTTP unblocked)
+ * - Sends timed answers to handle any prompts that appear:
+ *     t=2s  → Enter  (accepts port-change Y/n)
+ *     t=10s → ↓+Enter (picks "Proceed anonymously" on login prompt)
+ *     t=15s → ↓+Enter (retry in case it appeared a bit later)
+ */
+const { spawn, execSync } = require('child_process');
+
 const port = process.env.PORT || '23031';
 
-// Kill any process on the target port first
-const { execSync } = require('child_process');
-try { execSync(`fuser -k ${port}/tcp 2>/dev/null`, { timeout: 3000 }); } catch(e) {}
+function killPort(p) {
+  try { execSync(`fuser -k -9 ${p}/tcp 2>/dev/null`, { timeout: 5000 }); } catch(e) {}
+}
+
+killPort(port);
+killPort(String(Number(port) + 1));
+execSync('sleep 2');
 
 const env = {
   ...process.env,
@@ -14,29 +28,28 @@ const env = {
   REACT_NATIVE_PACKAGER_HOSTNAME: process.env.REPLIT_DEV_DOMAIN,
 };
 
-// Use script -q to create a PTY so inquirer thinks it has an interactive terminal
 const child = spawn(
-  'script', ['-q', '-e', '-c',
-    `npx expo start --localhost --port ${port}`,
-    '/dev/null'
-  ],
-  { env, stdio: ['pipe', 'pipe', 'inherit'] }
+  'npx', ['expo', 'start', '--localhost', '--port', port],
+  {
+    env,
+    // stdin piped so we can write answers; stdout+stderr direct so Metro HTTP is unblocked
+    stdio: ['pipe', 'inherit', 'inherit'],
+  }
 );
 
-let answered = false;
-child.stdout.on('data', (data) => {
-  const text = data.toString();
-  process.stdout.write(data);
-  // When we see the login prompt, send down-arrow then Enter to pick "Proceed anonymously"
-  if (!answered && (text.includes('recommended to log in') || text.includes('Proceed anonymously'))) {
-    answered = true;
-    setTimeout(() => {
-      child.stdin.write('\x1b[B'); // down arrow
-      setTimeout(() => child.stdin.write('\r'), 50); // Enter
-    }, 200);
-  }
-});
+function send(str) {
+  try { child.stdin.write(str); } catch(e) {}
+}
+
+// t=2s: press Enter in case port-change prompt is showing (accepts "Y")
+setTimeout(() => send('\r'), 2000);
+
+// t=10s: arrow-down + Enter to pick "Proceed anonymously" on the login prompt
+setTimeout(() => { send('\x1b[B'); setTimeout(() => send('\r'), 80); }, 10000);
+
+// t=16s: retry in case it appeared slightly later
+setTimeout(() => { send('\x1b[B'); setTimeout(() => send('\r'), 80); }, 16000);
 
 child.on('exit', (code) => process.exit(code || 0));
-process.on('SIGTERM', () => child.kill('SIGTERM'));
-process.on('SIGINT', () => child.kill('SIGINT'));
+process.on('SIGTERM', () => { killPort(port); child.kill('SIGTERM'); });
+process.on('SIGINT',  () => { killPort(port); child.kill('SIGINT'); });
