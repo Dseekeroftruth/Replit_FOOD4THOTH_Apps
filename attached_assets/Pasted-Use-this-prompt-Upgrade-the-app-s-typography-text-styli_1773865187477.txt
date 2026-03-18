@@ -1,0 +1,55 @@
+Use this prompt:
+
+Upgrade the app’s typography, text styling, and overall text-driven visual identity without breaking, disturbing, or degrading any existing code, layout, responsiveness, logic, navigation, features, saved data behavior, or core functionality. Preserve what already works, but transform the text look and feel so it no longer feels plain or lackluster. I want the app to drip with style and class.
+
+Lean fully into a highly stylized, artsy, elegant, premium text aesthetic. The goal is not a generic UI cleanup. The goal is to make the app feel visually authored, expressive, intentional, and beautiful through typography, spacing, contrast, and presentation. It should feel like a refined mystical art object, not a default app.
+
+The current typography is serviceable, but it lacks atmosphere, distinction, and emotional charge, especially in light mode. Dark mode already feels cleaner, but the whole app needs a richer typographic personality. Light mode especially needs to be elevated so it feels luminous, sophisticated, artistic, and fully designed rather than flat or secondary.
+
+Creative direction:
+	•	Make the app feel luxurious, mystical, artistic, expressive, and high-end
+	•	Lean into style, class, atmosphere, and visual character
+	•	Use typography to create mood, not just readability
+	•	Preserve clarity and usability, but do not play it too safe visually
+	•	Avoid making it feel corporate, generic, sterile, default, or bland
+	•	Avoid ugly over-decoration; make it feel curated, intentional, and tasteful
+	•	The result should feel like a premium spiritual / artistic experience
+
+Focus areas:
+	•	Upgrade font choices or font pairing to something much more stylish and distinctive
+	•	Create a beautiful hierarchy between titles, section labels, oracle text, body copy, saved readings, settings, tabs, buttons, and helper text
+	•	Improve letter spacing, line height, rhythm, margins, padding, and overall typographic composition
+	•	Make reading cards and oracle outputs feel more immersive and poetic
+	•	Make long-form text feel elegant and inviting rather than dense or flat
+	•	Improve the feel of labels, controls, tabs, and buttons so even utility text feels designed
+	•	Refine light mode colors, text contrast, surface contrast, and tonal relationships so it feels classy and visually rich
+	•	Preserve dark mode strengths while making it even more polished and cinematic if possible
+
+Style guidance:
+	•	Think artsy, elevated, and visually memorable
+	•	Think boutique app, gallery-grade interface, mystical editorial design, luxury spiritual tool
+	•	The typography should feel expressive and premium, with a clear sense of aesthetic direction
+	•	If appropriate, use a strong pairing such as a more character-rich display face for titles and a highly readable but elegant companion for body text
+	•	Introduce subtle flourishes only where they improve beauty and identity
+	•	Make the whole interface feel like it was art-directed, not just coded
+
+Requirements:
+	•	Do not break current screens, interactions, or responsiveness
+	•	Do not remove content or weaken usability
+	•	Do not clutter the interface or make the text hard to read
+	•	Keep performance reasonable on mobile and tablet
+	•	Apply the style system consistently across the app, not just in one or two screens
+	•	Use maintainable shared theme tokens, font variables, or reusable styles where possible
+
+Implementation goals:
+	•	Audit the current typography and text styling system first
+	•	Then redesign it with a much more stylized and classy visual direction
+	•	Improve both dark mode and light mode, with special attention to making light mode feel gorgeous
+	•	Deliver the full code changes needed, integrated cleanly into the existing app architecture
+	•	Make the final result feel like a serious artistic upgrade, not a small tweak
+
+The result should feel noticeably more beautiful, more authored, more premium, and more emotionally resonant at first glance.
+
+Here’s a shorter, punchier version:
+
+Upgrade the app’s typography and overall text styling without breaking any existing code or functionality. Right now the text system feels a bit lackluster. I want it to lean hard into a highly stylized, artsy, elegant, premium aesthetic that absolutely drips with style and class. Make the app feel luxurious, mystical, expressive, and beautifully art-directed through font choices, hierarchy, spacing, contrast, and composition. Improve headings, oracle text, reading cards, buttons, tabs, labels, settings, and long-form text across the entire app. Dark mode is already fairly clean, but light mode needs major elevation so it feels luminous, refined, and intentionally designed. Avoid generic corporate UI styling. Make it tasteful, readable, immersive, and visually unforgettable, and implement the changes cleanly using maintainable shared styles or theme tokens.

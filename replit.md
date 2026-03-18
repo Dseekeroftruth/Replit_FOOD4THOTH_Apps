@@ -93,7 +93,7 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 ### `artifacts/iching-photo` (`@workspace/iching-photo`)
 
-Food4Thoth I Ching Oracle — Expo React Native mobile app.
+Food4Thoth I Ching Oracle — Expo React Native mobile app. Bundle ID: `app.replit.food4thothiching`
 
 **Features:**
 - **Divination tab** (`app/(tabs)/index.tsx`): Coin toss (auto cast all 6 or one at a time) + manual line selection. Displays animated hexagram lines, changing lines, transformed hexagram. Save readings to AsyncStorage.
@@ -113,6 +113,18 @@ Food4Thoth I Ching Oracle — Expo React Native mobile app.
 **Deps:** react-native-webview, expo-image-picker, @expo-google-fonts/inter, expo-blur, expo-symbols
 
 - `pnpm --filter @workspace/iching-photo run dev` — start Expo dev server
+
+### `artifacts/oracle-of-changes` (`@workspace/oracle-of-changes`)
+
+Oracle of Changes — Independent app variant of the I Ching oracle for separate App Store / Google Play distribution.
+
+- **Bundle ID (iOS + Android)**: `com.oracleofchanges.iching`
+- **EAS Project ID**: Must be initialized separately via `eas init`
+- **App Store Connect ID**: Must be created in App Store Connect and set in `eas.json`
+- Shares identical codebase and features with `iching-photo` but with distinct store identity, branding, and AsyncStorage keys (`oracle_*` prefix)
+- See `artifacts/oracle-of-changes/replit.md` for full EAS build and submit instructions
+
+- `pnpm --filter @workspace/oracle-of-changes run dev` — start Expo dev server
 
 ### `scripts` (`@workspace/scripts`)
 

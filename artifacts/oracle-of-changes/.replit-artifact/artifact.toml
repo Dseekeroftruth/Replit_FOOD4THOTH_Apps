@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Food4Thoth I Ching"
+version = "1.0.0"
+id = "artifacts/iching-photo"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+localPort = 23031
+name = "expo"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/iching-photo run dev"
+
+[services.env]
+PORT = "23031"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/iching-photo", "run", "build"]
+run = ["pnpm", "--filter", "@workspace/iching-photo", "run", "serve"]
