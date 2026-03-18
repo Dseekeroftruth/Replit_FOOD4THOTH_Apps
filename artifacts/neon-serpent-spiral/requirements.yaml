@@ -1,0 +1,24 @@
+packages:
+  "zustand": "Global state management for complex game state"
+  "framer-motion": "Complex UI animations and page transitions"
+  "lucide-react": "Icons for UI elements"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+
+images:
+  - path: "artifacts/neon-serpent-spiral/public/images/logo.png"
+    description: "An ultra-psychedelic geometric neon serpent curled in a spiral. Vibrant hot magenta, cyan, and acid green on a pitch black background. Pixel art retro 8-bit style."
+    aspect_ratio: "16:9"
+  - path: "artifacts/neon-serpent-spiral/public/images/zephyr.png"
+    description: "A cosmic trickster crow with glitching neon feathers. Retro DOS pixel art style, cyan and purple on pure black background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/neon-serpent-spiral/public/images/loco.png"
+    description: "A philosophical coyote wearing futuristic 90s sunglasses. Neon orange and acid green glowing pixel art on black background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/neon-serpent-spiral/public/images/tarot-back.png"
+    description: "The back of a magical tarot card, featuring a glowing neon geometric eye. Pixel art, blacklight poster aesthetic."
+    aspect_ratio: "3:4"
+
+notes:
+  - Game heavily uses Web Audio API and HTML5 Canvas.
+  - Audio starts after first user interaction (Start Game button) due to browser policies.

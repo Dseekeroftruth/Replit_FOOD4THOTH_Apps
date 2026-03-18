@@ -18,79 +18,92 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 ## Structure
 
-```text
-artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+```
+artifacts/
+  neon-serpent-spiral/   — Main game artifact (React + Vite), previewPath "/"
+  api-server/            — Express API server
+  mockup-sandbox/        — Component preview server
+packages/
+  shared/                — Shared TypeScript types/utils
 ```
 
-## TypeScript & Composite Projects
+## The Neon Serpent Spiral — Game Architecture
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+A massive point-and-click psychedelic browser adventure game dedicated to DeJahn of Food4Thoth.
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+### Game State
+- **State management**: Zustand with localStorage persistence (`neon-serpent-save`)
+- **Phase system**: `title` → `exploration` → `ending`
+- **Stats**: karma, chaosLevel, weirdness (all affect ending evaluation)
+- **Flags**: `Record<string, any>` (stores booleans, numbers, strings)
 
-## Root Scripts
+### Key Files
+```
+src/game/
+  gameState.ts       — Zustand store + ending evaluator
+  types.ts           — TypeScript interfaces (Item, Zone, Character, GameState)
+  zones.ts           — 10 explorable zones with hotspots and puzzle logic
+  characters.ts      — 10 NPCs with full branching dialogue trees (8-20 nodes each)
+  inventory.ts       — 35+ items with icons, colors, and descriptions
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+src/pages/
+  TitleScreen.tsx    — Animated title screen with neon serpent logo
+  GameScreen.tsx     — Main exploration screen orchestrator
+  EndingScreen.tsx   — 6 fully written endings with click-through text
 
-## Packages
+src/components/game/
+  ZoneBackground.tsx — Zone-specific visual elements + psychedelic effects
+  HotspotLayer.tsx   — Interactive hotspots + NPC sprites with hover tooltips
+  DialogueBox.tsx    — Full NPC dialogue panel with character portraits
+  InventoryPanel.tsx — Slide-out inventory with item icons + descriptions
+  NavigationPanel.tsx — Zone navigation with visited-zone indicators
+  StatusBar.tsx      — Karma/Chaos/Weird stats bar
+  NarratorBox.tsx    — Floating narrator message overlay
 
-### `artifacts/api-server` (`@workspace/api-server`)
+src/effects/
+  CheckerboardEffect.tsx — Canvas-based animated checkerboard
+  NeonMarble.tsx         — Canvas-based neon marble swirl
+  ScanlineOverlay.tsx    — CRT scanline effect
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+src/minigames/
+  PixelTarot.tsx         — 10-card tarot draw with inventory integration
+  VendingMachineGamble.tsx
+  FrequencyDial.tsx
+  RhythmRitual.tsx
+  AlienMarimba.tsx
 
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+src/audio/
+  audioEngine.ts     — Web Audio API synthesizer (drone, bloop, glitch, notes)
+```
 
-### `lib/db` (`@workspace/db`)
+### 10 Zones
+1. cosmic-bus-stop → Starting zone with ZEPHYR
+2. neon-desert → Monolith puzzles with LOCO
+3. dream-mall → Checkerboard mall with VYREX + MOXIE
+4. space-tv → Pirate TV station with GLITCH
+5. ritual-arcade → Arcade with CRUNCH + minigames
+6. solarpunk-garden → Floating garden with BLOOM
+7. motel-corridor → Motel of Broken Realities with ZAX
+8. memory-swamp → Phosphorescent swamp + memory fragments
+9. digital-temple → Sacred geometry temple with ORACLE-9
+10. cosmic-diner → Final zone with MADAME NEON
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
+### 6 Endings
+- `transcendent` — Collect all 5 memory fragments
+- `weird-goes-pro` — Secret: 5+ sigils + THE WEIRD tarot card
+- `cosmic-creator` — Plant seed + Oracle Key (from frequency altar)
+- `cosmic-comedy` — Max karma / befriend all NPCs
+- `anarchic` — High chaos + high weirdness
+- `bittersweet` — Default honest-explorer ending
 
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
+### 10 NPCs
+ZEPHYR (crow), LOCO (coyote), GLITCH (TV), VYREX (mall manager),
+MOXIE (bureaucrat), CRUNCH (vending machine), BLOOM (gardener),
+ZAX (swamp hermit), ORACLE-9 (digital entity), MADAME NEON (diner owner)
 
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
-
-### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+### Audio
+Web Audio API only — zero audio files. All sounds synthesized:
+- Per-zone drone (sawtooth + LFO filter)
+- UI bloops (square wave)
+- Glitch noise (bandpass filtered noise)
+- Musical notes for minigames
