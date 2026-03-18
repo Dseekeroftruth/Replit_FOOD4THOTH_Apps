@@ -4,6 +4,7 @@ import * as MediaLibrary from "expo-media-library";
 import React, { useRef, useState } from "react";
 import {
   Alert,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -24,9 +25,17 @@ interface Props {
   reading: Reading;
   visible: boolean;
   onClose: () => void;
+  sourceImageUri?: string;
+  sourceLabel?: string;
 }
 
-function ExportCard({ reading }: { reading: Reading }) {
+interface ExportCardProps {
+  reading: Reading;
+  sourceImageUri?: string;
+  sourceLabel?: string;
+}
+
+function ExportCard({ reading, sourceImageUri, sourceLabel }: ExportCardProps) {
   const scheme = useColorScheme();
   const isDark = (scheme ?? "dark") === "dark";
   const bg = isDark ? "#0D0D0D" : "#FAF6EC";
@@ -42,12 +51,34 @@ function ExportCard({ reading }: { reading: Reading }) {
     year: "numeric",
   });
 
+  const methodLabel: Record<string, string> = {
+    coin: "Coin Toss",
+    fractal: "Fractal Oracle",
+    photo: "Photo Analysis",
+    manual: "Manual Cast",
+  };
+
   return (
     <View style={[exportStyles.card, { backgroundColor: cardBg, borderColor: border }]}>
       <View style={[exportStyles.banner, { backgroundColor: gold + "22", borderBottomColor: border }]}>
         <Text style={[exportStyles.bannerText, { color: gold }]}>☰ Food4Thoth I Ching Oracle ☰</Text>
-        <Text style={[exportStyles.dateText, { color: textSecondary }]}>{date}</Text>
+        <Text style={[exportStyles.dateText, { color: textSecondary }]}>
+          {date} · {methodLabel[reading.method] ?? reading.method}
+        </Text>
       </View>
+
+      {sourceImageUri ? (
+        <View style={[exportStyles.sourceSection, { borderBottomColor: border }]}>
+          <Text style={[exportStyles.sourceLabel, { color: gold }]}>
+            {sourceLabel ?? "SOURCE"}
+          </Text>
+          <Image
+            source={{ uri: sourceImageUri }}
+            style={exportStyles.sourceImage}
+            resizeMode="cover"
+          />
+        </View>
+      ) : null}
 
       <View style={exportStyles.main}>
         <Text style={[exportStyles.symbolBig, { color: gold }]}>
@@ -82,6 +113,18 @@ function ExportCard({ reading }: { reading: Reading }) {
         </View>
       ) : null}
 
+      {reading.primaryHexagram.changingLines.length > 0 ? (
+        <View style={[exportStyles.section, { borderTopColor: border }]}>
+          <Text style={[exportStyles.label, { color: gold }]}>CHANGING LINES</Text>
+          {reading.primaryHexagram.changingLines.map((cl) => (
+            <Text key={cl.line} style={[exportStyles.changingLine, { color: textSecondary }]}>
+              <Text style={{ color: gold + "CC" }}>Line {cl.line}: </Text>
+              {cl.meaning}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
       {reading.changedHexagram ? (
         <View style={[exportStyles.section, { borderTopColor: border }]}>
           <Text style={[exportStyles.label, { color: gold }]}>TRANSFORMS TO</Text>
@@ -89,6 +132,11 @@ function ExportCard({ reading }: { reading: Reading }) {
             {HEX_SYMBOL(reading.changedHexagram.number)}{"  "}
             {reading.changedHexagram.number}. {reading.changedHexagram.name}
           </Text>
+          {reading.changedHexagram.description ? (
+            <Text style={[exportStyles.italicText, { color: textSecondary, marginTop: 4 }]}>
+              {reading.changedHexagram.description}
+            </Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -108,7 +156,7 @@ function ExportCard({ reading }: { reading: Reading }) {
   );
 }
 
-export function ReadingExportModal({ reading, visible, onClose }: Props) {
+export function ReadingExportModal({ reading, visible, onClose, sourceImageUri, sourceLabel }: Props) {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const viewRef = useRef<View>(null);
@@ -116,10 +164,7 @@ export function ReadingExportModal({ reading, visible, onClose }: Props) {
 
   const capture = async (): Promise<string | null> => {
     try {
-      const uri = await captureRef(viewRef, {
-        format: "jpg",
-        quality: 0.95,
-      });
+      const uri = await captureRef(viewRef, { format: "jpg", quality: 0.95 });
       return uri;
     } catch (err) {
       console.warn("capture error", err);
@@ -179,16 +224,17 @@ export function ReadingExportModal({ reading, visible, onClose }: Props) {
           </Pressable>
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <Text style={[styles.hint, { color: C.textMuted }]}>
             Preview your reading card before saving or sharing.
           </Text>
 
           <View ref={viewRef} collapsable={false} style={styles.cardWrapper}>
-            <ExportCard reading={reading} />
+            <ExportCard
+              reading={reading}
+              sourceImageUri={sourceImageUri}
+              sourceLabel={sourceLabel}
+            />
           </View>
         </ScrollView>
 
@@ -283,6 +329,24 @@ const exportStyles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 12,
   },
+  sourceSection: {
+    borderBottomWidth: 1,
+    overflow: "hidden",
+    gap: 0,
+  },
+  sourceLabel: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 10,
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 6,
+  },
+  sourceImage: {
+    width: "100%",
+    height: 220,
+  },
   main: {
     alignItems: "center",
     padding: 24,
@@ -326,6 +390,11 @@ const exportStyles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 21,
     fontStyle: "italic",
+  },
+  changingLine: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    lineHeight: 20,
   },
   changedLine: {
     fontFamily: "Inter_600SemiBold",

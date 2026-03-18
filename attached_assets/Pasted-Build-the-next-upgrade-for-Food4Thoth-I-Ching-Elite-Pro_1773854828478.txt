@@ -1,0 +1,34 @@
+Build the next upgrade for Food4Thoth I Ching Elite (Pro) without breaking or disturbing any existing code, layout, styling, flow, logic, features, saved data behavior, or current functionality. Preserve the current overall look, feel, and structure unless the new feature explicitly adds to it.
+
+Add even more advanced fractal functionality to the reading system. Expand the fractal engine so the app can generate and use multiple potent fractal styles as both visual reading environments and actual reading inputs. Include strong variation sets such as artistic fractals, rainbow fractals, neon fractals, psychedelic fractals, highly colored fractals, high-detail fractals, and vibrant fractals. These fractals should feel meaningfully different from each other, not just slightly recolored copies. The goal is to make the fractal oracle feel much more alive, expressive, immersive, and premium.
+
+Requirements:
+	•	Keep the current fractal reading system intact, but expand it with multiple selectable fractal style modes.
+	•	Add a fractal style selector that feels clean and integrated with the current UI.
+	•	Each fractal mode should produce visibly distinct outputs in pattern, color energy, contrast, and mood.
+	•	Prioritize vivid, high-detail, symbolically rich visuals.
+	•	Make sure fractals still work as reading inputs, not just as decoration.
+	•	Preserve consistency so the same seed/input can still reliably reproduce the same result when appropriate.
+	•	Ensure performance remains smooth on mobile devices and tablets.
+
+Also add an optional output/export mode for readings. When a reading is generated from a photo or fractal, allow the user to optionally output or save the reading together with the source material used. This output should be able to include:
+	•	the hexagram
+	•	hexagram number and name
+	•	reading date
+	•	judgement and image text if available
+	•	changing line meanings if available
+	•	the source photo used for the reading, if photo mode was used
+	•	the source fractal used for the reading, if fractal mode was used
+
+The export/output should feel clean, polished, and shareable, like a meaningful divination artifact rather than raw debug data.
+
+Implementation goals:
+	•	Do not remove or weaken existing reading flows.
+	•	Do not replace current successful functionality; extend it modularly.
+	•	Integrate the new fractal style system into the existing architecture cleanly.
+	•	Add any needed state, components, helpers, or config in a maintainable way.
+	•	Keep naming clear and code readable.
+	•	Make the new options optional and user-friendly.
+	•	Maintain backward compatibility with current saved readings where possible.
+
+Deliver the full code changes needed, wired into the current app, with all relevant components, logic, and UI updates included.

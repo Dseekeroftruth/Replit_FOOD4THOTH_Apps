@@ -26,6 +26,7 @@ import Colors from "@/constants/colors";
 import { OracleAnimation } from "@/components/OracleAnimation";
 import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
+import { ReadingExportModal } from "@/components/ReadingExportModal";
 import { useIChing, LineValue } from "@/context/IChingContext";
 
 const { width: SCREEN_W } = Dimensions.get("window");
@@ -102,6 +103,7 @@ export default function PhotoScreen() {
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [exportVisible, setExportVisible] = useState(false);
   const pendingReading = useRef<ReturnType<typeof buildReading> | null>(null);
 
   const scale = useSharedValue(1);
@@ -360,6 +362,9 @@ export default function PhotoScreen() {
               <Pressable style={[styles.shareBtn, { borderColor: C.border }]} onPress={handleShare}>
                 <Feather name="share-2" size={16} color={C.accent} />
               </Pressable>
+              <Pressable style={[styles.shareBtn, { borderColor: C.border }]} onPress={() => setExportVisible(true)}>
+                <Feather name="download" size={16} color={C.accent} />
+              </Pressable>
             </View>
           </View>
         )}
@@ -373,6 +378,16 @@ export default function PhotoScreen() {
       </ScrollView>
 
       <OracleAnimation visible={isAnimating} animKey={animKey} onComplete={handleAnimationComplete} />
+
+      {reading && exportVisible && (
+        <ReadingExportModal
+          reading={reading}
+          visible={exportVisible}
+          onClose={() => setExportVisible(false)}
+          sourceImageUri={photoUri ?? undefined}
+          sourceLabel="PHOTO SOURCE"
+        />
+      )}
     </View>
   );
 }
