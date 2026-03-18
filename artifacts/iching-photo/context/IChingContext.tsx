@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as StoreReview from "expo-store-review";
 import React, {
   createContext,
   useCallback,
@@ -7,15 +8,19 @@ import React, {
   useState,
 } from "react";
 import hexagramsData from "@/assets/hexagrams.json";
+import hexagramTexts from "@/assets/hexagram-texts.json";
 import { HEXAGRAM_MAP } from "@/assets/hexagram-map";
 
 export type LineType = "open" | "closed" | "changing open" | "changing closed";
 export type LineValue = "open" | "closed";
+export type AnimationMode = "none" | "yarrow" | "coin3d";
 
 export interface HexagramEntry {
   number: number;
   name: string;
   description: string;
+  judgement?: string;
+  image?: string;
   lines: Record<string, string>;
   changingLines: Record<string, string>;
 }
@@ -29,6 +34,8 @@ export interface ReadingHexagram {
   number: number;
   name: string;
   description: string;
+  judgement?: string;
+  image?: string;
   lines: LineValue[];
   changingLines: ChangingLine[];
 }
@@ -42,8 +49,11 @@ export interface Reading {
     number: number;
     name: string;
     description: string;
+    judgement?: string;
+    image?: string;
     lines: LineValue[];
   };
+  note?: string;
 }
 
 interface IChingContextType {
@@ -58,20 +68,40 @@ interface IChingContextType {
   saveReading: (reading: Reading) => Promise<void>;
   deleteReading: (id: string) => Promise<void>;
   clearAllReadings: () => Promise<void>;
+  updateReadingNote: (id: string, note: string) => Promise<void>;
+  animationMode: AnimationMode;
+  setAnimationMode: (mode: AnimationMode) => void;
   animationsEnabled: boolean;
-  toggleAnimations: () => void;
 }
 
 const IChingContext = createContext<IChingContextType | null>(null);
 
 const READINGS_KEY = "iching_readings_v2";
-const ANIM_KEY = "iching_animations_enabled";
+const ANIM_KEY = "iching_anim_mode";
+const SAVE_COUNT_KEY = "iching_save_count";
+
+const TEXTS = hexagramTexts as Record<string, { judgement: string; image: string }>;
+
+function mergeTexts(entry: HexagramEntry): HexagramEntry {
+  const extra = TEXTS[String(entry.number)];
+  if (!extra) return entry;
+  return { ...entry, judgement: extra.judgement, image: extra.image };
+}
+
+function migrateAnimMode(raw: string | null): AnimationMode {
+  if (raw === "none") return "none";
+  if (raw === "yarrow") return "yarrow";
+  if (raw === "coin3d") return "coin3d";
+  if (raw === "false") return "none";
+  return "yarrow";
+}
 
 export function IChingProvider({ children }: { children: React.ReactNode }) {
-  const hexagramDataArr = (hexagramsData as { hexagrams: HexagramEntry[] })
-    .hexagrams;
+  const rawHexagrams = (hexagramsData as { hexagrams: HexagramEntry[] }).hexagrams;
+  const hexagramDataArr = rawHexagrams.map(mergeTexts);
+
   const [savedReadings, setSavedReadings] = useState<Reading[]>([]);
-  const [animationsEnabled, setAnimationsEnabled] = useState(true);
+  const [animationMode, setAnimationModeState] = useState<AnimationMode>("yarrow");
 
   useEffect(() => {
     AsyncStorage.multiGet([READINGS_KEY, ANIM_KEY]).then(([[, raw], [, animRaw]]) => {
@@ -79,17 +109,14 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
         try { setSavedReadings(JSON.parse(raw)); } catch {}
       }
       if (animRaw !== null) {
-        setAnimationsEnabled(animRaw !== "false");
+        setAnimationModeState(migrateAnimMode(animRaw));
       }
     });
   }, []);
 
-  const toggleAnimations = useCallback(() => {
-    setAnimationsEnabled((prev) => {
-      const next = !prev;
-      AsyncStorage.setItem(ANIM_KEY, String(next));
-      return next;
-    });
+  const setAnimationMode = useCallback((mode: AnimationMode) => {
+    setAnimationModeState(mode);
+    AsyncStorage.setItem(ANIM_KEY, mode);
   }, []);
 
   const findHexagramByNumber = useCallback(
@@ -124,6 +151,8 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
           number: primaryNum ?? 0,
           name: primaryHex?.name ?? "Unknown",
           description: primaryHex?.description ?? "",
+          judgement: primaryHex?.judgement,
+          image: primaryHex?.image,
           lines,
           changingLines: changingLineIndices.map((lineIdx) => ({
             line: lineIdx,
@@ -138,6 +167,8 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
           number: changedNum,
           name: changedHex.name,
           description: changedHex.description,
+          judgement: changedHex.judgement,
+          image: changedHex.image,
           lines: changedLines,
         };
       }
@@ -153,6 +184,16 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
       AsyncStorage.setItem(READINGS_KEY, JSON.stringify(updated));
       return updated;
     });
+
+    try {
+      const raw = await AsyncStorage.getItem(SAVE_COUNT_KEY);
+      const count = raw ? parseInt(raw, 10) : 0;
+      const newCount = count + 1;
+      await AsyncStorage.setItem(SAVE_COUNT_KEY, String(newCount));
+      if (newCount === 3 && (await StoreReview.isAvailableAsync())) {
+        await StoreReview.requestReview();
+      }
+    } catch {}
   }, []);
 
   const deleteReading = useCallback(async (id: string) => {
@@ -168,6 +209,14 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
     setSavedReadings([]);
   }, []);
 
+  const updateReadingNote = useCallback(async (id: string, note: string) => {
+    setSavedReadings((prev) => {
+      const updated = prev.map((r) => (r.id === id ? { ...r, note } : r));
+      AsyncStorage.setItem(READINGS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   return (
     <IChingContext.Provider
       value={{
@@ -178,8 +227,10 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
         saveReading,
         deleteReading,
         clearAllReadings,
-        animationsEnabled,
-        toggleAnimations,
+        updateReadingNote,
+        animationMode,
+        setAnimationMode,
+        animationsEnabled: animationMode !== "none",
       }}
     >
       {children}

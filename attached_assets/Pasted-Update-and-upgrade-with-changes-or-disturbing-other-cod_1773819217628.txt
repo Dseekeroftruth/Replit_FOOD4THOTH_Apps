@@ -1,0 +1,17 @@
+Update and upgrade with changes or disturbing other code look and overall functionality
+
+Full hexagram texts — Right now readings show a short description. Adding the classical Judgement, Image, and line texts (from the Wilhelm/Baynes or a freely licensed translation) would make every reading genuinely meaningful instead of a summary. This is the single biggest content gap.
+Personal notes on readings — Let users add a journal entry to each saved reading ("what was on my mind when I drew this"). Readings without context lose their value over time.
+Share sheet — A "Share Reading" button that generates a clean image of the hexagram + name + date so users can send it to friends or post it. Major retention and organic discovery driver for an App Store app.
+App Store rating prompt — After a user saves their third reading, ask for a review. This is the lowest-effort way to build App Store ranking.
+
+Reading history search and filter — Once users accumulate 20+ readings, scrolling through them becomes tedious. A filter by hexagram number or method (coin/fractal/photo) would help a lot.
+
+Option to use current animation not use any animation and or to use this newly built animation
+Coin toss 3D animation — If the coin toss screen uses flat graphics, replacing it with a physics-based 3D flip using Three.js (via WebView) would make that screen feel as premium as the fractal and sprite animation screens.
+
+Daily reminder notification — An optional push notification ("Your daily I Ching reading awaits") would drive retention without being intrusive.
+iPad split-pane layout — A two-column layout on iPad with the oracle on the left and the reading on the right would use the screen well and make the app feel intentional on larger devices.
+Improved photo analysis — The current method checksums the raw base64 string. Actual color analysis (dominant hue clusters, brightness histogram, saturation spread) would make the photo oracle feel less arbitrary and more defensible as a genuine divination method.
+
+All for Apple/ google app

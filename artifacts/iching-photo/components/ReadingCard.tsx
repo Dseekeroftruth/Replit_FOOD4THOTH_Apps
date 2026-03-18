@@ -1,17 +1,20 @@
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import {
   Alert,
+  Platform,
   Pressable,
-  ScrollView,
+  Share,
   StyleSheet,
   Text,
+  TextInput,
   View,
   useColorScheme,
 } from "react-native";
 import Colors from "@/constants/colors";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
-import { Reading } from "@/context/IChingContext";
+import { Reading, useIChing } from "@/context/IChingContext";
 
 const METHOD_LABELS: Record<Reading["method"], string> = {
   coin: "Coin Toss",
@@ -26,6 +29,38 @@ interface ReadingCardProps {
   compact?: boolean;
 }
 
+function buildShareText(reading: Reading): string {
+  const date = new Date(reading.date).toLocaleDateString("en-US", {
+    month: "long", day: "numeric", year: "numeric",
+  });
+  let text = `🀿 I Ching Oracle — ${date}\n`;
+  text += `Method: ${METHOD_LABELS[reading.method]}\n\n`;
+  text += `Hexagram ${reading.primaryHexagram.number}: ${reading.primaryHexagram.name}\n`;
+  if (reading.primaryHexagram.judgement) {
+    text += `\nJudgement:\n${reading.primaryHexagram.judgement}\n`;
+  }
+  if (reading.primaryHexagram.image) {
+    text += `\nImage:\n${reading.primaryHexagram.image}\n`;
+  }
+  if (reading.primaryHexagram.changingLines.length > 0) {
+    text += `\nChanging Lines:\n`;
+    reading.primaryHexagram.changingLines.forEach((cl) => {
+      text += `  Line ${cl.line}: ${cl.meaning}\n`;
+    });
+  }
+  if (reading.changedHexagram) {
+    text += `\nTransforms To — Hexagram ${reading.changedHexagram.number}: ${reading.changedHexagram.name}\n`;
+    if (reading.changedHexagram.judgement) {
+      text += `${reading.changedHexagram.judgement}\n`;
+    }
+  }
+  if (reading.note) {
+    text += `\nPersonal Note:\n${reading.note}\n`;
+  }
+  text += `\n— Food4Thoth I Ching Oracle`;
+  return text;
+}
+
 export function ReadingCard({
   reading,
   onDelete,
@@ -33,7 +68,10 @@ export function ReadingCard({
 }: ReadingCardProps) {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
+  const { updateReadingNote } = useIChing();
   const [expanded, setExpanded] = useState(false);
+  const [editingNote, setEditingNote] = useState(false);
+  const [noteText, setNoteText] = useState(reading.note ?? "");
 
   const dateStr = new Date(reading.date).toLocaleDateString("en-US", {
     month: "short",
@@ -58,6 +96,20 @@ export function ReadingCard({
     );
   };
 
+  const handleShare = async () => {
+    try {
+      await Share.share({ message: buildShareText(reading) });
+    } catch {}
+  };
+
+  const handleSaveNote = async () => {
+    setEditingNote(false);
+    await updateReadingNote(reading.id, noteText);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
   return (
     <View
       style={[
@@ -72,9 +124,7 @@ export function ReadingCard({
         <View style={styles.hexDisplay}>
           <HexagramDisplay
             lines={reading.primaryHexagram.lines}
-            changedLines={
-              reading.changedHexagram?.lines
-            }
+            changedLines={reading.changedHexagram?.lines}
             size="sm"
           />
         </View>
@@ -98,11 +148,18 @@ export function ReadingCard({
 
           <Text
             style={[styles.description, { color: C.textSecondary }]}
-            numberOfLines={compact ? 2 : 3}
+            numberOfLines={compact ? 2 : 2}
           >
             {reading.primaryHexagram.description}
           </Text>
-          <Text style={[styles.date, { color: C.textMuted }]}>{dateStr}</Text>
+          <View style={styles.metaRow}>
+            <Text style={[styles.date, { color: C.textMuted }]}>{dateStr}</Text>
+            {reading.note ? (
+              <View style={styles.noteIndicator}>
+                <Feather name="edit-3" size={10} color={C.textMuted} />
+              </View>
+            ) : null}
+          </View>
         </View>
 
         <View style={styles.chevronRow}>
@@ -116,6 +173,28 @@ export function ReadingCard({
 
       {expanded && (
         <View style={[styles.expandedBody, { borderTopColor: C.border }]}>
+
+          {/* Judgement */}
+          {reading.primaryHexagram.judgement && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: C.accent }]}>Judgement</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }]}>
+                {reading.primaryHexagram.judgement}
+              </Text>
+            </View>
+          )}
+
+          {/* Image */}
+          {reading.primaryHexagram.image && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: C.accent }]}>The Image</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }]}>
+                {reading.primaryHexagram.image}
+              </Text>
+            </View>
+          )}
+
+          {/* Line texts */}
           {reading.primaryHexagram.changingLines.length > 0 && (
             <View style={styles.section}>
               <Text style={[styles.sectionLabel, { color: C.accent }]}>
@@ -134,10 +213,11 @@ export function ReadingCard({
             </View>
           )}
 
+          {/* Changed hexagram */}
           {reading.changedHexagram && (
             <View style={styles.section}>
               <Text style={[styles.sectionLabel, { color: C.accent }]}>
-                Changed Hexagram
+                Transforms To
               </Text>
               <View style={styles.changedHexRow}>
                 <HexagramDisplay
@@ -151,28 +231,96 @@ export function ReadingCard({
                   <Text style={[styles.description, { color: C.textSecondary }]}>
                     {reading.changedHexagram.description}
                   </Text>
+                  {reading.changedHexagram.judgement && (
+                    <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }]}>
+                      {reading.changedHexagram.judgement}
+                    </Text>
+                  )}
                 </View>
               </View>
             </View>
           )}
 
-          {onDelete && (
+          {/* Personal Note */}
+          <View style={[styles.section, { borderTopColor: C.border }]}>
+            <View style={styles.noteHeader}>
+              <Text style={[styles.sectionLabel, { color: C.accent }]}>Personal Note</Text>
+              {!editingNote && (
+                <Pressable onPress={() => setEditingNote(true)} hitSlop={8}>
+                  <Feather name="edit-2" size={13} color={C.textMuted} />
+                </Pressable>
+              )}
+            </View>
+
+            {editingNote ? (
+              <View>
+                <TextInput
+                  style={[
+                    styles.noteInput,
+                    {
+                      color: C.text,
+                      borderColor: C.accent,
+                      backgroundColor: C.background,
+                    },
+                  ]}
+                  value={noteText}
+                  onChangeText={setNoteText}
+                  placeholder="What was on your mind…"
+                  placeholderTextColor={C.textMuted}
+                  multiline
+                  autoFocus
+                />
+                <View style={styles.noteActions}>
+                  <Pressable
+                    style={[styles.noteSaveBtn, { backgroundColor: C.accent }]}
+                    onPress={handleSaveNote}
+                  >
+                    <Text style={[styles.noteSaveTxt, { color: C.background }]}>Save Note</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => { setEditingNote(false); setNoteText(reading.note ?? ""); }}
+                    style={styles.noteCancelBtn}
+                  >
+                    <Text style={[styles.noteCancelTxt, { color: C.textMuted }]}>Cancel</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : (
+              <Pressable onPress={() => setEditingNote(true)}>
+                <Text
+                  style={[
+                    styles.notePlaceholder,
+                    noteText
+                      ? { color: C.textSecondary }
+                      : { color: C.textMuted, fontStyle: "italic" },
+                  ]}
+                >
+                  {noteText || "Tap to add a note…"}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+
+          {/* Actions */}
+          <View style={styles.actionRow}>
             <Pressable
-              onPress={handleDelete}
-              style={({ pressed }) => [
-                styles.deleteBtn,
-                {
-                  opacity: pressed ? 0.7 : 1,
-                  borderColor: C.danger,
-                },
-              ]}
+              onPress={handleShare}
+              style={[styles.actionBtn, { borderColor: C.border }]}
             >
-              <Feather name="trash-2" size={14} color={C.danger} />
-              <Text style={[styles.deleteBtnText, { color: C.danger }]}>
-                Delete Reading
-              </Text>
+              <Feather name="share-2" size={14} color={C.accent} />
+              <Text style={[styles.actionBtnText, { color: C.accent }]}>Share</Text>
             </Pressable>
-          )}
+
+            {onDelete && (
+              <Pressable
+                onPress={handleDelete}
+                style={[styles.actionBtn, { borderColor: C.danger }]}
+              >
+                <Feather name="trash-2" size={14} color={C.danger} />
+                <Text style={[styles.actionBtnText, { color: C.danger }]}>Delete</Text>
+              </Pressable>
+            )}
+          </View>
         </View>
       )}
     </View>
@@ -224,10 +372,18 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontFamily: "Inter_400Regular",
   },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 2,
+  },
   date: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
-    marginTop: 2,
+  },
+  noteIndicator: {
+    opacity: 0.7,
   },
   chevronRow: {
     paddingTop: 4,
@@ -246,6 +402,12 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
     letterSpacing: 0.8,
+  },
+  classicText: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontFamily: "Inter_400Regular",
+    fontStyle: "italic",
   },
   changingLine: {
     gap: 2,
@@ -269,17 +431,62 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
   },
-  deleteBtn: {
+  noteHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  noteInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 20,
+    minHeight: 80,
+    textAlignVertical: "top",
+  },
+  noteActions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 8,
+  },
+  noteSaveBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  noteSaveTxt: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+  },
+  noteCancelBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  noteCancelTxt: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+  },
+  notePlaceholder: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 20,
+  },
+  actionRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  actionBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    alignSelf: "flex-start",
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 10,
   },
-  deleteBtnText: {
+  actionBtnText: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
   },

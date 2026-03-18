@@ -11,6 +11,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -19,7 +20,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import Colors from "@/constants/colors";
-import { AnimatedSprite } from "@/components/AnimatedSprite";
+import { OracleAnimation } from "@/components/OracleAnimation";
 import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
@@ -411,6 +412,17 @@ export default function FractalScreen() {
     }
   };
 
+  const handleShare = async () => {
+    if (!reading) return;
+    const date = new Date(reading.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    let text = `🀿 I Ching — Fractal Oracle · ${date}\n\nHexagram ${reading.primaryHexagram.number}: ${reading.primaryHexagram.name}\n`;
+    if (reading.primaryHexagram.judgement) text += `\nJudgement:\n${reading.primaryHexagram.judgement}\n`;
+    if (reading.primaryHexagram.image) text += `\nImage:\n${reading.primaryHexagram.image}\n`;
+    if (reading.changedHexagram) text += `\nTransforms To: ${reading.changedHexagram.number}. ${reading.changedHexagram.name}\n`;
+    text += `\n— Food4Thoth I Ching Oracle`;
+    try { await Share.share({ message: text }); } catch {}
+  };
+
   const fractalTypes = Object.keys(FRACTAL_LABELS) as FractalType[];
 
   return (
@@ -525,6 +537,20 @@ export default function FractalScreen() {
             {reading.primaryHexagram.description}
           </Text>
 
+          {reading.primaryHexagram.judgement && (
+            <View style={[styles.section, { borderTopColor: C.border }]}>
+              <Text style={[styles.sectionTitle, { color: C.accent }]}>Judgement</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.judgement}</Text>
+            </View>
+          )}
+
+          {reading.primaryHexagram.image && (
+            <View style={[styles.section, { borderTopColor: C.border }]}>
+              <Text style={[styles.sectionTitle, { color: C.accent }]}>The Image</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.image}</Text>
+            </View>
+          )}
+
           {reading.primaryHexagram.changingLines.length > 0 && (
             <View style={[styles.section, { borderTopColor: C.border }]}>
               <Text style={[styles.sectionTitle, { color: C.accent }]}>
@@ -589,12 +615,15 @@ export default function FractalScreen() {
                 {saved ? "Saved" : "Save Reading"}
               </Text>
             </Pressable>
+            <Pressable style={[styles.shareBtn, { borderColor: C.border }]} onPress={handleShare}>
+              <Feather name="share-2" size={16} color={C.accent} />
+            </Pressable>
           </View>
         </View>
       )}
     </ScrollView>
 
-    <AnimatedSprite
+    <OracleAnimation
       visible={isAnimating}
       animKey={animKey}
       onComplete={handleAnimationComplete}
@@ -710,7 +739,9 @@ const styles = StyleSheet.create({
   clText: { fontFamily: "Inter_400Regular", fontSize: 14, lineHeight: 20 },
   changedRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
   changedName: { fontFamily: "Inter_700Bold", fontSize: 16 },
-  actionRow: { flexDirection: "row" },
+  classicText: { fontFamily: "Inter_400Regular", fontSize: 14, lineHeight: 22, fontStyle: "italic" },
+  shareBtn: { width: 48, height: 48, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  actionRow: { flexDirection: "row", gap: 10 },
   saveBtn: {
     flex: 1,
     flexDirection: "row",

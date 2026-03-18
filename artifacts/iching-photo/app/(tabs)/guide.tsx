@@ -1,12 +1,14 @@
 import { Feather } from "@expo/vector-icons";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   LayoutAnimation,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   UIManager,
   View,
@@ -14,6 +16,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import {
+  getReminderSettings,
+  scheduleDailyReminder,
+  cancelDailyReminder,
+} from "@/utils/notifications";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -157,6 +164,140 @@ function BulletItem({ text, accent }: { text: string; accent?: string }) {
   );
 }
 
+function DailyReminderCard() {
+  const scheme = useColorScheme();
+  const C = Colors[scheme ?? "dark"];
+  const [enabled, setEnabled] = useState(false);
+  const [hour, setHour] = useState(8);
+  const [minute, setMinute] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === "web") { setLoading(false); return; }
+    getReminderSettings().then((s) => {
+      setEnabled(s.enabled);
+      setHour(s.hour);
+      setMinute(s.minute);
+      setLoading(false);
+    });
+  }, []);
+
+  const handleToggle = async (val: boolean) => {
+    setSaving(true);
+    if (!val) {
+      await cancelDailyReminder();
+      setEnabled(false);
+    } else {
+      const ok = await scheduleDailyReminder(hour, minute);
+      setEnabled(ok);
+    }
+    setSaving(false);
+  };
+
+  const handleSaveTime = async () => {
+    if (!enabled) return;
+    setSaving(true);
+    await scheduleDailyReminder(hour, minute);
+    setSaving(false);
+  };
+
+  const adjustHour = (delta: number) => setHour((h) => (h + delta + 24) % 24);
+  const adjustMin = (delta: number) => setMinute((m) => (m + delta + 60) % 60);
+
+  const ampm = hour < 12 ? "AM" : "PM";
+  const h12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+  const timeStr = `${h12}:${String(minute).padStart(2, "0")} ${ampm}`;
+
+  if (loading) {
+    return <ActivityIndicator color={C.accent} style={{ marginVertical: 16 }} />;
+  }
+
+  if (Platform.OS === "web") {
+    return (
+      <Text style={{ color: C.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 }}>
+        Daily reminders are available on iOS and Android. Install the app to enable this feature.
+      </Text>
+    );
+  }
+
+  return (
+    <View style={reminderStyles.container}>
+      <View style={reminderStyles.toggleRow}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[reminderStyles.toggleLabel, { color: C.text }]}>Daily Reminder</Text>
+          <Text style={[reminderStyles.toggleSub, { color: C.textMuted }]}>
+            {enabled ? `Scheduled at ${timeStr}` : "Off"}
+          </Text>
+        </View>
+        <Switch
+          value={enabled}
+          onValueChange={handleToggle}
+          trackColor={{ false: C.border, true: C.accent + "88" }}
+          thumbColor={enabled ? C.accent : C.textMuted}
+          disabled={saving}
+        />
+      </View>
+
+      {enabled && (
+        <View style={[reminderStyles.timePicker, { borderTopColor: C.border }]}>
+          <Text style={[reminderStyles.timePickerLabel, { color: C.textMuted }]}>Reminder Time</Text>
+          <View style={reminderStyles.timeRow}>
+            <View style={reminderStyles.spinnerCol}>
+              <Pressable onPress={() => adjustHour(1)} style={[reminderStyles.spinBtn, { borderColor: C.border }]} hitSlop={8}>
+                <Feather name="chevron-up" size={16} color={C.accent} />
+              </Pressable>
+              <Text style={[reminderStyles.spinVal, { color: C.text }]}>{String(h12).padStart(2, "0")}</Text>
+              <Pressable onPress={() => adjustHour(-1)} style={[reminderStyles.spinBtn, { borderColor: C.border }]} hitSlop={8}>
+                <Feather name="chevron-down" size={16} color={C.accent} />
+              </Pressable>
+            </View>
+            <Text style={[reminderStyles.colon, { color: C.accent }]}>:</Text>
+            <View style={reminderStyles.spinnerCol}>
+              <Pressable onPress={() => adjustMin(5)} style={[reminderStyles.spinBtn, { borderColor: C.border }]} hitSlop={8}>
+                <Feather name="chevron-up" size={16} color={C.accent} />
+              </Pressable>
+              <Text style={[reminderStyles.spinVal, { color: C.text }]}>{String(minute).padStart(2, "0")}</Text>
+              <Pressable onPress={() => adjustMin(-5)} style={[reminderStyles.spinBtn, { borderColor: C.border }]} hitSlop={8}>
+                <Feather name="chevron-down" size={16} color={C.accent} />
+              </Pressable>
+            </View>
+            <Text style={[reminderStyles.ampm, { color: C.textMuted }]}>{ampm}</Text>
+          </View>
+          <Pressable
+            style={[reminderStyles.saveTimeBtn, { backgroundColor: C.accent }]}
+            onPress={handleSaveTime}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator color={C.background} size="small" />
+            ) : (
+              <Text style={[reminderStyles.saveTimeTxt, { color: C.background }]}>Save Time</Text>
+            )}
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const reminderStyles = StyleSheet.create({
+  container: { gap: 0 },
+  toggleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  toggleLabel: { fontFamily: "Inter_600SemiBold", fontSize: 15 },
+  toggleSub: { fontFamily: "Inter_400Regular", fontSize: 13 },
+  timePicker: { borderTopWidth: 1, paddingTop: 16, marginTop: 12, gap: 12 },
+  timePickerLabel: { fontFamily: "Inter_500Medium", fontSize: 13, textTransform: "uppercase", letterSpacing: 0.8 },
+  timeRow: { flexDirection: "row", alignItems: "center", gap: 10, justifyContent: "center" },
+  spinnerCol: { alignItems: "center", gap: 6 },
+  spinBtn: { borderWidth: 1, borderRadius: 8, padding: 6 },
+  spinVal: { fontFamily: "Inter_700Bold", fontSize: 26, minWidth: 40, textAlign: "center" },
+  colon: { fontFamily: "Inter_700Bold", fontSize: 28, marginBottom: 2 },
+  ampm: { fontFamily: "Inter_600SemiBold", fontSize: 16, marginLeft: 4, alignSelf: "center" },
+  saveTimeBtn: { paddingVertical: 12, borderRadius: 12, alignItems: "center" },
+  saveTimeTxt: { fontFamily: "Inter_600SemiBold", fontSize: 15 },
+});
+
 export default function GuideScreen() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
@@ -269,6 +410,13 @@ export default function GuideScreen() {
         <BodyText>
           {`\nWhen doing an I Ching reading, approach it with an open mind. Allow its philosophical depth to guide your thoughts and actions. The I Ching is as much a tool for meditation as it is for divination.`}
         </BodyText>
+      </Accordion>
+
+      {/* Settings */}
+      <Text style={[styles.sectionHeader, { color: C.textMuted }]}>SETTINGS</Text>
+
+      <Accordion title="Daily Reminder" icon="bell" accent="#7B9EA8">
+        <DailyReminderCard />
       </Accordion>
 
       {/* About Food4Thoth */}

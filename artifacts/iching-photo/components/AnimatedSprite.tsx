@@ -48,7 +48,8 @@ interface AnimatedSpriteProps {
 export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteProps) {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
-  const { animationsEnabled } = useIChing();
+  const { animationMode } = useIChing();
+  const animationsEnabled = animationMode === "yarrow";
 
   const containerOpacity = useRef(new Animated.Value(0)).current;
   const frameOpacities = useRef(
