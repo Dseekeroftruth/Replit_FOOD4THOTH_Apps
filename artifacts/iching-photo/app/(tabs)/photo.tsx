@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import React, { useRef, useState } from "react";
 import {
+  Alert,
   Dimensions,
   Image,
   Platform,
@@ -46,6 +47,33 @@ function analyzeBase64(base64: string): { lines: LineValue[]; changedLines: Line
   return { lines, changedLines };
 }
 
+async function pickFromLibrary(): Promise<ImagePicker.ImagePickerResult> {
+  const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (status !== "granted") {
+    Alert.alert("Permission needed", "Please allow photo library access in Settings to use this feature.");
+    return { canceled: true, assets: [] };
+  }
+  return ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsEditing: false,
+    quality: 0.7,
+    base64: true,
+  });
+}
+
+async function pickFromCamera(): Promise<ImagePicker.ImagePickerResult> {
+  const { status } = await ImagePicker.requestCameraPermissionsAsync();
+  if (status !== "granted") {
+    Alert.alert("Permission needed", "Please allow camera access in Settings to use this feature.");
+    return { canceled: true, assets: [] };
+  }
+  return ImagePicker.launchCameraAsync({
+    allowsEditing: false,
+    quality: 0.7,
+    base64: true,
+  });
+}
+
 export default function PhotoScreen() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
@@ -53,6 +81,7 @@ export default function PhotoScreen() {
   const { buildReading, saveReading } = useIChing();
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [pendingBase64, setPendingBase64] = useState<string | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [animKey, setAnimKey] = useState(0);
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
@@ -62,31 +91,55 @@ export default function PhotoScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const handlePickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.5,
-      base64: true,
-    });
+  const applyAsset = (asset: ImagePicker.ImagePickerAsset) => {
+    setPhotoUri(asset.uri);
+    setPendingBase64(asset.base64 ?? null);
+    setReading(null);
+    setSaved(false);
+    pendingReading.current = null;
+  };
 
-    if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      setPhotoUri(asset.uri);
-      setReading(null);
-      setSaved(false);
+  const handleChoosePhoto = () => {
+    if (Platform.OS === "web") {
+      pickFromLibrary().then((result) => {
+        if (!result.canceled && result.assets[0]) applyAsset(result.assets[0]);
+      });
+      return;
+    }
+    Alert.alert(
+      "Add a Photo",
+      "Where would you like to choose from?",
+      [
+        {
+          text: "Take Photo",
+          onPress: () => {
+            pickFromCamera().then((result) => {
+              if (!result.canceled && result.assets[0]) applyAsset(result.assets[0]);
+            });
+          },
+        },
+        {
+          text: "Choose from Library",
+          onPress: () => {
+            pickFromLibrary().then((result) => {
+              if (!result.canceled && result.assets[0]) applyAsset(result.assets[0]);
+            });
+          },
+        },
+        { text: "Cancel", style: "cancel" },
+      ]
+    );
+  };
 
-      if (asset.base64) {
-        const { lines, changedLines } = analyzeBase64(asset.base64);
-        const r = buildReading(lines, changedLines, "photo");
-        pendingReading.current = r;
-        setIsAnimating(true);
-        setAnimKey((k) => k + 1);
-        if (Platform.OS !== "web") {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-        }
-      }
+  const handleReadHexagram = () => {
+    if (!pendingBase64 || isAnimating) return;
+    const { lines, changedLines } = analyzeBase64(pendingBase64);
+    const r = buildReading(lines, changedLines, "photo");
+    pendingReading.current = r;
+    setIsAnimating(true);
+    setAnimKey((k) => k + 1);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     }
   };
 
@@ -112,6 +165,7 @@ export default function PhotoScreen() {
 
   const handleClear = () => {
     setPhotoUri(null);
+    setPendingBase64(null);
     setReading(null);
     setSaved(false);
     setIsAnimating(false);
@@ -144,13 +198,13 @@ export default function PhotoScreen() {
                 backgroundColor: C.surface,
               },
             ]}
-            onPress={handlePickPhoto}
+            onPress={handleChoosePhoto}
           >
             {photoUri ? (
               <Image
                 source={{ uri: photoUri }}
                 style={styles.photoPreview}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <View style={styles.uploadPrompt}>
@@ -170,16 +224,29 @@ export default function PhotoScreen() {
 
         <View style={styles.buttonRow}>
           <Pressable
-            style={[styles.selectBtn, { backgroundColor: C.accent }]}
-            onPress={handlePickPhoto}
+            style={[styles.selectBtn, { backgroundColor: C.surface, borderColor: C.border, borderWidth: 1 }]}
+            onPress={handleChoosePhoto}
           >
-            <Feather name="image" size={18} color={C.background} />
-            <Text style={[styles.selectBtnText, { color: C.background }]}>
-              {photoUri ? "Choose Different" : "Choose Photo"}
+            <Feather name="image" size={18} color={C.accent} />
+            <Text style={[styles.selectBtnText, { color: C.accent }]}>
+              {photoUri ? "Change Photo" : "Choose Photo"}
             </Text>
           </Pressable>
 
-          {photoUri && (
+          {pendingBase64 && !reading && (
+            <Pressable
+              style={[styles.readBtn, { backgroundColor: C.accent }]}
+              onPress={handleReadHexagram}
+              disabled={isAnimating}
+            >
+              <Feather name="zap" size={18} color={C.background} />
+              <Text style={[styles.readBtnText, { color: C.background }]}>
+                Read Hexagram
+              </Text>
+            </Pressable>
+          )}
+
+          {photoUri && !pendingBase64 && (
             <Pressable
               style={[styles.clearBtn, { borderColor: C.border }]}
               onPress={handleClear}
@@ -188,6 +255,15 @@ export default function PhotoScreen() {
             </Pressable>
           )}
         </View>
+
+        {photoUri && (
+          <View style={styles.photoActions}>
+            <Pressable onPress={handleClear} style={styles.clearLink}>
+              <Feather name="trash-2" size={14} color={C.textMuted} />
+              <Text style={[styles.clearLinkText, { color: C.textMuted }]}>Clear photo</Text>
+            </Pressable>
+          </View>
+        )}
 
         {reading && (
           <View
@@ -362,13 +438,23 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     borderRadius: 14,
+  },
+  selectBtnText: { fontFamily: "Inter_600SemiBold", fontSize: 16 },
+  readBtn: {
+    flex: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
     shadowColor: "#C9A84C",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 10,
     elevation: 8,
   },
-  selectBtnText: { fontFamily: "Inter_700Bold", fontSize: 16 },
+  readBtnText: { fontFamily: "Inter_700Bold", fontSize: 16 },
   clearBtn: {
     width: 52,
     height: 52,
@@ -376,6 +462,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
+  },
+  photoActions: {
+    alignItems: "center",
+    marginTop: -8,
+  },
+  clearLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingVertical: 6,
+  },
+  clearLinkText: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
   },
   readingCard: {
     borderRadius: 20,

@@ -29,7 +29,9 @@
       "package": "com.food4thoth.iching",
       "versionCode": 1,
       "permissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -47,7 +49,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Food4Thoth I Ching to analyze your photos for hexagram generation."
+          "photosPermission": "Allow Food4Thoth I Ching to analyze your photos for hexagram generation.",
+          "cameraPermission": "Allow Food4Thoth I Ching to take a photo for hexagram generation."
         }
       ]
     ],

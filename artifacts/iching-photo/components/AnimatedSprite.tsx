@@ -35,8 +35,8 @@ const FRAME_NAMES = [
 
 const FRAMES = FRAME_NAMES.map((f) => ({ uri: BASE + f }));
 const FRAME_COUNT = FRAMES.length;
-const FRAME_DURATION = 320;
-const CROSSFADE_MS = 90;
+const FRAME_DURATION = 160;
+const CROSSFADE_MS = 50;
 const MIN_LOADED_TO_START = 4;
 
 interface AnimatedSpriteProps {
@@ -103,7 +103,7 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
 
     Animated.timing(containerOpacity, {
       toValue: 1,
-      duration: 250,
+      duration: 150,
       useNativeDriver: true,
     }).start(() => {
       if (!isActiveRef.current) return;
@@ -114,7 +114,7 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
           stopInterval();
           Animated.timing(containerOpacity, {
             toValue: 0,
-            duration: 450,
+            duration: 280,
             useNativeDriver: true,
           }).start(() => {
             if (isActiveRef.current) onCompleteRef.current?.();

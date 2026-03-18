@@ -197,7 +197,11 @@ function drawMandelbrot(){
 }
 
 function drawFern(){
-  ctx.fillStyle='rgba(0,0,0,0.05)';ctx.fillRect(0,0,SIZE,SIZE);
+  ctx.fillStyle='rgba(0,0,0,0.08)';ctx.fillRect(0,0,SIZE,SIZE);
+  const cx=SIZE/2,cy=SIZE/2;
+  const rotAngle=((lastX/SIZE)*Math.PI*2)+((lastY/SIZE)*Math.PI*2);
+  const cosA=Math.cos(rotAngle),sinA=Math.sin(rotAngle);
+  const scale=(SIZE/11)*(0.7+lastPressure*0.5);
   let x=0,y=0;
   for(let i=0;i<N_POINTS;i++){
     const r=Math.random();let nx,ny;
@@ -206,11 +210,14 @@ function drawFern(){
     else if(r<0.93){nx=0.2*x-0.26*y;ny=0.23*x+0.22*y+1.6;}
     else{nx=-0.15*x+0.28*y;ny=0.26*x+0.24*y+0.44;}
     x=nx;y=ny;
-    const px=Math.floor(SIZE/2+x*(SIZE/12)+lastX*0.1);
-    const py=Math.floor(SIZE-y*(SIZE/12)-lastY*0.1);
-    const hue=(i/N_POINTS)*240;
-    ctx.fillStyle='hsl('+hue+',90%,50%)';
-    ctx.fillRect(px,py,1,1);
+    const fx=x*scale,fy=-(y-5)*scale;
+    const rx=fx*cosA-fy*sinA+cx;
+    const ry=fx*sinA+fy*cosA+cy;
+    const hue=((i*0.018)+rotAngle*(180/Math.PI)*0.5)%360;
+    const sat=75+Math.sin(i*0.001)*25;
+    const light=45+Math.sin(i*0.0013)*15;
+    ctx.fillStyle='hsl('+hue+','+sat+'%,'+light+'%)';
+    ctx.fillRect(Math.floor(rx),Math.floor(ry),1.5,1.5);
   }
 }
 
