@@ -110,7 +110,14 @@ Food4Thoth I Ching Oracle — Expo React Native mobile app. Bundle ID: `app.repl
 - `components/ReadingCard.tsx` — Expandable card with delete for Readings list
 - `components/AnimatedCoins.tsx` — Spinning coin animation overlay
 
-**Deps:** react-native-webview, expo-image-picker, @expo-google-fonts/inter, expo-blur, expo-symbols
+**Typography system (3-font premium upgrade):**
+- **Cormorant Garamond** — page titles (38px bold, ls 1.5), hexagram names (34px bold), oracle/classical text (17px italic, lh 30), hero body, trigram names, card names
+- **Cinzel** — section labels (9px, ls 2.5 uppercase), tab labels, filter pills, button text (12px SemiBold, ls 2), notification UI labels
+- **Inter** — body text (15px, lh 26), search inputs, time picker numerals, meta/date text
+- Token file: `constants/typography.ts`
+- Font loading: `app/_layout.tsx` loads all three families via three `useInterFonts` calls
+
+**Deps:** react-native-webview, expo-image-picker, @expo-google-fonts/inter, @expo-google-fonts/cormorant-garamond, @expo-google-fonts/cinzel, expo-blur, expo-symbols
 
 - `pnpm --filter @workspace/iching-photo run dev` — start Expo dev server
 

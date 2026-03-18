@@ -165,22 +165,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   symbol: {
-    fontSize: 40,
+    fontSize: 44,
     textAlign: "center",
-    lineHeight: 52,
-    fontFamily: "Inter_700Bold",
+    lineHeight: 56,
+    fontFamily: "CormorantGaramond_400Regular",
+    letterSpacing: 2,
   },
   slideTitle: {
-    fontSize: 24,
-    fontFamily: "Inter_700Bold",
+    fontSize: 28,
+    fontFamily: "CormorantGaramond_700Bold",
     textAlign: "center",
-    letterSpacing: -0.5,
+    letterSpacing: 1,
+    lineHeight: 34,
   },
   slideBody: {
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
-    lineHeight: 24,
+    lineHeight: 26,
   },
   footer: {
     alignItems: "center",
@@ -208,8 +210,9 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   nextBtnText: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 17,
+    fontFamily: "Cinzel_600SemiBold",
+    fontSize: 12,
+    letterSpacing: 2,
   },
   skipBtn: {
     paddingVertical: 8,

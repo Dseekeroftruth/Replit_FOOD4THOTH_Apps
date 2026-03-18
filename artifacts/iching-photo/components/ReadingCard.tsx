@@ -370,9 +370,9 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   hexName: {
-    fontSize: 15,
-    fontWeight: "700",
-    fontFamily: "Inter_700Bold",
+    fontSize: 18,
+    fontFamily: "CormorantGaramond_600SemiBold",
+    letterSpacing: 0.3,
   },
   methodBadge: {
     paddingHorizontal: 8,
@@ -380,12 +380,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   methodText: {
-    fontSize: 11,
-    fontFamily: "Inter_500Medium",
+    fontSize: 10,
+    fontFamily: "Cinzel_400Regular",
+    letterSpacing: 1,
   },
   description: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 21,
     fontFamily: "Inter_400Regular",
   },
   metaRow: {
@@ -397,6 +398,7 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
+    letterSpacing: 0.2,
   },
   noteIndicator: {
     opacity: 0.7,
@@ -406,36 +408,35 @@ const styles = StyleSheet.create({
   },
   expandedBody: {
     borderTopWidth: 1,
-    padding: 16,
-    gap: 16,
+    padding: 18,
+    gap: 18,
   },
   section: {
-    gap: 8,
+    gap: 10,
   },
   sectionLabel: {
-    fontSize: 13,
-    fontWeight: "700",
-    fontFamily: "Inter_700Bold",
+    fontSize: 9,
+    fontFamily: "Cinzel_400Regular",
     textTransform: "uppercase",
-    letterSpacing: 0.8,
+    letterSpacing: 2.5,
   },
   classicText: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontFamily: "Inter_400Regular",
-    fontStyle: "italic",
+    fontSize: 17,
+    lineHeight: 30,
+    fontFamily: "CormorantGaramond_400Regular_Italic",
+    letterSpacing: 0.2,
   },
   changingLine: {
-    gap: 2,
+    gap: 4,
   },
   lineNum: {
-    fontSize: 12,
-    fontWeight: "600",
-    fontFamily: "Inter_600SemiBold",
+    fontSize: 10,
+    fontFamily: "Cinzel_500Medium",
+    letterSpacing: 0.8,
   },
   lineMeaning: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 22,
     fontFamily: "Inter_400Regular",
   },
   changedHexRow: {
@@ -445,7 +446,7 @@ const styles = StyleSheet.create({
   },
   changedHexInfo: {
     flex: 1,
-    gap: 4,
+    gap: 5,
   },
   noteHeader: {
     flexDirection: "row",
@@ -456,9 +457,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     padding: 12,
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: "Inter_400Regular",
-    lineHeight: 20,
+    lineHeight: 22,
     minHeight: 80,
     textAlignVertical: "top",
   },
@@ -473,8 +474,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   noteSaveTxt: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+    fontSize: 11,
+    fontFamily: "Cinzel_500Medium",
+    letterSpacing: 1,
   },
   noteCancelBtn: {
     paddingHorizontal: 10,
@@ -485,9 +487,10 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
   },
   notePlaceholder: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 20,
+    fontSize: 15,
+    fontFamily: "CormorantGaramond_400Regular_Italic",
+    lineHeight: 24,
+    letterSpacing: 0.1,
   },
   actionRow: {
     flexDirection: "row",
@@ -499,11 +502,12 @@ const styles = StyleSheet.create({
     gap: 6,
     borderWidth: 1,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 9,
     borderRadius: 10,
   },
   actionBtnText: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontSize: 11,
+    fontFamily: "Cinzel_400Regular",
+    letterSpacing: 0.8,
   },
 });

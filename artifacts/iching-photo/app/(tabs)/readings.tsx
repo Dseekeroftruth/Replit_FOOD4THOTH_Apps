@@ -338,10 +338,10 @@ const statsStyles = StyleSheet.create({
     marginBottom: 16,
   },
   cardTitle: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 13,
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 9,
     textTransform: "uppercase",
-    letterSpacing: 0.8,
+    letterSpacing: 2.5,
     padding: 14,
     paddingBottom: 0,
   },
@@ -398,15 +398,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   title: {
-    fontSize: 30,
-    fontWeight: "700",
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
+    fontSize: 38,
+    fontFamily: "CormorantGaramond_700Bold",
+    letterSpacing: 1.5,
+    lineHeight: 44,
   },
   count: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    marginTop: -4,
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 9,
+    marginTop: -2,
+    letterSpacing: 2,
+    textTransform: "uppercase",
   },
   clearBtn: {
     width: 36,
@@ -436,14 +438,15 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   filterPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
   },
   filterText: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 13,
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 10,
+    letterSpacing: 1,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -456,10 +459,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   sectionTitle: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 13,
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 9,
     textTransform: "uppercase",
-    letterSpacing: 0.6,
+    letterSpacing: 2.5,
   },
   sectionBadge: {
     paddingHorizontal: 8,
@@ -467,8 +470,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   sectionBadgeText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11,
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 10,
+    letterSpacing: 0.5,
   },
   emptyContainer: {
     alignItems: "center",
@@ -487,14 +491,15 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   emptyTitle: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 20,
+    fontFamily: "CormorantGaramond_700Bold",
+    fontSize: 26,
     textAlign: "center",
+    letterSpacing: 0.5,
   },
   emptyText: {
     fontFamily: "Inter_400Regular",
     fontSize: 15,
     textAlign: "center",
-    lineHeight: 22,
+    lineHeight: 24,
   },
 });
