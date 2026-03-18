@@ -21,6 +21,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { BackgroundArt } from "@/components/BackgroundArt";
 import { OracleAnimation } from "@/components/OracleAnimation";
 import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
@@ -322,6 +323,7 @@ export default function DivinationScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: C.background }]}>
+      <BackgroundArt />
       {IS_TABLET ? (
         <View style={[styles.tabletRoot, { paddingTop: topPad + 16, paddingBottom: botPad + 20 }]}>
           <ScrollView style={styles.tabletLeft} contentContainerStyle={styles.tabletLeftContent} showsVerticalScrollIndicator={false}>

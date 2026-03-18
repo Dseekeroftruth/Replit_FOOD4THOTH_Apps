@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { BackgroundArt } from "@/components/BackgroundArt";
 import { useIChing } from "@/context/IChingContext";
 import {
   getReminderSettings,
@@ -342,14 +343,16 @@ export default function GuideScreen() {
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
   return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: C.background }]}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: topPad + 16, paddingBottom: botPad + 100 },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
+    <View style={[styles.root, { backgroundColor: C.background }]}>
+      <BackgroundArt />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: topPad + 16, paddingBottom: botPad + 100 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
       <Text style={[styles.title, { color: C.accent }]}>Guide & About</Text>
       <Text style={[styles.subtitle, { color: C.textMuted }]}>
         Ancient wisdom · Modern divination
@@ -497,7 +500,8 @@ export default function GuideScreen() {
           </Text>
         </View>
       </Accordion>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 

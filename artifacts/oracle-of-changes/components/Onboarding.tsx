@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { BackgroundArt } from "@/components/BackgroundArt";
 import React, { useRef, useState } from "react";
 import {
   Dimensions,
@@ -84,6 +85,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
   return (
     <View style={[styles.root, { backgroundColor: isDark ? "#0D0D0D" : "#FAF6EC" }]}>
+      <BackgroundArt />
       <FlatList
         ref={listRef}
         data={SLIDES}

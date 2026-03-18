@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { BackgroundArt } from "@/components/BackgroundArt";
 import { HexagramEntry, useIChing } from "@/context/IChingContext";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -170,9 +171,11 @@ export default function LibraryScreen() {
   );
 
   return (
-    <FlatList
-      style={[styles.root, { backgroundColor: C.background }]}
-      contentContainerStyle={[styles.content, { paddingBottom: botPad + 100 }]}
+    <View style={[styles.root, { backgroundColor: C.background }]}>
+      <BackgroundArt />
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={[styles.content, { paddingBottom: botPad + 100 }]}
       data={filtered}
       keyExtractor={(item) => String(item.number)}
       renderItem={({ item }) => <HexRow entry={item} />}
@@ -181,6 +184,7 @@ export default function LibraryScreen() {
       initialNumToRender={12}
       maxToRenderPerBatch={8}
     />
+    </View>
   );
 }
 

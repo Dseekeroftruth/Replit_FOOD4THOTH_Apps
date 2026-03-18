@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { BackgroundArt } from "@/components/BackgroundArt";
 import { ReadingCard } from "@/components/ReadingCard";
 import { Reading, useIChing } from "@/context/IChingContext";
 
@@ -307,9 +308,11 @@ export default function ReadingsScreen() {
   };
 
   return (
-    <FlatList
-      style={[styles.root, { backgroundColor: C.background }]}
-      contentContainerStyle={[
+    <View style={[styles.root, { backgroundColor: C.background }]}>
+      <BackgroundArt />
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={[
         styles.content,
         { paddingBottom: botPad + 100 },
         filtered.length === 0 ? { flex: 1 } : undefined,
@@ -326,7 +329,8 @@ export default function ReadingsScreen() {
       ListHeaderComponent={renderHeader}
       ListEmptyComponent={renderEmpty}
       showsVerticalScrollIndicator={false}
-    />
+      />
+    </View>
   );
 }
 
