@@ -5,7 +5,6 @@ import React, { useRef, useState } from "react";
 import {
   Alert,
   Dimensions,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -14,6 +13,13 @@ import {
   View,
   useColorScheme,
 } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  runOnJS,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { AnimatedSprite } from "@/components/AnimatedSprite";
@@ -23,6 +29,8 @@ import { useIChing, LineValue } from "@/context/IChingContext";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const CANVAS_SIZE = Math.min(SCREEN_W - 40, 320);
+const MAX_SCALE = 6;
+const MIN_SCALE = 1;
 
 function analyzeBase64(base64: string): { lines: LineValue[]; changedLines: LineValue[] } {
   let total = 0;
@@ -86,10 +94,29 @@ export default function PhotoScreen() {
   const [animKey, setAnimKey] = useState(0);
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
   const [saved, setSaved] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
   const pendingReading = useRef<ReturnType<typeof buildReading> | null>(null);
+
+  // Pinch-to-zoom shared values
+  const scale = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+  const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
+  const savedX = useSharedValue(0);
+  const savedY = useSharedValue(0);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const resetZoom = () => {
+    scale.value = withSpring(1, { damping: 20 });
+    savedScale.value = 1;
+    translateX.value = withSpring(0, { damping: 20 });
+    translateY.value = withSpring(0, { damping: 20 });
+    savedX.value = 0;
+    savedY.value = 0;
+    setIsZoomed(false);
+  };
 
   const applyAsset = (asset: ImagePicker.ImagePickerAsset) => {
     setPhotoUri(asset.uri);
@@ -97,7 +124,69 @@ export default function PhotoScreen() {
     setReading(null);
     setSaved(false);
     pendingReading.current = null;
+    // Reset zoom for new photo
+    scale.value = 1;
+    savedScale.value = 1;
+    translateX.value = 0;
+    translateY.value = 0;
+    savedX.value = 0;
+    savedY.value = 0;
+    setIsZoomed(false);
   };
+
+  // Pinch gesture
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, savedScale.value * e.scale));
+      scale.value = next;
+    })
+    .onEnd(() => {
+      savedScale.value = scale.value;
+      if (scale.value <= 1.05) {
+        scale.value = withSpring(1, { damping: 20 });
+        savedScale.value = 1;
+        translateX.value = withSpring(0, { damping: 20 });
+        translateY.value = withSpring(0, { damping: 20 });
+        savedX.value = 0;
+        savedY.value = 0;
+        runOnJS(setIsZoomed)(false);
+      } else {
+        runOnJS(setIsZoomed)(true);
+      }
+    });
+
+  // Pan gesture
+  const panGesture = Gesture.Pan()
+    .minPointers(1)
+    .onUpdate((e) => {
+      if (scale.value <= 1) return;
+      const maxPan = ((scale.value - 1) * CANVAS_SIZE) / 2;
+      translateX.value = Math.min(maxPan, Math.max(-maxPan, savedX.value + e.translationX));
+      translateY.value = Math.min(maxPan, Math.max(-maxPan, savedY.value + e.translationY));
+    })
+    .onEnd(() => {
+      savedX.value = translateX.value;
+      savedY.value = translateY.value;
+    });
+
+  // Double-tap to reset
+  const doubleTap = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd(() => {
+      runOnJS(resetZoom)();
+    });
+
+  const composed = Gesture.Simultaneous(
+    Gesture.Race(doubleTap, Gesture.Simultaneous(pinchGesture, panGesture))
+  );
+
+  const animatedImageStyle = useAnimatedStyle(() => ({
+    transform: [
+      { scale: scale.value },
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+    ],
+  }));
 
   const handleChoosePhoto = () => {
     if (Platform.OS === "web") {
@@ -170,6 +259,7 @@ export default function PhotoScreen() {
     setSaved(false);
     setIsAnimating(false);
     pendingReading.current = null;
+    resetZoom();
   };
 
   return (
@@ -190,23 +280,42 @@ export default function PhotoScreen() {
         <AnimationToggle />
 
         <View style={styles.uploadSection}>
-          <Pressable
-            style={[
-              styles.uploadArea,
-              {
-                borderColor: photoUri ? C.accent : C.border,
-                backgroundColor: C.surface,
-              },
-            ]}
-            onPress={handleChoosePhoto}
-          >
-            {photoUri ? (
-              <Image
-                source={{ uri: photoUri }}
-                style={styles.photoPreview}
-                resizeMode="contain"
-              />
-            ) : (
+          {photoUri ? (
+            <View
+              style={[
+                styles.uploadArea,
+                { borderColor: C.accent, backgroundColor: C.surface },
+              ]}
+            >
+              <GestureDetector gesture={composed}>
+                <Animated.Image
+                  source={{ uri: photoUri }}
+                  style={[styles.photoPreview, animatedImageStyle]}
+                  resizeMode="contain"
+                />
+              </GestureDetector>
+
+              {isZoomed && (
+                <Pressable style={styles.resetZoomBtn} onPress={resetZoom}>
+                  <Feather name="minimize-2" size={14} color="#fff" />
+                  <Text style={styles.resetZoomText}>Reset</Text>
+                </Pressable>
+              )}
+
+              {!isZoomed && (
+                <View style={styles.zoomHint} pointerEvents="none">
+                  <Text style={styles.zoomHintText}>Pinch to zoom · Double-tap to reset</Text>
+                </View>
+              )}
+            </View>
+          ) : (
+            <Pressable
+              style={[
+                styles.uploadArea,
+                { borderColor: C.border, backgroundColor: C.surface },
+              ]}
+              onPress={handleChoosePhoto}
+            >
               <View style={styles.uploadPrompt}>
                 <View style={[styles.uploadIcon, { backgroundColor: C.accent + "22" }]}>
                   <Feather name="image" size={32} color={C.accent} />
@@ -218,8 +327,8 @@ export default function PhotoScreen() {
                   Colors & brightness will generate your hexagram
                 </Text>
               </View>
-            )}
-          </Pressable>
+            </Pressable>
+          )}
         </View>
 
         <View style={styles.buttonRow}>
@@ -243,15 +352,6 @@ export default function PhotoScreen() {
               <Text style={[styles.readBtnText, { color: C.background }]}>
                 Read Hexagram
               </Text>
-            </Pressable>
-          )}
-
-          {photoUri && !pendingBase64 && (
-            <Pressable
-              style={[styles.clearBtn, { borderColor: C.border }]}
-              onPress={handleClear}
-            >
-              <Feather name="x" size={18} color={C.textMuted} />
             </Pressable>
           )}
         </View>
@@ -357,8 +457,8 @@ export default function PhotoScreen() {
           <Text style={[styles.infoTitle, { color: C.accent }]}>How It Works</Text>
           <Text style={[styles.infoText, { color: C.textSecondary }]}>
             Your photo's color composition is analyzed to produce a unique hexagram.
-            The image data is summed and converted through the traditional yarrow stalk
-            method to determine each of the 6 lines.
+            Pinch and zoom to explore your photo before reading — the full image
+            data is always used regardless of zoom level.
           </Text>
         </View>
       </ScrollView>
@@ -401,8 +501,42 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   photoPreview: {
-    width: "100%",
-    height: "100%",
+    width: CANVAS_SIZE,
+    height: CANVAS_SIZE,
+  },
+  zoomHint: {
+    position: "absolute",
+    bottom: 10,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  zoomHintText: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.6)",
+    backgroundColor: "rgba(0,0,0,0.35)",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    overflow: "hidden",
+    fontFamily: "Inter_400Regular",
+  },
+  resetZoomBtn: {
+    position: "absolute",
+    bottom: 10,
+    right: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  resetZoomText: {
+    color: "#fff",
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
   },
   uploadPrompt: {
     alignItems: "center",
@@ -455,14 +589,6 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   readBtnText: { fontFamily: "Inter_700Bold", fontSize: 16 },
-  clearBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   photoActions: {
     alignItems: "center",
     marginTop: -8,

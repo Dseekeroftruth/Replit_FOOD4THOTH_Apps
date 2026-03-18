@@ -231,7 +231,6 @@ function draw(){
     case 'mandelbrot':drawMandelbrot();break;
     case 'fern':drawFern();break;
   }
-  getPixelData();
 }
 
 function getPixelData(){
