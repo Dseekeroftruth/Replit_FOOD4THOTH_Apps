@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 let _webViewRef: any = null;
@@ -98,27 +98,31 @@ export function SoundEngineView() {
   if (Platform.OS === "web") return null;
 
   return (
-    <WebView
-      ref={ref}
-      source={{ html: SOUND_HTML }}
-      style={styles.hidden}
-      scrollEnabled={false}
-      javaScriptEnabled
-      allowsInlineMediaPlayback
-      mediaPlaybackRequiresUserAction={false}
-      originWhitelist={["*"]}
-      onMessage={() => {}}
-    />
+    <View style={styles.clip} pointerEvents="none">
+      <WebView
+        ref={ref}
+        source={{ html: SOUND_HTML }}
+        style={styles.webview}
+        scrollEnabled={false}
+        javaScriptEnabled
+        allowsInlineMediaPlayback
+        mediaPlaybackRequiresUserAction={false}
+        originWhitelist={["*"]}
+        onMessage={() => {}}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hidden: {
-    width: 1,
-    height: 1,
-    opacity: 0,
+  clip: {
     position: "absolute",
-    top: -10,
-    left: -10,
+    width: 0,
+    height: 0,
+    overflow: "hidden",
+  },
+  webview: {
+    width: 100,
+    height: 100,
   },
 });
