@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { GameState } from './types';
-import { playDrone, stopAll } from '../audio/audioEngine';
+import { playDrone, stopAll, playItemPickup, playZoneTransition } from '../audio/audioEngine';
 
 const evaluateEnding = (state: Omit<GameState, 'setPhase' | 'gotoZone' | 'addItem' | 'removeItem' | 'setFlag' | 'addKarma' | 'addChaos' | 'addWeirdness' | 'startDialogue' | 'continueDialogue' | 'endDialogue' | 'startMinigame' | 'endMinigame' | 'showNarrator' | 'hideNarrator' | 'triggerEnding' | 'resetGame'>): string => {
   const memFragments = state.inventory.filter(id => id.startsWith('memory-fragment')).length;
@@ -53,18 +53,22 @@ export const useGameStore = create<GameState>()(
       setPhase: (phase) => set({ phase }),
       
       gotoZone: (zoneId) => {
+        playZoneTransition();
         set((state) => ({ 
           currentZone: zoneId,
           visitedZones: state.visitedZones.includes(zoneId) ? state.visitedZones : [...state.visitedZones, zoneId],
           narratorMessage: null,
           activeDialogue: null
         }));
-        playDrone(zoneId);
+        setTimeout(() => playDrone(zoneId), 700);
       },
       
-      addItem: (itemId) => set((state) => ({ 
-        inventory: state.inventory.includes(itemId) ? state.inventory : [...state.inventory, itemId] 
-      })),
+      addItem: (itemId) => {
+        const current = get().inventory;
+        if (current.includes(itemId)) return;
+        playItemPickup();
+        set({ inventory: [...current, itemId] });
+      },
       
       removeItem: (itemId) => set((state) => ({ 
         inventory: state.inventory.filter(id => id !== itemId) 

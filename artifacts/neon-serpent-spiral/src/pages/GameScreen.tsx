@@ -7,6 +7,8 @@ import { NavigationPanel } from '../components/game/NavigationPanel';
 import { InventoryPanel } from '../components/game/InventoryPanel';
 import { DialogueBox } from '../components/game/DialogueBox';
 import { NarratorBox } from '../components/game/NarratorBox';
+import { MapPanel } from '../components/game/MapPanel';
+import { SettingsPanel } from '../components/game/SettingsPanel';
 import { ScanlineOverlay } from '../effects/ScanlineOverlay';
 
 // Minigames
@@ -24,12 +26,14 @@ export const GameScreen = () => {
       {/* Background & World */}
       <ZoneBackground />
       <HotspotLayer />
-      
+
       {/* UI Overlays */}
       <ScanlineOverlay />
       <StatusBar />
+      <MapPanel />
       <NavigationPanel />
       <InventoryPanel />
+      <SettingsPanel />
       <DialogueBox />
       <NarratorBox />
 
