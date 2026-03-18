@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "5gPLaQQSszxVgCsdE3W9U"
+uri = "file://neon-serpent-spiral.tar.gz"
+type = "unspecified"
+title = "The Neon Serpent Spiral — Full Game Source"
