@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+import { useIChing } from "@/context/IChingContext";
 import {
   getReminderSettings,
   scheduleDailyReminder,
@@ -298,6 +299,39 @@ const reminderStyles = StyleSheet.create({
   saveTimeTxt: { fontFamily: "Inter_600SemiBold", fontSize: 15 },
 });
 
+function SoundToggleAccordion() {
+  const scheme = useColorScheme();
+  const C = Colors[scheme ?? "dark"];
+  const { soundEnabled, setSoundEnabled } = useIChing();
+  return (
+    <Accordion title="Sound Effects" icon="volume-2" accent="#4CAF7D">
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={{ fontFamily: "Inter_600SemiBold", fontSize: 15, color: C.text }}>
+              Coin &amp; Yarrow Sounds
+            </Text>
+            <Text style={{ fontFamily: "Inter_400Regular", fontSize: 13, color: C.textMuted }}>
+              {soundEnabled
+                ? "Sounds play when coins are tossed or yarrow stalk animation starts"
+                : "Sounds are muted"}
+            </Text>
+          </View>
+          <Switch
+            value={soundEnabled}
+            onValueChange={setSoundEnabled}
+            trackColor={{ false: C.border, true: "#4CAF7D88" }}
+            thumbColor={soundEnabled ? "#4CAF7D" : C.textMuted}
+          />
+        </View>
+        <BodyText>
+          {`Synthesized audio plays via the Web Audio API — no audio files are downloaded. Coin toss produces a metallic ring; yarrow animation produces a soft paper-shuffle sound.\n\nThis setting is saved and restored when you reopen the app.`}
+        </BodyText>
+      </View>
+    </Accordion>
+  );
+}
+
 export default function GuideScreen() {
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();
@@ -414,6 +448,8 @@ export default function GuideScreen() {
 
       {/* Settings */}
       <Text style={[styles.sectionHeader, { color: C.textMuted }]}>SETTINGS</Text>
+
+      <SoundToggleAccordion />
 
       <Accordion title="Daily Reminder" icon="bell" accent="#7B9EA8">
         <DailyReminderCard />

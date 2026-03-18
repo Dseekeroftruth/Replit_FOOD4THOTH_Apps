@@ -23,6 +23,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "photo", selected: "photo.fill" }} />
         <Label>Photo</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="library">
+        <Icon sf={{ default: "scroll", selected: "scroll.fill" }} />
+        <Label>Library</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="readings">
         <Icon sf={{ default: "books.vertical", selected: "books.vertical.fill" }} />
         <Label>Readings</Label>
@@ -103,6 +107,18 @@ function ClassicTabLayout() {
               <SymbolView name="photo" tintColor={color} size={24} />
             ) : (
               <Feather name="camera" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="library"
+        options={{
+          title: "Library",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="scroll" tintColor={color} size={24} />
+            ) : (
+              <Feather name="book-open" size={22} color={color} />
             ),
         }}
       />

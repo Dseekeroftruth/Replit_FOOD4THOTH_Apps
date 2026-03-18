@@ -8,13 +8,16 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { IChingProvider } from "@/context/IChingContext";
+import { SoundEngineView } from "@/components/SoundEngine";
+import { Onboarding, checkShouldShowOnboarding } from "@/components/Onboarding";
+import { rescheduleIfNeeded } from "@/utils/notifications";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -35,6 +38,16 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
+
+  useEffect(() => {
+    checkShouldShowOnboarding().then((should) => {
+      setShowOnboarding(should);
+      setOnboardingChecked(true);
+    });
+    rescheduleIfNeeded().catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -51,7 +64,11 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <IChingProvider>
               <StatusBar style="light" />
+              <SoundEngineView />
               <RootLayoutNav />
+              {showOnboarding && (
+                <Onboarding onComplete={() => setShowOnboarding(false)} />
+              )}
             </IChingProvider>
           </GestureHandlerRootView>
         </QueryClientProvider>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { useIChing } from "@/context/IChingContext";
 import { AnimatedSprite } from "@/components/AnimatedSprite";
 import { Animated3DCoins } from "@/components/Animated3DCoins";
+import { SoundEngine } from "@/components/SoundEngine";
 
 interface OracleAnimationProps {
   visible: boolean;
@@ -18,6 +19,12 @@ export function OracleAnimation({ visible, animKey, onComplete }: OracleAnimatio
     if (visible && animationMode === "none") {
       const t = setTimeout(() => onCompleteRef.current?.(), 0);
       return () => clearTimeout(t);
+    }
+    if (visible && animationMode === "yarrow") {
+      SoundEngine.play("yarrow");
+    }
+    if (visible && animationMode === "coin3d") {
+      SoundEngine.play("coin");
     }
   }, [visible, animKey, animationMode]);
 

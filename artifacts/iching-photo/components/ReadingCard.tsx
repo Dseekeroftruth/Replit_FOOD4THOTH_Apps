@@ -15,6 +15,7 @@ import {
 import Colors from "@/constants/colors";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { Reading, useIChing } from "@/context/IChingContext";
+import { ReadingExportModal } from "@/components/ReadingExportModal";
 
 const METHOD_LABELS: Record<Reading["method"], string> = {
   coin: "Coin Toss",
@@ -72,6 +73,7 @@ export function ReadingCard({
   const [expanded, setExpanded] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
   const [noteText, setNoteText] = useState(reading.note ?? "");
+  const [showExport, setShowExport] = useState(false);
 
   const dateStr = new Date(reading.date).toLocaleDateString("en-US", {
     month: "short",
@@ -311,6 +313,14 @@ export function ReadingCard({
               <Text style={[styles.actionBtnText, { color: C.accent }]}>Share</Text>
             </Pressable>
 
+            <Pressable
+              onPress={() => setShowExport(true)}
+              style={[styles.actionBtn, { borderColor: C.border }]}
+            >
+              <Feather name="image" size={14} color={C.accent} />
+              <Text style={[styles.actionBtnText, { color: C.accent }]}>Export</Text>
+            </Pressable>
+
             {onDelete && (
               <Pressable
                 onPress={handleDelete}
@@ -323,6 +333,12 @@ export function ReadingCard({
           </View>
         </View>
       )}
+
+      <ReadingExportModal
+        reading={reading}
+        visible={showExport}
+        onClose={() => setShowExport(false)}
+      />
     </View>
   );
 }

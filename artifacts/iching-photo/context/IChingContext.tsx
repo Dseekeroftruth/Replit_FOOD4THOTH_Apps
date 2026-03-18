@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { SoundEngine } from "@/components/SoundEngine";
 import hexagramsData from "@/assets/hexagrams.json";
 import hexagramTexts from "@/assets/hexagram-texts.json";
 import { HEXAGRAM_MAP } from "@/assets/hexagram-map";
@@ -72,11 +73,14 @@ interface IChingContextType {
   animationMode: AnimationMode;
   setAnimationMode: (mode: AnimationMode) => void;
   animationsEnabled: boolean;
+  soundEnabled: boolean;
+  setSoundEnabled: (enabled: boolean) => void;
 }
 
 const IChingContext = createContext<IChingContextType | null>(null);
 
 const READINGS_KEY = "iching_readings_v2";
+const SOUND_KEY = "iching_sound_enabled";
 const ANIM_KEY = "iching_anim_mode";
 const SAVE_COUNT_KEY = "iching_save_count";
 
@@ -102,21 +106,33 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
 
   const [savedReadings, setSavedReadings] = useState<Reading[]>([]);
   const [animationMode, setAnimationModeState] = useState<AnimationMode>("yarrow");
+  const [soundEnabled, setSoundEnabledState] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.multiGet([READINGS_KEY, ANIM_KEY]).then(([[, raw], [, animRaw]]) => {
-      if (raw) {
-        try { setSavedReadings(JSON.parse(raw)); } catch {}
+    AsyncStorage.multiGet([READINGS_KEY, ANIM_KEY, SOUND_KEY]).then(
+      ([[, raw], [, animRaw], [, soundRaw]]) => {
+        if (raw) {
+          try { setSavedReadings(JSON.parse(raw)); } catch {}
+        }
+        if (animRaw !== null) {
+          setAnimationModeState(migrateAnimMode(animRaw));
+        }
+        const enabled = soundRaw !== "0";
+        setSoundEnabledState(enabled);
+        SoundEngine.setEnabled(enabled);
       }
-      if (animRaw !== null) {
-        setAnimationModeState(migrateAnimMode(animRaw));
-      }
-    });
+    );
   }, []);
 
   const setAnimationMode = useCallback((mode: AnimationMode) => {
     setAnimationModeState(mode);
     AsyncStorage.setItem(ANIM_KEY, mode);
+  }, []);
+
+  const setSoundEnabled = useCallback((enabled: boolean) => {
+    setSoundEnabledState(enabled);
+    SoundEngine.setEnabled(enabled);
+    AsyncStorage.setItem(SOUND_KEY, enabled ? "1" : "0");
   }, []);
 
   const findHexagramByNumber = useCallback(
@@ -231,6 +247,8 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
         animationMode,
         setAnimationMode,
         animationsEnabled: animationMode !== "none",
+        soundEnabled,
+        setSoundEnabled,
       }}
     >
       {children}
