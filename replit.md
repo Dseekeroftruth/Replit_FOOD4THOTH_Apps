@@ -21,6 +21,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```
 artifacts/
   neon-serpent-spiral/   — Main game artifact (React + Vite), previewPath "/"
+  neon-serpent-mobile/   — Native mobile app (Expo), previewPath "/neon-serpent-mobile"
   api-server/            — Express API server
   mockup-sandbox/        — Component preview server
 packages/
@@ -101,8 +102,43 @@ ZEPHYR (crow), LOCO (coyote), GLITCH (TV), VYREX (mall manager),
 MOXIE (bureaucrat), CRUNCH (vending machine), BLOOM (gardener),
 ZAX (swamp hermit), ORACLE-9 (digital entity), MADAME NEON (diner owner)
 
+## Neon Serpent Mobile (Expo)
+
+Native mobile game app targeting iOS/Android. Located at `artifacts/neon-serpent-mobile/`.
+
+### Mobile Stack
+- **Framework**: Expo SDK 54 + Expo Router v6
+- **State**: Zustand with AsyncStorage persistence
+- **Fonts**: @expo-google-fonts/space-mono (SpaceMono_400Regular)
+- **Graphics**: LinearGradient + Animated (React Native Animated)
+- **Port**: 25043
+
+### Mobile Game Files
+```
+app/
+  _layout.tsx      — Root layout, font loading, navigation stack
+  index.tsx        — Animated title screen
+  game.tsx         — Main exploration screen (zones, hotspots, dialogue, narrator)
+  ending.tsx       — 6 animated ending screens
+game/
+  types.ts         — TypeScript interfaces
+  zones.ts         — 10 zones with hotspots (emoji icons, percentage positioning)
+  characters.ts    — 10 NPCs with branching dialogue
+  inventory.ts     — 14 collectible items
+  gameState.ts     — Zustand store with AsyncStorage persistence
+components/game/
+  ZoneBackground.tsx  — LinearGradient + floating dots + scene art per zone
+  HotspotGrid.tsx     — Visible floating icon hotspots + NPC sprites with TALK prompt
+  DialogueBox.tsx     — Slide-up dialogue panel with choice buttons
+  NarratorBox.tsx     — Slide-up narrator message overlay
+  NavigationPanel.tsx — Modal travel panel with visited-zone indicators
+  InventoryPanel.tsx  — Modal inventory with memory fragment progress bar
+  StatusBar.tsx       — Zone name + karma/chaos/weirdness stats
+  MinigameModal.tsx   — All 4 mini-games: RhythmRitual, FrequencyDial, AlienMarimba, VendingMachine
+```
+
 ### Audio
-Web Audio API only — zero audio files. All sounds synthesized:
+Web Audio API only (web version) — zero audio files. All sounds synthesized:
 - Per-zone drone (sawtooth + LFO filter)
 - UI bloops (square wave)
 - Glitch noise (bandpass filtered noise)
