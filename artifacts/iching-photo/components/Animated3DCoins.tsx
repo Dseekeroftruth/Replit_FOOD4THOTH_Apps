@@ -10,208 +10,214 @@ interface Animated3DCoinsProps {
 }
 
 function buildCoinHtml(isDark: boolean, screenW: number, screenH: number): string {
-  const bg = isDark ? "#0D0D0D" : "#FAF6EC";
+  const bg      = isDark ? "#0D0D0D" : "#FAF6EC";
+  const isPhone  = screenW < 600;
+  const isTablet = screenW >= 768;
 
-  // Responsive breakpoints based on physical screen dimensions
-  const isPhone   = screenW < 600 || (screenH > screenW * 1.2);
-  const isTablet  = screenW >= 768;
+  // Pixel radii and spacing scaled to device
+  const R   = isTablet ? 80 : isPhone ? 52 : 65;
+  const GAP = isTablet ? R * 3.0 : isPhone ? R * 2.5 : R * 2.8;
 
-  // Coin geometry — smaller on phones, larger on tablets
-  const COIN_R    = isTablet ? 1.10 : isPhone ? 0.62 : 0.85;
-  const COIN_T    = isTablet ? 0.13 : 0.09;
-
-  // Horizontal spacing
-  // For portrait phones: tight GAP + camera pulled back ensures all 3 fit
-  const GAP       = isTablet ? 3.0  : isPhone ? 1.55 : 2.2;
-
-  // Camera — pulled far back on phones + medium FOV = safe horizontal coverage
-  const CAM_Y     = isTablet ? 5.5  : isPhone ? 2.8  : 4.5;
-  const CAM_Z     = isTablet ? 10.5 : isPhone ? 8.5  : 9.0;
-  const FOV       = isTablet ? 46   : isPhone ? 60   : 50;
-
-  // Start height for falling animation
-  const START_Y   = isTablet ? 5.5  : isPhone ? 4.2  : 5.0;
+  // Landing strip — vertically centered-ish
+  const LAND_Y = isTablet ? 0.50 : 0.48;
 
   return `<!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-html,body{width:100%;height:100%;overflow:hidden;background:${bg};}
-canvas{display:block;width:100%!important;height:100%!important;}
+html,body{width:100%;height:100%;background:${bg};overflow:hidden;}
+canvas{display:block;}
 </style>
 </head>
 <body>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<canvas id="c"></canvas>
 <script>
+(function(){
 var W=window.innerWidth, H=window.innerHeight;
-var COIN_R=${COIN_R}, COIN_T=${COIN_T}, GAP=${GAP};
-var CAM_Y=${CAM_Y}, CAM_Z=${CAM_Z}, FOV=${FOV}, START_Y=${START_Y};
+var canvas=document.getElementById('c');
+canvas.width=W; canvas.height=H;
+var ctx=canvas.getContext('2d');
 
-// Renderer — bright, HDR-ready output
-var renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setSize(W,H);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=2.4;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+var BG='${bg}';
+var IS_DARK=${isDark ? "true" : "false"};
+var R=${R}, GAP=${GAP};
+var LAND_Y=H*${LAND_Y};
 
-var scene=new THREE.Scene();
-scene.background=new THREE.Color('${bg}');
+/* ── Coin definitions ─────────────────────────────── */
+var coins=[
+  {cx:W/2-GAP, cy:-R*3, vy:0, rot:0.0, spin:16, delay:0.00, landY:LAND_Y, finalRot:Math.random()<0.5?0:Math.PI, phase:'fly', done:false},
+  {cx:W/2,     cy:-R*3, vy:0, rot:1.2, spin:19, delay:0.14, landY:LAND_Y, finalRot:Math.random()<0.5?0:Math.PI, phase:'fly', done:false},
+  {cx:W/2+GAP, cy:-R*3, vy:0, rot:2.4, spin:14, delay:0.28, landY:LAND_Y, finalRot:Math.random()<0.5?0:Math.PI, phase:'fly', done:false}
+];
 
-var camera=new THREE.PerspectiveCamera(FOV,W/H,0.1,100);
-camera.position.set(0,CAM_Y,CAM_Z);
-camera.lookAt(0,0,0);
+/* ── Draw one coin ────────────────────────────────── */
+function drawCoin(coin){
+  var cx=coin.cx, cy=coin.cy, r=R;
+  var cosA=Math.cos(coin.rot);
+  var ry=Math.max(Math.abs(cosA)*r, 1);
+  var isTails=cosA<0;
 
-// ─── Lighting — very bright, multi-angle ──────────────────────────────────
-// Strong ambient fills all surfaces uniformly
-var amb=new THREE.AmbientLight(0xFFFFF0, 3.2);
-scene.add(amb);
+  /* Coin ground-shadow */
+  if(coin.cy>=LAND_Y-r*4){
+    var shadowAlpha=Math.max(0, 1-(LAND_Y-coin.cy+r*4)/(r*4))*0.4;
+    ctx.save();
+    ctx.globalAlpha=shadowAlpha;
+    ctx.beginPath();
+    ctx.ellipse(cx, LAND_Y+r*0.25, r*0.9, r*0.18, 0,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,0,0,0.5)';
+    ctx.fill();
+    ctx.restore();
+  }
 
-// Key light — upper front, warm gold
-var key=new THREE.DirectionalLight(0xFFE080, 5.0);
-key.position.set(2,8,6);
-scene.add(key);
+  /* Face gradient */
+  var grd=ctx.createRadialGradient(cx-r*0.28,cy-ry*0.3,0,cx,cy,r);
+  if(!isTails){
+    grd.addColorStop(0,'#FFF8C0');
+    grd.addColorStop(0.25,'#FFD700');
+    grd.addColorStop(0.65,'#C8A000');
+    grd.addColorStop(1,'#7A5200');
+  } else {
+    grd.addColorStop(0,'#FFE880');
+    grd.addColorStop(0.25,'#F0C400');
+    grd.addColorStop(0.65,'#B08800');
+    grd.addColorStop(1,'#5A3C00');
+  }
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.55)';
+  ctx.shadowBlur=18;
+  ctx.shadowOffsetY=4;
+  ctx.beginPath();
+  ctx.ellipse(cx,cy,r,ry,0,0,Math.PI*2);
+  ctx.fillStyle=grd;
+  ctx.fill();
+  ctx.restore();
 
-// Fill light — upper left, cool gold shimmer
-var fill=new THREE.PointLight(0xFFD700, 9.0, 35);
-fill.position.set(-6,7,5);
-scene.add(fill);
+  /* Rim stroke */
+  ctx.beginPath();
+  ctx.ellipse(cx,cy,r,ry,0,0,Math.PI*2);
+  ctx.strokeStyle=isTails?'#7A5200':'#A07800';
+  ctx.lineWidth=2.5;
+  ctx.stroke();
 
-// Rim light — behind/below for edge glow
-var rim=new THREE.PointLight(0xFFC040, 4.5, 28);
-rim.position.set(0,-3,-6);
-scene.add(rim);
+  /* Inner engraved ring */
+  if(ry>r*0.12){
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,r*0.7,ry*0.7,0,0,Math.PI*2);
+    ctx.strokeStyle='rgba(100,65,0,0.45)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+  }
 
-// Top-down overhead light — eliminates dark tops
-var top=new THREE.DirectionalLight(0xFFFFCC, 3.5);
-top.position.set(0,10,0);
-scene.add(top);
+  /* I Ching symbol on face */
+  if(ry>r*0.22){
+    var lw=Math.max(ry*0.22,2);
+    var segLen=r*0.42;
+    ctx.save();
+    ctx.globalAlpha=0.65;
+    ctx.strokeStyle=isTails?'rgba(70,40,0,0.9)':'rgba(100,60,0,0.9)';
+    ctx.lineWidth=lw;
+    ctx.lineCap='round';
+    if(!isTails){
+      /* Yang — solid bar */
+      ctx.beginPath();
+      ctx.moveTo(cx-segLen, cy);
+      ctx.lineTo(cx+segLen, cy);
+      ctx.stroke();
+    } else {
+      /* Yin — broken bar */
+      ctx.beginPath();
+      ctx.moveTo(cx-segLen, cy);
+      ctx.lineTo(cx-r*0.1,  cy);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx+r*0.1, cy);
+      ctx.lineTo(cx+segLen, cy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
-// ─── Materials — vivid gold with emissive self-glow ───────────────────────
-var goldFace=new THREE.MeshStandardMaterial({
-  color:0xFFD700,
-  metalness:0.72,
-  roughness:0.08,
-  emissive:new THREE.Color(0xD4900A),
-  emissiveIntensity:0.45
-});
-var goldEdge=new THREE.MeshStandardMaterial({
-  color:0xFFBB00,
-  metalness:0.80,
-  roughness:0.12,
-  emissive:new THREE.Color(0xAA7000),
-  emissiveIntensity:0.30
-});
+  /* Highlight arc */
+  if(ry>r*0.15){
+    ctx.save();
+    ctx.globalAlpha=0.45;
+    var hlGrd=ctx.createRadialGradient(cx-r*0.22,cy-ry*0.38,0,cx,cy,r*0.9);
+    hlGrd.addColorStop(0,'rgba(255,255,255,0.95)');
+    hlGrd.addColorStop(0.45,'rgba(255,255,255,0.25)');
+    hlGrd.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=hlGrd;
+    ctx.beginPath();
+    ctx.ellipse(cx,cy-ry*0.14,r*0.72,ry*0.42,0,Math.PI,0);
+    ctx.fill();
+    ctx.restore();
+  }
+}
 
-// ─── Coins ────────────────────────────────────────────────────────────────
-var POSITIONS=[-GAP, 0, GAP];
-var coins=POSITIONS.map(function(x,i){
-  var geo=new THREE.CylinderGeometry(COIN_R,COIN_R,COIN_T,56);
-  var mesh=new THREE.Mesh(geo,[goldFace,goldEdge,goldFace]);
-  mesh.position.set(x, START_Y+i*0.4, 0);
-  mesh.rotation.x=Math.PI/2;
-  scene.add(mesh);
+/* ── Animation loop ───────────────────────────────── */
+var lastT=null, allDone=false, completeSent=false;
+var elapsed=[0,0,0];
 
-  // Inner engraved ring — darker inset circle on each face
-  var ringGeo=new THREE.TorusGeometry(COIN_R*0.62, COIN_R*0.06, 8, 40);
-  var ringMat=new THREE.MeshStandardMaterial({
-    color:0x8B6000,
-    metalness:0.9,
-    roughness:0.2,
-    emissive:new THREE.Color(0x3A2800),
-    emissiveIntensity:0.15
-  });
-  var ring=new THREE.Mesh(ringGeo,ringMat);
-  ring.position.set(0,0,COIN_T*0.5+0.002);
-  mesh.add(ring);
-  var ring2=ring.clone();
-  ring2.position.set(0,0,-(COIN_T*0.5+0.002));
-  mesh.add(ring2);
+function loop(now){
+  if(lastT===null) lastT=now;
+  var dt=Math.min((now-lastT)/1000,0.05);
+  lastT=now;
 
-  return mesh;
-});
-
-// ─── Per-coin physics state ───────────────────────────────────────────────
-var states=coins.map(function(_,i){
-  return {
-    phase:'fly',
-    spinZ: 10+i*3.5,
-    spinX: 8+i*2,
-    yVel: 0,
-    delay: i*0.16,
-    elapsed: 0,
-    finalRot: Math.random()<0.5 ? 0 : Math.PI
-  };
-});
-
-var allDone=false;
-var clock=new THREE.Clock();
-
-function animate(){
-  requestAnimationFrame(animate);
-  var dt=Math.min(clock.getDelta(),0.05);
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=BG;
+  ctx.fillRect(0,0,W,H);
 
   var doneCount=0;
-  states.forEach(function(s,i){
-    var coin=coins[i];
-    s.elapsed+=dt;
-    if(s.elapsed<s.delay){ return; }
-    var t=s.elapsed-s.delay;
+  coins.forEach(function(c,i){
+    elapsed[i]+=dt;
+    if(elapsed[i]<c.delay){ return; }
 
-    if(s.phase==='fly'){
-      s.yVel+=9.8*dt;  // gravity pulls down
-      coin.position.y-=s.yVel*dt;
-      coin.rotation.z+=s.spinZ*dt;
-      coin.rotation.x+=s.spinX*dt;
-
-      if(coin.position.y<=0){
-        coin.position.y=0;
-        s.phase='land';
-        s.spinZ*=0.22;
-        s.spinX*=0.15;
-        // Bounce upward briefly
-        s.yVel=-s.yVel*0.28;
+    if(c.phase==='fly'){
+      c.vy+=900*dt;
+      c.cy+=c.vy*dt;
+      c.rot+=c.spin*dt;
+      if(c.cy>=c.landY){
+        c.cy=c.landY;
+        c.vy=-c.vy*0.32;
+        c.spin*=0.28;
+        c.phase='land';
       }
-    } else if(s.phase==='land'){
-      s.yVel+=9.8*dt;
-      coin.position.y-=s.yVel*dt;
-      if(coin.position.y<=0){
-        coin.position.y=0;
-        s.yVel=0;
+    } else if(c.phase==='land'){
+      c.vy+=900*dt;
+      c.cy+=c.vy*dt;
+      if(c.cy>=c.landY){ c.cy=c.landY; c.vy=0; }
+      c.spin=Math.max(0,c.spin-dt*22);
+      c.rot+=c.spin*dt;
+      /* ease to final face */
+      if(c.spin<4){
+        var target=c.finalRot;
+        var norm=(c.rot%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+        var targetNorm=(target%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+        var diff=targetNorm-norm;
+        if(diff>Math.PI) diff-=Math.PI*2;
+        if(diff<-Math.PI) diff+=Math.PI*2;
+        c.rot+=diff*dt*7;
       }
-      s.spinZ=Math.max(0,s.spinZ-dt*14);
-      s.spinX=Math.max(0,s.spinX-dt*20);
-      coin.rotation.z+=s.spinZ*dt;
-      coin.rotation.x+=s.spinX*dt;
-
-      // Settle rotation to final (heads/tails)
-      var diff=s.finalRot-(coin.rotation.z%(Math.PI*2));
-      coin.rotation.z+=diff*dt*6;
-
-      if(s.spinZ<0.04 && s.spinX<0.04 && coin.position.y<=0.001){
-        coin.rotation.z=s.finalRot;
-        coin.rotation.x=Math.PI/2;
-        coin.position.y=0;
-        s.phase='done';
+      if(c.spin<0.08 && c.cy>=c.landY-0.5){
+        c.rot=c.finalRot; c.cy=c.landY; c.phase='done';
       }
     } else {
       doneCount++;
     }
+    drawCoin(c);
   });
 
-  if(doneCount===coins.length && !allDone){
-    allDone=true;
+  if(doneCount===3 && !completeSent){
+    completeSent=true;
     setTimeout(function(){
       try{ window.ReactNativeWebView.postMessage(JSON.stringify({type:'complete'})); }catch(e){}
-    }, 900);
+    }, 950);
   }
-
-  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
 }
-animate();
+requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>`;
@@ -225,15 +231,21 @@ export function Animated3DCoins({ visible, animKey, onComplete }: Animated3DCoin
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const isActiveRef = useRef(false);
+  const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { width: screenW, height: screenH } = Dimensions.get("screen");
 
   useEffect(() => {
     if (!visible) {
       isActiveRef.current = false;
+      if (fallbackTimer.current) {
+        clearTimeout(fallbackTimer.current);
+        fallbackTimer.current = null;
+      }
       containerOpacity.setValue(0);
       return;
     }
+
     isActiveRef.current = true;
     containerOpacity.setValue(0);
     Animated.timing(containerOpacity, {
@@ -241,8 +253,26 @@ export function Animated3DCoins({ visible, animKey, onComplete }: Animated3DCoin
       duration: 180,
       useNativeDriver: true,
     }).start();
+
+    // Safety fallback — if WebView never posts complete, fire after 6s
+    fallbackTimer.current = setTimeout(() => {
+      if (isActiveRef.current) {
+        Animated.timing(containerOpacity, {
+          toValue: 0,
+          duration: 350,
+          useNativeDriver: true,
+        }).start(() => {
+          if (isActiveRef.current) onCompleteRef.current?.();
+        });
+      }
+    }, 6000);
+
     return () => {
       isActiveRef.current = false;
+      if (fallbackTimer.current) {
+        clearTimeout(fallbackTimer.current);
+        fallbackTimer.current = null;
+      }
     };
   }, [visible, animKey]);
 
@@ -250,6 +280,10 @@ export function Animated3DCoins({ visible, animKey, onComplete }: Animated3DCoin
     try {
       const msg = JSON.parse(e.nativeEvent.data);
       if (msg.type === "complete" && isActiveRef.current) {
+        if (fallbackTimer.current) {
+          clearTimeout(fallbackTimer.current);
+          fallbackTimer.current = null;
+        }
         Animated.timing(containerOpacity, {
           toValue: 0,
           duration: 350,
@@ -280,7 +314,6 @@ export function Animated3DCoins({ visible, animKey, onComplete }: Animated3DCoin
         onMessage={handleMessage}
         javaScriptEnabled
         originWhitelist={["*"]}
-        allowsInlineMediaPlayback
       />
     </Animated.View>
   );
