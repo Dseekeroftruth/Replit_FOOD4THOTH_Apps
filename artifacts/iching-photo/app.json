@@ -15,8 +15,8 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.replit.food4thothiching",
-      "buildNumber": "2",
+      "bundleIdentifier": "com.food4thoth.ichingpro",
+      "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSUserNotificationsUsageDescription": "Food4Thoth I Ching can send you a daily reminder to consult the oracle."
@@ -27,7 +27,7 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#0D0D0D"
       },
-      "package": "app.replit.food4thothiching",
+      "package": "com.food4thoth.ichingpro",
       "versionCode": 1,
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -72,7 +72,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "c1ca3285-91ff-4efc-86db-e823ef9f4082"
+        "projectId": "REPLACE_WITH_NEW_PROJECT_ID"
       }
     }
   }

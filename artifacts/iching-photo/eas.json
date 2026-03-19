@@ -6,7 +6,7 @@
   "submit": {
     "production": {
       "ios": {
-        "ascAppId": "6760729148"
+        "ascAppId": "REPLACE_WITH_NEW_APPLE_ID"
       }
     }
   },
