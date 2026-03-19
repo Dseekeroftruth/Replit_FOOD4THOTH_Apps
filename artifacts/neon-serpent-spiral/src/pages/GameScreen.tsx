@@ -11,7 +11,6 @@ import { MapPanel } from '../components/game/MapPanel';
 import { SettingsPanel } from '../components/game/SettingsPanel';
 import { ScanlineOverlay } from '../effects/ScanlineOverlay';
 
-// Minigames
 import { RhythmRitual } from '../minigames/RhythmRitual';
 import { PixelTarot } from '../minigames/PixelTarot';
 import { FrequencyDial } from '../minigames/FrequencyDial';
@@ -22,22 +21,32 @@ export const GameScreen = () => {
   const activeMinigame = useGameStore(s => s.activeMinigame);
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden selection:bg-transparent">
-      {/* Background & World */}
-      <ZoneBackground />
-      <HotspotLayer />
-
-      {/* UI Overlays */}
-      <ScanlineOverlay />
+    <div
+      className="flex flex-col w-full bg-black overflow-hidden selection:bg-transparent"
+      style={{ height: '100dvh' }}
+    >
+      {/* ── FIXED HEADER ── */}
       <StatusBar />
-      <MapPanel />
+
+      {/* ── GAME WORLD ── fills all space between header and nav */}
+      <div className="relative flex-1 overflow-hidden">
+        <ZoneBackground />
+        <ScanlineOverlay />
+        <HotspotLayer />
+
+        {/* Floating panel overlays — anchored inside the game area */}
+        <MapPanel />
+        <InventoryPanel />
+        <SettingsPanel />
+      </div>
+
+      {/* ── BOTTOM NAV ── */}
       <NavigationPanel />
-      <InventoryPanel />
-      <SettingsPanel />
+
+      {/* ── FULL-SCREEN OVERLAYS (dialogue, narrator, minigames) ── */}
       <DialogueBox />
       <NarratorBox />
 
-      {/* Minigames Overlay */}
       {activeMinigame === 'RhythmRitual' && <RhythmRitual />}
       {activeMinigame === 'PixelTarot' && <PixelTarot />}
       {activeMinigame === 'FrequencyDial' && <FrequencyDial />}

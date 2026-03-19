@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useGameStore } from '../../game/gameState';
 import { ZONES } from '../../game/zones';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { playBloop } from '../../audio/audioEngine';
 
 const ZONE_COLORS: Record<string, string> = {
@@ -12,116 +12,86 @@ const ZONE_COLORS: Record<string, string> = {
 };
 
 export const NavigationPanel = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const { currentZone, gotoZone, visitedZones, activeDialogue, narratorMessage } = useGameStore();
   const zone = ZONES[currentZone];
 
   if (!zone || !zone.exits.length) return null;
 
-  // Don't show travel while dialogue or narrator is active
-  const canOpen = !activeDialogue && !narratorMessage;
+  const isBlocked = !!(activeDialogue || narratorMessage);
 
   const handleNav = (exitId: string) => {
+    if (isBlocked) return;
     playBloop();
     gotoZone(exitId);
-    setIsOpen(false);
   };
 
   return (
-    <>
-      {/* Compact TRAVEL button — bottom-left, small, never covers NPCs */}
-      <button
-        onClick={() => canOpen && setIsOpen(true)}
-        className="fixed bottom-4 left-4 z-20 bg-black/90 border font-display text-[10px] sm:text-xs uppercase tracking-widest transition-all active:scale-95"
-        style={{
-          borderColor: canOpen ? '#39FF14' : '#ffffff22',
-          color: canOpen ? '#39FF14' : '#ffffff33',
-          boxShadow: canOpen ? '0 0 8px #39FF1433' : 'none',
-          padding: 'clamp(6px, 2vw, 10px) clamp(10px, 3vw, 16px)',
-          paddingBottom: 'calc(clamp(6px, 2vw, 10px) + env(safe-area-inset-bottom))',
-        }}
-      >
-        TRAVEL →
-      </button>
+    <div
+      className="flex-shrink-0 bg-black border-t-2 border-[#39FF14]/40 select-none"
+      style={{
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
+      }}
+    >
+      {zone.exits.map((exitId, idx) => {
+        const exitZone = ZONES[exitId];
+        if (!exitZone) return null;
+        const visited = visitedZones.includes(exitId);
+        const color = ZONE_COLORS[exitId] || '#ffffff';
+        const isLast = idx === zone.exits.length - 1;
 
-      {/* Slide-up travel drawer */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/60"
-              onClick={() => setIsOpen(false)}
-            />
-
-            {/* Drawer */}
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 z-50 bg-black border-t-2 border-[#39FF14]"
+        return (
+          <motion.button
+            key={exitId}
+            onClick={() => handleNav(exitId)}
+            disabled={isBlocked}
+            className="w-full flex items-center gap-3 px-4 text-left transition-colors"
+            style={{
+              height: 'clamp(40px, 10vw, 52px)',
+              borderBottom: isLast ? 'none' : '1px solid rgba(255,255,255,0.07)',
+              opacity: isBlocked ? 0.4 : 1,
+              cursor: isBlocked ? 'not-allowed' : 'pointer',
+            }}
+            whileTap={isBlocked ? {} : { scale: 0.98, x: 4 }}
+          >
+            {/* Visited dot — filled bullet if visited, empty if not */}
+            <span
+              className="font-display flex-shrink-0"
               style={{
-                boxShadow: '0 -8px 40px #39FF1433',
-                paddingBottom: 'env(safe-area-inset-bottom)',
-                maxHeight: '70vh',
+                fontSize: 'clamp(9px, 2.5vw, 12px)',
+                color: visited ? color : '#ffffff44',
+                textShadow: visited ? `0 0 6px ${color}` : 'none',
               }}
             >
-              {/* Drawer header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#39FF14]/20">
-                <div>
-                  <span className="font-display text-[#39FF14] text-sm tracking-widest">◈ TRAVEL</span>
-                  <span className="font-display text-white/30 text-[10px] ml-3">from {zone.name}</span>
-                </div>
-                <button onClick={() => setIsOpen(false)} className="text-white/30 hover:text-white font-display text-sm px-2">✕</button>
-              </div>
+              {visited ? '●' : '○'}
+            </span>
 
-              {/* Exit list */}
-              <div className="overflow-y-auto">
-                {zone.exits.map((exitId, idx) => {
-                  const exitZone = ZONES[exitId];
-                  if (!exitZone) return null;
-                  const visited = visitedZones.includes(exitId);
-                  const color = ZONE_COLORS[exitId] || '#ffffff';
+            {/* Zone name */}
+            <span
+              className="font-display uppercase tracking-widest truncate flex-1"
+              style={{
+                fontSize: 'clamp(9px, 2.5vw, 12px)',
+                color: visited ? color : '#ffffff55',
+                textShadow: visited ? `0 0 6px ${color}66` : 'none',
+              }}
+            >
+              {exitZone.name}
+            </span>
 
-                  return (
-                    <motion.button
-                      key={exitId}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.05 }}
-                      onClick={() => handleNav(exitId)}
-                      className="w-full flex items-center gap-3 px-4 py-4 border-b border-white/5 text-left transition-all active:bg-white/5"
-                      style={{ minHeight: 56 }}
-                    >
-                      {/* Visited dot */}
-                      <div className="w-3 h-3 rounded-full flex-shrink-0"
-                        style={{
-                          backgroundColor: visited ? color : 'transparent',
-                          border: `1.5px solid ${visited ? color : '#ffffff33'}`,
-                          boxShadow: visited ? `0 0 6px ${color}` : 'none',
-                        }} />
-
-                      {/* Zone info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="font-display text-sm truncate" style={{ color }}>
-                          {exitZone.name}
-                        </div>
-                        <div className="text-[10px] text-white/30 font-sans truncate mt-0.5">
-                          {visited ? exitZone.description.slice(0, 60) + '…' : '[ UNEXPLORED ]'}
-                        </div>
-                      </div>
-
-                      <span className="font-display text-lg flex-shrink-0" style={{ color }}>→</span>
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+            {/* Arrow */}
+            <span
+              className="flex-shrink-0 font-display"
+              style={{
+                fontSize: 'clamp(10px, 2.5vw, 14px)',
+                color: visited ? color : '#ffffff22',
+              }}
+            >
+              →
+            </span>
+          </motion.button>
+        );
+      })}
+    </div>
   );
 };
