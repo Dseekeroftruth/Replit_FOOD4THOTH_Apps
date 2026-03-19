@@ -48,3 +48,9 @@ id = "Ekcfav3zP17fJLue421_M"
 uri = "file://artifacts/neon-serpent-spiral/public/images/madame-neon.png"
 type = "image"
 title = "MADAME NEON — Cosmic Diner Owner"
+
+[[outputs]]
+id = "4cKw_13-KzmnMVDWRy_Oa"
+uri = "file://character-portraits.zip"
+type = "unspecified"
+title = "Neon Serpent Spiral — All Character Portraits (12 images)"
