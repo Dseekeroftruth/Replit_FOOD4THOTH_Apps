@@ -1,0 +1,51 @@
+Typography & Design Upgrades
+Three-Font System
+Before: Every piece of text used a single font — Inter at various weights.
+
+After: Three purpose-built typefaces, each with a specific role:
+
+Cormorant Garamond — the oracle voice
+A classical serif with deep Renaissance roots. Used wherever the app speaks with authority or mysticism:
+
+Page titles: 38px Bold, letter-spacing 1.5, line-height 44
+Hexagram names in readings and library: 34px Bold
+Oracle/classical body text: 17px Italic, line-height 30, letter-spacing 0.2 — used for hexagram descriptions, judgments, image texts, and line meanings
+Hero subtitle/tagline text
+Trigram names, card names, section headings inside reading cards
+Cinzel — the ceremonial label
+A Roman-inscription style all-caps typeface. Used for UI structure and navigation:
+
+Section headers and labels: 9–10px Regular, letter-spacing 2.5–3, forced uppercase
+Tab bar labels
+Filter pills (All / Coin / Manual / Fractal / Photo)
+Primary action buttons: 12px SemiBold, letter-spacing 2
+Notification and settings UI labels
+Stats card headings
+Inter — the functional workhorse
+Kept for legibility in data-dense and interactive contexts:
+
+Body paragraphs and instructional text: 15px Regular, line-height 26
+Search bar input text
+Date and metadata stamps
+Time picker numerals (intentionally kept Inter for numeric clarity)
+Large stat count numbers (e.g. "47 readings")
+Background Art — "The Celestial Oracle Chart"
+A full-screen SVG illustration rendered on every screen, absolutely positioned behind all content. Drawn in gold on both dark (ink-black) and light (parchment) themes at carefully calibrated low opacity so it enriches without distracting.
+
+Fourteen distinct layers compose the image:
+
+Layer	Detail
+Star field	55 pre-placed dots of two sizes scattered across the full screen
+Radial grid	24 lines at 15° intervals radiating from the mandala center
+Concentric rings	7 circles from r=48 to r=318, two emphasized
+Outer tick marks	32 marks at 11.25° on the compass ring
+Inner tick marks	16 marks at 22.5° on the Bagua ring
+Lotus petals	8 elongated petal shapes around the innermost circle
+Diamond marks	8 diamond ornaments at cardinal + diagonal positions
+Eight Bagua trigrams	King Wen Later Heaven arrangement — all 8 trigrams with correct solid/broken lines at compass positions
+Yin-yang	Classic S-curve outline with filled/hollow dots at center
+Mountain silhouette	3-layer ink-wash style peaks across the lower half of the screen
+Water waves	5 gentle wave arcs at the base
+Cloud scrolls	6 traditional 祥云 cloud ornaments — four corners plus top/bottom center
+Border frame	Double rectangular frame, 7px and 13px inset from screen edges
+Corner ornaments	Gold dot + two right-angle lines at each corner of the frame
