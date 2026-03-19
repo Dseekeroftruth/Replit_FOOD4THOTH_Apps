@@ -3,6 +3,7 @@ import { useGameStore } from '../../game/gameState';
 import { ZONES } from '../../game/zones';
 import { CheckerboardEffect } from '../../effects/CheckerboardEffect';
 import { NeonMarble } from '../../effects/NeonMarble';
+import { NpcWorldSprite } from '../sprites/NpcWorldSprites';
 
 const NPC_BG_COLORS: Record<string, string> = {
   'zephyr': '#00FFFF', 'loco': '#FF6600', 'glitch': '#39FF14',
@@ -374,53 +375,22 @@ export const ZoneBackground = () => {
       {/* Zone-specific visual elements */}
       {ZONE_VISUAL_ELEMENTS[currentZone]}
 
-      {/* NPC PNG portraits — background characters using real images */}
+      {/* Displaced NPC world sprites — decorative background characters */}
       {zone.npcs.map((npcId) => {
         const color = NPC_BG_COLORS[npcId] || '#ffffff';
         const pos = NPC_BG_POS[npcId] || { top: '8%', right: '4%' };
-        const pngName = npcId === 'oracle' ? 'oracle-9' : npcId;
-        const src = `${import.meta.env.BASE_URL}images/${pngName}.png`;
         return (
           <div
             key={`bg-npc-${npcId}`}
             className="absolute pointer-events-none"
             style={{
               ...pos,
+              opacity: 0.3,
+              filter: `drop-shadow(0 0 12px ${color}) drop-shadow(0 0 24px ${color}44)`,
               zIndex: 1,
-              filter: `drop-shadow(0 0 10px ${color}) drop-shadow(0 0 20px ${color}66)`,
             }}
           >
-            <div style={{ position: 'relative', width: 90, height: 110 }}>
-              <img
-                src={src}
-                alt={npcId}
-                style={{
-                  width: 90,
-                  height: 110,
-                  objectFit: 'cover',
-                  objectPosition: 'top',
-                  display: 'block',
-                  borderRadius: 8,
-                  border: `1px solid ${color}66`,
-                }}
-              />
-              {/* Scanline overlay */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  borderRadius: 8,
-                  background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 4px)',
-                }}
-              />
-              {/* Neon border glow */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  borderRadius: 8,
-                  boxShadow: `inset 0 0 8px ${color}44`,
-                }}
-              />
-            </div>
+            <NpcWorldSprite npcId={npcId} width={72} height={90} />
           </div>
         );
       })}
