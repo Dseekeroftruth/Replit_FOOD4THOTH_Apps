@@ -1,0 +1,50 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "NRZFuKr0xL_c-vZqgb7L-"
+uri = "file://artifacts/neon-serpent-spiral/public/images/glitch.png"
+type = "image"
+title = "GLITCH — AI Broadcast Director"
+
+[[outputs]]
+id = "EGTpVEDmBm11oY0fvnyIH"
+uri = "file://artifacts/neon-serpent-spiral/public/images/vyrex.png"
+type = "image"
+title = "VYREX — Neon Shaman"
+
+[[outputs]]
+id = "XVk4ZYb-FfykdBt-oI23y"
+uri = "file://artifacts/neon-serpent-spiral/public/images/moxie.png"
+type = "image"
+title = "MOXIE — Chaos Bureaucrat"
+
+[[outputs]]
+id = "aeFbH4QZOSXxW_KI-7qmz"
+uri = "file://artifacts/neon-serpent-spiral/public/images/crunch.png"
+type = "image"
+title = "CRUNCH — Sentient Vending Machine"
+
+[[outputs]]
+id = "42nhJ1pzbIObYjy2hP-Gb"
+uri = "file://artifacts/neon-serpent-spiral/public/images/bloom.png"
+type = "image"
+title = "BLOOM — Galactic Gardener"
+
+[[outputs]]
+id = "hhCdaqwbDUGEE2siCAWqZ"
+uri = "file://artifacts/neon-serpent-spiral/public/images/zax.png"
+type = "image"
+title = "ZAX — Glitch Librarian"
+
+[[outputs]]
+id = "XXRXg0bykIlkrH1hFqn7Z"
+uri = "file://artifacts/neon-serpent-spiral/public/images/oracle-9.png"
+type = "image"
+title = "ORACLE-9 — Sacred Geometry Prophet"
+
+[[outputs]]
+id = "Ekcfav3zP17fJLue421_M"
+uri = "file://artifacts/neon-serpent-spiral/public/images/madame-neon.png"
+type = "image"
+title = "MADAME NEON — Cosmic Diner Owner"
