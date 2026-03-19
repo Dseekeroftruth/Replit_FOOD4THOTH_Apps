@@ -86,7 +86,7 @@ export const HotspotLayer = () => {
   };
 
   return (
-    <div className="absolute inset-0 z-10">
+    <div className="absolute inset-0 z-10" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
 
       {/* ── HOTSPOTS ── always visible, glowing interactive objects */}
       {zone.hotspots.map((hotspot) => {
@@ -253,8 +253,9 @@ const FirstVisitHint = () => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="absolute top-14 left-1/2 -translate-x-1/2 z-20 px-4 py-2 font-display text-[9px] sm:text-xs text-center whitespace-nowrap"
+          className="absolute left-1/2 -translate-x-1/2 z-20 px-4 py-2 font-display text-[9px] sm:text-xs text-center whitespace-nowrap"
           style={{
+            top: 'calc(44px + env(safe-area-inset-top) + 12px)',
             background: 'rgba(0,0,0,0.85)',
             border: '1px solid #00FFFF44',
             color: '#00FFFF',

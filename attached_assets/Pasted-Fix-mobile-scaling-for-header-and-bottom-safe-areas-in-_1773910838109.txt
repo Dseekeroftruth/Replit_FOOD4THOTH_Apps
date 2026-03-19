@@ -1,0 +1,65 @@
+Fix mobile scaling for header and bottom safe areas in this React/Vite web game — without changing any existing styles, designs, or functionality. Only add or fix, never remove.
+
+1. index.html — viewport meta tag
+Ensure the viewport meta includes viewport-fit=cover and mobile web app tags:
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+2. index.css — body and root rules
+Add these to the global CSS:
+
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+img {
+  image-rendering: auto; /* photos must not inherit pixelated from body */
+}
+button, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 44px; /* Apple's minimum tap target */
+}
+3. GameScreen container — use dynamic viewport height
+Replace h-screen / height: 100vh with:
+
+style={{ height: '100dvh', minHeight: '-webkit-fill-available' }}
+100dvh uses the true dynamic viewport height on iOS Safari (excludes browser chrome). -webkit-fill-available is the fallback for older iOS.
+
+4. StatusBar — account for notch
+The top bar must have its height and top padding account for the notch:
+
+style={{
+  height: 'calc(44px + env(safe-area-inset-top))',
+  paddingTop: 'env(safe-area-inset-top)',
+}}
+5. Any fixed element near the top (signs, labels, banners)
+Replace top-8 or hardcoded top: 32px with:
+
+style={{ top: 'calc(44px + env(safe-area-inset-top) + 12px)' }}
+This puts the element 12px below the StatusBar on every device including notched iPhones.
+
+6. Any fixed element near the bottom (travel button, nav)
+Replace bottom-4 className with inline style:
+
+style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+This keeps buttons above the iPhone home indicator bar.
+
+7. Interactive/hotspot layer — keep coordinate grid intact
+The interactive hotspot layer and the visual background layer MUST share the same coordinate space. Both should use position: absolute; inset: 0 (or position: fixed; inset: 0). Do NOT offset one container relative to the other or the click targets will visually misalign from the background graphics. Only apply paddingBottom: env(safe-area-inset-bottom) so content doesn't hide behind the home bar.
+
+8. Slide-up drawers from bottom
+Any drawer anchored at bottom: 0 already works correctly. Just add paddingBottom: env(safe-area-inset-bottom) to its inner content so list items aren't hidden behind the home bar

@@ -32,13 +32,13 @@ export const NavigationPanel = () => {
       {/* Compact TRAVEL button — bottom-left, small, never covers NPCs */}
       <button
         onClick={() => canOpen && setIsOpen(true)}
-        className="fixed bottom-4 left-4 z-20 bg-black/90 border font-display text-[10px] sm:text-xs uppercase tracking-widest transition-all active:scale-95"
+        className="fixed left-4 z-20 bg-black/90 border font-display text-[10px] sm:text-xs uppercase tracking-widest transition-all active:scale-95"
         style={{
+          bottom: 'calc(1rem + env(safe-area-inset-bottom))',
           borderColor: canOpen ? '#39FF14' : '#ffffff22',
           color: canOpen ? '#39FF14' : '#ffffff33',
           boxShadow: canOpen ? '0 0 8px #39FF1433' : 'none',
           padding: 'clamp(6px, 2vw, 10px) clamp(10px, 3vw, 16px)',
-          paddingBottom: 'calc(clamp(6px, 2vw, 10px) + env(safe-area-inset-bottom))',
         }}
       >
         TRAVEL →

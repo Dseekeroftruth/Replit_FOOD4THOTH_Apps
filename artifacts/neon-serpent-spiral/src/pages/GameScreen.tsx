@@ -22,7 +22,7 @@ export const GameScreen = () => {
   const activeMinigame = useGameStore(s => s.activeMinigame);
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden selection:bg-transparent">
+    <div className="relative w-full bg-black overflow-hidden selection:bg-transparent" style={{ height: '100dvh', minHeight: '-webkit-fill-available' }}>
       {/* Background & World */}
       <ZoneBackground />
       <HotspotLayer />
