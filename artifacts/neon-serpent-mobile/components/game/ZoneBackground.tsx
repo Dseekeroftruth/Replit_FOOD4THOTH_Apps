@@ -221,7 +221,7 @@ export default function ZoneBackground() {
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
       />
-      {dots.map(d => <FloatingDot key={d.key} {...d} />)}
+      {dots.map(({ key, ...dotProps }) => <FloatingDot key={key} {...dotProps} />)}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <ZoneScene zoneId={currentZone} />
       </View>
