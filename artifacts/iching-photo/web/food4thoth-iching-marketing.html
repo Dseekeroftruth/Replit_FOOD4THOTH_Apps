@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food4Thoth I Ching Oracle — Three Editions of Ancient Wisdom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dim:#9A7A32;
+  --black:#0D0D0D;--dark2:#1A1A1A;--dark3:#222222;
+  --text:#F0E8D8;--muted:#9A8E78;--border:rgba(201,168,76,0.2);
+  --purple:#9B72CF;--teal:#4CA89A;--amber:#C97B4C
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Inter',sans-serif;line-height:1.6;overflow-x:hidden}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,.12) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 20% 80%,rgba(155,114,207,.08) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(76,175,125,.06) 0%,transparent 60%);pointer-events:none}
+.hero-symbols{font-size:clamp(18px,3.5vw,28px);letter-spacing:14px;color:var(--gold);margin-bottom:36px;animation:fadeDown 1s ease both}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,7vw,76px);font-weight:700;color:var(--gold);line-height:1.08;letter-spacing:1.5px;animation:fadeDown 1s .2s ease both}
+.hero-subtitle{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,2.2vw,22px);font-style:italic;color:var(--muted);margin-top:12px;letter-spacing:.2px;animation:fadeDown 1s .3s ease both}
+.hero-desc{max-width:660px;margin:28px auto 0;font-size:clamp(15px,1.8vw,17px);color:rgba(240,232,216,.75);line-height:1.85;font-weight:300;animation:fadeDown 1s .4s ease both}
+.hero-cta{margin-top:48px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeDown 1s .5s ease both}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--black);font-family:'Cinzel',serif;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:15px 30px;border-radius:50px;text-decoration:none;transition:all .2s;box-shadow:0 4px 24px rgba(201,168,76,.3)}
+.btn-primary:hover{background:var(--gold-light);box-shadow:0 8px 36px rgba(201,168,76,.45);transform:translateY(-2px)}
+.btn-secondary{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-weight:400;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:15px 30px;border-radius:50px;border:1.5px solid var(--gold);text-decoration:none;transition:all .2s}
+.btn-secondary:hover{background:rgba(201,168,76,.08);transform:translateY(-2px)}
+
+/* LAYOUT */
+.divider{display:flex;align-items:center;gap:16px;padding:0 40px;margin:60px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.divider span{color:var(--gold);font-size:20px;letter-spacing:8px}
+section{padding:80px 24px}
+.container{max-width:1100px;margin:0 auto}
+.label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:3px;color:var(--gold-dim);text-transform:uppercase;text-align:center;margin-bottom:14px}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,46px);font-weight:700;color:var(--gold);text-align:center;margin-bottom:16px;line-height:1.2}
+.sbody{text-align:center;color:var(--muted);font-size:16px;max-width:620px;margin:0 auto 52px;line-height:1.85;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px}
+
+/* EDITIONS */
+.editions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;max-width:1100px;margin:0 auto}
+.edition-card{background:var(--dark2);border:1px solid var(--border);border-radius:24px;padding:36px 28px;position:relative;overflow:hidden;transition:all .35s}
+.edition-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--card-top,var(--gold))}
+.edition-card.featured{border-color:rgba(201,168,76,.5);box-shadow:0 0 60px rgba(201,168,76,.08)}
+.edition-card.elite{border-color:rgba(155,114,207,.4)}
+.edition-card.elite::before{background:linear-gradient(90deg,var(--gold),var(--purple),var(--gold))}
+.edition-card:hover{transform:translateY(-6px);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.edition-badge{font-family:'Cinzel',serif;font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:10px;display:block}
+.edition-name{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--gold);margin-bottom:6px;line-height:1.1}
+.edition-card.elite .edition-name{background:linear-gradient(135deg,var(--gold-light),var(--purple),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.edition-price{font-family:'Cinzel',serif;font-size:28px;font-weight:600;color:var(--text);margin-bottom:18px}
+.edition-price span{font-size:14px;color:var(--muted);font-weight:400}
+.edition-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--muted);margin-bottom:24px;line-height:1.6;border-bottom:1px solid var(--border);padding-bottom:20px}
+.feat-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.feat-list li{font-size:14px;color:var(--muted);display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.feat-list li.has{color:var(--text)}
+.feat-list li.missing{opacity:.38}
+.feat-check{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;margin-top:1px}
+.feat-check.yes{background:rgba(201,168,76,.2);color:var(--gold)}
+.feat-check.no{background:rgba(255,255,255,.06);color:rgba(255,255,255,.2)}
+.feat-check.star{background:linear-gradient(135deg,rgba(201,168,76,.25),rgba(155,114,207,.25));color:var(--gold-light)}
+.edition-btn{display:block;text-align:center;font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:14px 24px;border-radius:50px;text-decoration:none;transition:all .2s}
+.edition-btn.lite{background:transparent;color:var(--gold);border:1.5px solid rgba(201,168,76,.4)}
+.edition-btn.lite:hover{border-color:var(--gold);background:rgba(201,168,76,.06)}
+.edition-btn.pro{background:var(--gold);color:var(--black)}
+.edition-btn.pro:hover{background:var(--gold-light);box-shadow:0 6px 28px rgba(201,168,76,.4)}
+.edition-btn.elite{background:linear-gradient(135deg,var(--gold-dim),var(--purple));color:var(--text)}
+.edition-btn.elite:hover{background:linear-gradient(135deg,var(--gold),var(--purple));box-shadow:0 6px 28px rgba(155,114,207,.3)}
+
+/* METHODS */
+.methods-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.method-card{background:var(--dark2);border:1px solid var(--border);border-radius:20px;padding:28px 24px;transition:all .3s;position:relative;overflow:hidden}
+.method-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent,var(--gold));opacity:0;transition:opacity .3s}
+.method-card:hover{border-color:var(--card-accent,var(--gold));transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.method-card:hover::before{opacity:1}
+.method-icon{font-size:32px;margin-bottom:16px;display:block}
+.method-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:10px}
+.method-body{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* COMPARISON TABLE */
+.comp-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:32px}
+.comp-table th{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-dim);padding:16px 20px;text-align:center;border-bottom:1px solid var(--border)}
+.comp-table th:first-child{text-align:left}
+.comp-table th.pro-col{color:var(--gold)}
+.comp-table th.elite-col{background:linear-gradient(135deg,rgba(201,168,76,.06),rgba(155,114,207,.06));color:var(--gold-light);border-radius:12px 12px 0 0}
+.comp-table td{padding:14px 20px;font-size:14px;color:var(--muted);border-bottom:1px solid rgba(201,168,76,.06);text-align:center}
+.comp-table td:first-child{text-align:left;color:var(--text);font-size:13px}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table .check{color:var(--gold);font-size:16px}
+.comp-table .cross{color:rgba(255,255,255,.2);font-size:14px}
+.comp-table .star-cell{color:var(--gold-light)}
+.comp-table tr:hover td{background:rgba(201,168,76,.03)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.feat{display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--dark2);border:1px solid var(--border);border-radius:14px}
+.feat-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:8px}
+.feat-text{font-size:14px;color:var(--muted);line-height:1.6}
+.feat-text strong{color:var(--text);font-weight:500;display:block;margin-bottom:3px;font-size:15px}
+
+/* TRIGRAMS */
+.trigrams-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:580px){.trigrams-grid{grid-template-columns:repeat(2,1fr)}}
+.trig{background:var(--dark2);border:1px solid var(--border);border-radius:14px;padding:20px 14px;text-align:center;transition:all .2s}
+.trig:hover{border-color:rgba(201,168,76,.5)}
+.trig-sym{font-size:30px;color:var(--gold);display:block;margin-bottom:8px}
+.trig-name{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--text);margin-bottom:3px}
+.trig-meaning{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* QUOTE */
+.quote-section{background:linear-gradient(135deg,var(--dark2),var(--dark3));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.quote-box{max-width:720px;margin:0 auto;text-align:center}
+.qmark{font-family:'Cormorant Garamond',serif;font-size:80px;color:var(--gold);line-height:.5;margin-bottom:20px;display:block;opacity:.35}
+.qtext{font-family:'Cormorant Garamond',serif;font-size:clamp(18px,2.5vw,26px);font-style:italic;color:var(--text);line-height:1.75;margin-bottom:24px}
+.qattr{font-family:'Cinzel',serif;font-size:11px;color:var(--gold-dim);letter-spacing:2px;text-transform:uppercase}
+
+/* STEPS */
+.steps-list{display:flex;flex-direction:column;gap:18px;max-width:720px;margin:0 auto}
+.step-row{display:flex;align-items:flex-start;gap:20px;padding:22px;background:var(--dark2);border:1px solid var(--border);border-radius:16px;transition:all .2s}
+.step-row:hover{border-color:rgba(201,168,76,.4)}
+.step-num{width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--black);font-family:'Cinzel',serif;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-content h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:5px}
+.step-content p{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media(max-width:680px){.about-grid{grid-template-columns:1fr}}
+.about-text h3{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--gold);margin-bottom:16px}
+.about-text p{font-size:15px;color:var(--muted);line-height:1.9;margin-bottom:14px}
+.values{display:flex;flex-direction:column;gap:12px}
+.value-row{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--dark2);border:1px solid var(--border);border-radius:12px}
+.value-icon{font-size:22px;flex-shrink:0}
+.value-label{font-size:14px;color:var(--muted);line-height:1.5}
+.value-label strong{color:var(--text);display:block;font-weight:500}
+
+/* CTA */
+.cta-section{text-align:center;padding:100px 24px;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(201,168,76,.07) 0%,transparent 70%)}
+.cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,5vw,54px);font-weight:700;color:var(--gold);margin-bottom:16px;line-height:1.15;letter-spacing:1px}
+.cta-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--muted);max-width:500px;margin:0 auto 40px;line-height:1.75}
+.cta-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 24px;text-align:center}
+.footer-syms{font-size:18px;color:var(--gold);letter-spacing:10px;margin-bottom:16px;opacity:.55}
+.footer-copy{font-size:13px;color:var(--muted);line-height:1.9}
+.footer-copy a{color:var(--gold-dim);text-decoration:none}
+
+/* ANIMATIONS */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 60px rgba(201,168,76,.3),0 0 120px rgba(201,168,76,.1)}50%{box-shadow:0 0 80px rgba(201,168,76,.5),0 0 160px rgba(201,168,76,.18)}}
+@media(max-width:480px){.hero-cta{flex-direction:column;align-items:center}.btn-primary,.btn-secondary{width:100%;max-width:300px;justify-content:center}}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-symbols">&#9776; &#9783; &#9779; &#9780; &#9781; &#9778; &#9782; &#9777;</div>
+  <h1 class="hero-title">Food4Thoth<br>I Ching Oracle</h1>
+  <p class="hero-subtitle">Ancient Wisdom &middot; Modern Divination &middot; Three Sacred Editions</p>
+  <p class="hero-desc">A multidimensional divination experience blending the 3,000-year-old Book of Changes with fractal generative art and personal photo analysis. Four unique paths to 64 hexagrams and infinite insight — now available in three distinct editions.</p>
+  <div class="hero-cta">
+    <a href="#editions" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Choose Your Edition
+    </a>
+    <a href="https://food4thoth.com" class="btn-secondary" target="_blank">&#127760; Visit Food4Thoth</a>
+  </div>
+</section>
+
+<div class="divider"><span>&#9776; &#9783; &#9779;</span></div>
+
+<!-- THREE EDITIONS -->
+<section id="editions">
+  <div class="container">
+    <p class="label">Three Sacred Editions</p>
+    <h2 class="stitle">Choose Your Path</h2>
+    <p class="sbody">Every edition carries the full wisdom of the I Ching — the edition you choose determines the depth of the experience.</p>
+
+    <div class="editions-grid">
+
+      <!-- LITE -->
+      <div class="edition-card" style="--card-top:var(--gold-dim)">
+        <span class="edition-badge">Entry Edition</span>
+        <div class="edition-name">I Ching Lite</div>
+        <div class="edition-price">$7.99 <span>one-time</span></div>
+        <p class="edition-tagline">The essential oracle. Everything you need to consult the Book of Changes — four divination methods, all 64 hexagrams, a personal reading journal.</p>
+        <ul class="feat-list">
+          <li class="has"><span class="feat-check yes">✓</span>Coin toss — auto all-6 or one at a time</li>
+          <li class="has"><span class="feat-check yes">✓</span>Manual line selection</li>
+          <li class="has"><span class="feat-check yes">✓</span>Fractal oracle (basic)</li>
+          <li class="has"><span class="feat-check yes">✓</span>Photo oracle</li>
+          <li class="has"><span class="feat-check yes">✓</span>Hexagram display + changing lines</li>
+          <li class="has"><span class="feat-check yes">✓</span>Save readings to journal</li>
+          <li class="has"><span class="feat-check yes">✓</span>Dark &amp; light mode</li>
+          <li class="missing"><span class="feat-check no">—</span>Advanced fractal modes</li>
+          <li class="missing"><span class="feat-check no">—</span>3D animated coins</li>
+          <li class="missing"><span class="feat-check no">—</span>Reading export as image</li>
+          <li class="missing"><span class="feat-check no">—</span>64-hexagram library tab</li>
+          <li class="missing"><span class="feat-check no">—</span>Reading stats &amp; journal</li>
+          <li class="missing"><span class="feat-check no">—</span>Sound effects</li>
+          <li class="missing"><span class="feat-check no">—</span>Daily hexagram notifications</li>
+          <li class="missing"><span class="feat-check no">—</span>Onboarding walkthrough</li>
+        </ul>
+        <a href="#" class="edition-btn lite">Download Lite</a>
+      </div>
+
+      <!-- PRO -->
+      <div class="edition-card featured" style="--card-top:var(--gold)">
+        <span class="edition-badge" style="color:var(--gold)">Most Complete</span>
+        <div class="edition-name">I Ching PRO</div>
+        <div class="edition-price">$9.99 <span>one-time</span></div>
+        <p class="edition-tagline">The full oracle suite. Every divination method fully realized — 7 fractal modes, 3D animated coins, yarrow animation, export, library, stats, sound, and daily hexagram notifications.</p>
+        <ul class="feat-list">
+          <li class="has"><span class="feat-check yes">✓</span>Everything in Lite</li>
+          <li class="has"><span class="feat-check yes">✓</span>7 fractal modes — Flow Field, Spiral, Tree, Julia Set, Labyrinth, Mandelbrot, Barnsley Fern + 7 vivid color sets</li>
+          <li class="has"><span class="feat-check yes">✓</span>3D animated coin toss</li>
+          <li class="has"><span class="feat-check yes">✓</span>Yarrow stalk sprite animation</li>
+          <li class="has"><span class="feat-check yes">✓</span>Sound effects — coin toss + yarrow audio</li>
+          <li class="has"><span class="feat-check yes">✓</span>Browsable 64-hexagram library</li>
+          <li class="has"><span class="feat-check yes">✓</span>Reading journal with stats + date groups</li>
+          <li class="has"><span class="feat-check yes">✓</span>Export reading as styled image</li>
+          <li class="has"><span class="feat-check yes">✓</span>Daily hexagram push notification</li>
+          <li class="has"><span class="feat-check yes">✓</span>4-slide onboarding walkthrough</li>
+          <li class="has"><span class="feat-check yes">✓</span>In-app review prompt</li>
+        </ul>
+        <a href="#" class="edition-btn pro">&#x2197; Download PRO — $9.99</a>
+      </div>
+
+      <!-- ORNATE ELITE -->
+      <div class="edition-card elite">
+        <span class="edition-badge" style="color:var(--purple)">Premium Edition</span>
+        <div class="edition-name">I Ching Ornate Elite</div>
+        <div class="edition-price" style="background:linear-gradient(135deg,var(--gold-light),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Elite <span style="-webkit-text-fill-color:var(--muted)">pricing</span></div>
+        <p class="edition-tagline">The ceremonial oracle. Every PRO feature elevated with a three-font classical typography system and a full-screen sacred geometry illustration behind every screen.</p>
+        <ul class="feat-list">
+          <li class="has"><span class="feat-check yes">✓</span>Everything in PRO</li>
+          <li class="has"><span class="feat-check star">✦</span>Cormorant Garamond — oracle voice typeface for all titles, hexagram names, classical text</li>
+          <li class="has"><span class="feat-check star">✦</span>Cinzel — ceremonial Roman-inscription labels, tabs, buttons, section headers</li>
+          <li class="has"><span class="feat-check star">✦</span>Inter — functional precision for body text, inputs, numeric displays</li>
+          <li class="has"><span class="feat-check star">✦</span>Sacred geometry background art on every screen — yin-yang, 8 Bagua trigrams, 7 concentric rings, lotus petals, mountain silhouette, star field, cloud scrolls, decorative border</li>
+          <li class="has"><span class="feat-check star">✦</span>Gold-on-ink-black &amp; gold-on-parchment theme modes</li>
+        </ul>
+        <a href="#" class="edition-btn elite">✦ Discover Ornate Elite</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9781; &#9778; &#9782; &#9777;</span></div>
+
+<!-- COMPARISON TABLE -->
+<section>
+  <div class="container">
+    <p class="label">Edition Comparison</p>
+    <h2 class="stitle">Feature by Feature</h2>
+    <div class="table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Lite<br><span style="font-size:11px;color:var(--muted)">$7.99</span></th>
+            <th class="pro-col">PRO<br><span style="font-size:11px;color:var(--gold-dim)">$9.99</span></th>
+            <th class="elite-col">Ornate Elite<br><span style="font-size:11px;color:var(--muted)">Premium</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Coin toss (auto + manual)</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Manual line selection</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Photo oracle</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Basic fractal oracle</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Hexagram + changing lines</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Save readings</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Dark &amp; light mode</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>7 fractal modes + vivid color sets</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>3D animated coin toss</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Yarrow stalk sprite animation</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Coin &amp; yarrow sound effects</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>64-hexagram library tab</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Journal with stats + date groups</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Export reading as image</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Daily hexagram notification</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>4-slide onboarding</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>In-app review prompt</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+          <tr><td>Cormorant / Cinzel / Inter typography</td><td class="cross">—</td><td class="cross">—</td><td class="star-cell">✦</td></tr>
+          <tr><td>Sacred geometry background art</td><td class="cross">—</td><td class="cross">—</td><td class="star-cell">✦</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9776; &#9779; &#9781;</span></div>
+
+<!-- METHODS -->
+<section id="features">
+  <div class="container">
+    <p class="label">Four Paths to Wisdom</p>
+    <h2 class="stitle">Choose Your Oracle Method</h2>
+    <p class="sbody">Whether you trust spontaneity, deliberate intention, visual art, or personal memory — every path resolves to the same 64-hexagram wisdom tradition.</p>
+    <div class="methods-grid">
+      <div class="method-card" style="--card-accent:#C9A84C">
+        <span class="method-icon">&#128302;</span>
+        <h3 class="method-title">Coin Toss</h3>
+        <p class="method-body">A digital recreation of the classical three-coin method. Cast all six lines instantly or build them one at a time. PRO adds 3D animated coins and authentic coin toss sound effects for a fully tactile experience.</p>
+      </div>
+      <div class="method-card" style="--card-accent:#7B9EA8">
+        <span class="method-icon">&#9997;&#65039;</span>
+        <h3 class="method-title">Manual Input</h3>
+        <p class="method-body">Select each line by hand — solid, broken, or changing — for complete deliberate control. Mix manual and auto input to suit your intuition exactly.</p>
+      </div>
+      <div class="method-card" style="--card-accent:#9B72CF">
+        <span class="method-icon">&#127756;</span>
+        <h3 class="method-title">Fractal Oracle</h3>
+        <p class="method-body">Draw on the canvas and let generative fractal art translate your strokes into hexagram lines. PRO includes 14 modes across two collections — Classic (Flow Field, Spiral, Tree, Julia Set, Labyrinth, Mandelbrot, Barnsley Fern) and Vivid (Rainbow, Neon, Psychedelic, Plasma, Galaxy, Prism, Fire).</p>
+      </div>
+      <div class="method-card" style="--card-accent:#C97B4C">
+        <span class="method-icon">&#128247;</span>
+        <h3 class="method-title">Photo Oracle</h3>
+        <p class="method-body">Select any photo from your device. The app analyzes its color composition to generate a hexagram unique to that exact image — every photo tells a different story. PRO lets you export the reading alongside your source photo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9780; &#9778; &#9782;</span></div>
+
+<!-- QUOTE -->
+<section class="quote-section">
+  <div class="container">
+    <div class="quote-box">
+      <span class="qmark">&ldquo;</span>
+      <p class="qtext">The I Ching insists upon self-knowledge throughout. The method by which this is to be achieved is open to every kind of misuse, and is therefore not for the frivolous-minded and immature.</p>
+      <p class="qattr">— Carl Gustav Jung, Foreword to the I Ching</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9777; &#9783; &#9780;</span></div>
+
+<!-- HOW IT WORKS -->
+<section>
+  <div class="container">
+    <p class="label">How It Works</p>
+    <h2 class="stitle">From Question to Hexagram</h2>
+    <p class="sbody">A reading takes less than a minute. The depth of reflection it offers can last a lifetime.</p>
+    <div class="steps-list">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Hold your question</h4>
+          <p>Form a clear, sincere question in your mind. The I Ching responds best to genuine seeking — matters of relationship, decision, direction, or inner state.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Choose your method</h4>
+          <p>Select Coin Toss, Manual, Fractal, or Photo. Each method channels the question differently — choose the one that feels most resonant.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Cast your six lines</h4>
+          <p>The app builds your hexagram line by line — solid (yang) or broken (yin) — including any changing lines that point to a transformed second hexagram.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Read the oracle's response</h4>
+          <p>The Judgement, Image, and applicable changing-line meanings are presented clearly. The transformed hexagram, if any, reveals where the situation is moving.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Save, export, or reflect</h4>
+          <p>Save the reading to your personal journal, export it as a styled image to share, or simply sit with the wisdom. PRO tracks patterns across all your readings over time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9779; &#9781; &#9778;</span></div>
+
+<!-- TRIGRAMS -->
+<section>
+  <div class="container">
+    <p class="label">The Eight Trigrams</p>
+    <h2 class="stitle">The Foundations of the Oracle</h2>
+    <p class="sbody">Every hexagram is a pairing of two of the eight primal trigrams — each a symbol of a fundamental force in nature and human experience.</p>
+    <div class="trigrams-grid">
+      <div class="trig"><span class="trig-sym">&#9776;</span><div class="trig-name">Qian</div><div class="trig-meaning">Heaven · The Creative</div></div>
+      <div class="trig"><span class="trig-sym">&#9783;</span><div class="trig-name">Kun</div><div class="trig-meaning">Earth · The Receptive</div></div>
+      <div class="trig"><span class="trig-sym">&#9779;</span><div class="trig-name">Zhen</div><div class="trig-meaning">Thunder · The Arousing</div></div>
+      <div class="trig"><span class="trig-sym">&#9780;</span><div class="trig-name">Xun</div><div class="trig-meaning">Wind · The Gentle</div></div>
+      <div class="trig"><span class="trig-sym">&#9781;</span><div class="trig-name">Kan</div><div class="trig-meaning">Water · The Abysmal</div></div>
+      <div class="trig"><span class="trig-sym">&#9778;</span><div class="trig-name">Li</div><div class="trig-meaning">Fire · The Clinging</div></div>
+      <div class="trig"><span class="trig-sym">&#9782;</span><div class="trig-name">Gen</div><div class="trig-meaning">Mountain · Keeping Still</div></div>
+      <div class="trig"><span class="trig-sym">&#9777;</span><div class="trig-name">Dui</div><div class="trig-meaning">Lake · The Joyous</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9776; &#9783; &#9779; &#9780;</span></div>
+
+<!-- ORNATE ELITE SPOTLIGHT -->
+<section style="background:linear-gradient(135deg,rgba(155,114,207,.06) 0%,rgba(201,168,76,.04) 100%);border-top:1px solid rgba(155,114,207,.15);border-bottom:1px solid rgba(155,114,207,.15)">
+  <div class="container">
+    <p class="label" style="color:var(--purple)">Ornate Elite Exclusive</p>
+    <h2 class="stitle">The Celestial Oracle Chart</h2>
+    <p class="sbody">Behind every screen in the Ornate Elite edition, a hand-crafted sacred geometry illustration is rendered at precisely calibrated opacity — enriching without distracting.</p>
+    <div class="features-grid">
+      <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div><div class="feat-text"><strong>Yin-Yang at Center</strong>Classic S-curve mandala at the composition's heart, surrounded by eight lotus petals.</div></div>
+      <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div><div class="feat-text"><strong>Eight Bagua Trigrams</strong>All 8 trigrams in King Wen Later Heaven arrangement at precise compass positions with correct solid/broken lines.</div></div>
+      <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div><div class="feat-text"><strong>Seven Concentric Rings</strong>From r=48 to r=318, including emphasized compass ring with 32 outer tick marks and Bagua ring with 16 inner marks.</div></div>
+      <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div><div class="feat-text"><strong>Radial Grid + Stars</strong>24 lines at 15° intervals radiating from center, plus 55 pre-seeded stars of two sizes across the full background.</div></div>
+      <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div><div class="feat-text"><strong>Mountain Silhouette</strong>Three-layer ink-wash style peaks across the lower half of the screen, grounding the celestial composition.</div></div>
+      <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div><div class="feat-text"><strong>Cloud Scrolls + Border</strong>Six traditional 祥云 cloud ornaments at corners and centers, inside a double decorative border frame with corner ornaments.</div></div>
+    </div>
+    <div style="margin-top:48px;text-align:center">
+      <p class="label" style="color:var(--gold);margin-bottom:20px">Three-Font Typography System</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:800px;margin:0 auto">
+        <div style="background:var(--dark2);border:1px solid rgba(155,114,207,.25);border-radius:14px;padding:22px">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--gold);margin-bottom:6px">Cormorant Garamond</div>
+          <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:10px">The Oracle Voice</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6">Page titles, hexagram names, classical body text, judgements, image texts — all oracle speech.</div>
+        </div>
+        <div style="background:var(--dark2);border:1px solid rgba(155,114,207,.25);border-radius:14px;padding:22px">
+          <div style="font-family:'Cinzel',serif;font-size:18px;font-weight:600;color:var(--gold);margin-bottom:6px;letter-spacing:2px">CINZEL</div>
+          <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:10px">The Ceremonial Label</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6">Section headers, tab labels, filter pills, primary buttons — all UI structure and navigation.</div>
+        </div>
+        <div style="background:var(--dark2);border:1px solid rgba(155,114,207,.25);border-radius:14px;padding:22px">
+          <div style="font-family:'Inter',sans-serif;font-size:18px;font-weight:500;color:var(--gold);margin-bottom:6px">Inter</div>
+          <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:10px">The Functional Workhorse</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6">Body text, search inputs, date stamps, time pickers, stat numerals — legibility first.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><span>&#9782; &#9777; &#9776;</span></div>
+
+<!-- ABOUT -->
+<section>
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text">
+        <h3>About Food4Thoth</h3>
+        <p>Food4Thoth is a creative studio dedicated to building meaningful digital tools that connect ancient wisdom traditions with contemporary technology. Our work is guided by a belief that the most powerful apps are those that deepen, rather than disrupt, inner life.</p>
+        <p>The I Ching Oracle series is our most personal project — a decade of study and practice translated into a mobile experience that honors both the classical text and the modern practitioner.</p>
+        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;line-height:1.8;color:var(--text)">Designed &amp; curated by DeJahn &middot; Artabillies &amp; Food4Thoth</p>
+      </div>
+      <div class="values">
+        <div class="value-row"><span class="value-icon">&#127968;</span><div class="value-label"><strong>Fully Offline</strong>All divination and storage runs entirely on your device. No account, no sync, no servers.</div></div>
+        <div class="value-row"><span class="value-icon">&#128274;</span><div class="value-label"><strong>Zero Data Collection</strong>We collect no personal information of any kind. Your readings are yours alone.</div></div>
+        <div class="value-row"><span class="value-icon">&#9749;</span><div class="value-label"><strong>One-Time Purchase</strong>No subscriptions, no recurring charges. Pay once, own it forever.</div></div>
+        <div class="value-row"><span class="value-icon">&#127758;</span><div class="value-label"><strong>Cross-Platform</strong>Available on iOS and Android. The same experience across all your devices.</div></div>
+        <div class="value-row"><span class="value-icon">&#9997;</span><div class="value-label"><strong>Faithful to the Source</strong>All 64 hexagrams, all Judgements, Images, and changing-line meanings drawn from the classical text.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">Begin Your Consultation</h2>
+  <p class="cta-sub">Three editions. One oracle. Choose the experience that calls to you.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      App Store
+    </a>
+    <a href="#" class="btn-secondary">&#9654; Google Play</a>
+    <a href="https://food4thoth.com" class="btn-secondary" target="_blank">&#127760; food4thoth.com</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-syms">&#9776; &#9783; &#9779; &#9780; &#9781; &#9778; &#9782; &#9777;</div>
+  <p class="footer-copy">
+    &copy; 2026 Food4Thoth &middot; All rights reserved<br>
+    Artabillies &amp; Food4Thoth &middot; Designed &amp; curated by DeJahn<br>
+    <a href="food4thoth-iching-privacy-policy.html">Privacy Policy</a> &middot; <a href="https://food4thoth.com" target="_blank">food4thoth.com</a>
+  </p>
+</footer>
+
+</body>
+</html>
