@@ -4,6 +4,8 @@ import { ZONES } from '../../game/zones';
 import { CheckerboardEffect } from '../../effects/CheckerboardEffect';
 import { NeonMarble } from '../../effects/NeonMarble';
 
+const HEADER_OFFSET = 'calc(44px + env(safe-area-inset-top) + 12px)';
+
 const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
   "cosmic-bus-stop": (
     <div className="absolute inset-0 pointer-events-none">
@@ -19,14 +21,14 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
             boxShadow: '0 0 4px #00FFFF'
           }} />
       ))}
-      {/* Bus sign */}
-      <div className="absolute top-8 left-8 border-2 border-[#00FFFF] px-4 py-3 bg-black/80 font-display text-xs text-[#00FFFF]"
-        style={{ boxShadow: '0 0 10px #00FFFF44' }}>
+      {/* Bus sign — below header */}
+      <div className="absolute left-8 border-2 border-[#00FFFF] px-4 py-3 bg-black/80 font-display text-xs text-[#00FFFF]"
+        style={{ top: HEADER_OFFSET, boxShadow: '0 0 10px #00FFFF44' }}>
         <div>NEXT BUS: EVENTUALLY</div>
         <div className="text-[#00FFFF88] text-[10px] mt-1">Previous: [DATA REDACTED]</div>
       </div>
-      {/* Zone label */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#00FFFF] text-2xl md:text-4xl" style={{ textShadow: '0 0 20px #00FFFF' }}>
           ◦ THE BREATHING BUS STOP ◦
         </div>
@@ -47,7 +49,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
             boxShadow: `0 0 20px ${['#FF00FF', '#00FFFF', '#39FF14'][i]}44`
           }} />
       ))}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#FF00FF] text-2xl md:text-4xl" style={{ textShadow: '0 0 20px #FF00FF' }}>
           ◦ THE NEON MARBLED DESERT ◦
         </div>
@@ -67,7 +70,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
           {i === 0 ? 'FEELINGS DEPOT\nEmotions & Accessories' : 'PORTAL EMPORIUM\nDestinations Unknown'}
         </div>
       ))}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#FF00FF] text-2xl md:text-3xl" style={{ textShadow: '0 0 20px #FF00FF' }}>
           ◦ THE CHECKERBOARD DREAM MALL ◦
         </div>
@@ -83,12 +87,13 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
             background: '#39FF14', opacity: Math.random() * 0.8 + 0.2,
             boxShadow: '0 0 3px #39FF14' }} />
       ))}
-      {/* ON AIR light */}
-      <div className="absolute top-8 right-8 border-2 border-red-500 px-4 py-2 font-display text-xs text-red-500 animate-pulse"
-        style={{ boxShadow: '0 0 15px #ff000066' }}>
+      {/* ON AIR light — below header */}
+      <div className="absolute right-8 border-2 border-red-500 px-4 py-2 font-display text-xs text-red-500 animate-pulse"
+        style={{ top: HEADER_OFFSET, boxShadow: '0 0 15px #ff000066' }}>
         ● ON AIR (40,000 YRS)
       </div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#39FF14] text-2xl md:text-3xl" style={{ textShadow: '0 0 20px #39FF14' }}>
           ◦ PIRATE PUBLIC ACCESS TV ◦
         </div>
@@ -100,12 +105,13 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
       {/* Arcade glow */}
       <div className="absolute inset-0 opacity-20"
         style={{ background: 'repeating-linear-gradient(0deg, #39FF1411 0px, transparent 2px, transparent 20px)' }} />
-      {/* Score display */}
-      <div className="absolute top-8 left-1/2 -translate-x-1/2 border border-[#39FF14] px-6 py-2 font-display text-[#39FF14] text-sm"
-        style={{ boxShadow: '0 0 10px #39FF1444' }}>
+      {/* Score display — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 border border-[#39FF14] px-6 py-2 font-display text-[#39FF14] text-sm whitespace-nowrap"
+        style={{ top: HEADER_OFFSET, boxShadow: '0 0 10px #39FF1444' }}>
         HIGH SCORE: ∞ | AURA: SCANNING...
       </div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#39FF14] text-2xl md:text-3xl" style={{ textShadow: '0 0 20px #39FF14' }}>
           ◦ THE RITUAL ARCADE ◦
         </div>
@@ -126,7 +132,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
           {plant}
         </div>
       ))}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#39FF14] text-2xl md:text-3xl" style={{ textShadow: '0 0 20px #39FF14' }}>
           ◦ THE FLOATING GARDEN ◦
         </div>
@@ -149,7 +156,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
           </div>
         );
       })}
-      <div className="absolute top-8 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#FF6600] text-2xl md:text-3xl" style={{ textShadow: '0 0 20px #FF6600' }}>
           ◦ THE MOTEL OF BROKEN REALITIES ◦
         </div>
@@ -166,7 +174,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
             background: '#0080FF', opacity: 0.3 + Math.random() * 0.4,
             boxShadow: '0 0 15px #0080FF', animationDelay: `${Math.random() * 3}s` }} />
       ))}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#0080FF] text-xl md:text-2xl" style={{ textShadow: '0 0 20px #0080FF' }}>
           ◦ PHOSPHORESCENT MEMORY SWAMP ◦
         </div>
@@ -186,7 +195,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
         <circle cx="50" cy="50" r="20" fill="none" stroke="#FF00FF" strokeWidth="0.2" />
         <circle cx="50" cy="50" r="35" fill="none" stroke="#FFFF00" strokeWidth="0.15" />
       </svg>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#FFFF00] text-2xl md:text-3xl" style={{ textShadow: '0 0 20px #FFFF00' }}>
           ◦ THE DIGITAL TEMPLE ◦
         </div>
@@ -211,7 +221,8 @@ const ZONE_VISUAL_ELEMENTS: Record<string, React.ReactNode> = {
         style={{ boxShadow: '0 0 10px #FF660044' }}>
         ∞ COFFEE ◦ SYMBOLIC PIE ◦ GOOD CONVERSATION
       </div>
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 font-display text-center">
+      {/* Zone label — below header */}
+      <div className="absolute left-1/2 -translate-x-1/2 font-display text-center" style={{ top: HEADER_OFFSET }}>
         <div className="text-[#FF6600] text-2xl md:text-4xl" style={{ textShadow: '0 0 20px #FF6600' }}>
           ◦ THE DINER AT THE EDGE ◦
         </div>
