@@ -43,6 +43,10 @@ author = "agent"
 task = "workflow.run"
 args = "Neon Serpent Spiral"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Neon Serpent Mobile"
+
 [[workflows.workflow]]
 name = "Neon Serpent Spiral"
 author = "agent"
@@ -52,5 +56,17 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "PORT=8080 node serve.js"
-waitForPort = 8080
+args = "PORT=26049 BASE_PATH=/ pnpm --filter @workspace/neon-serpent-spiral run dev"
+waitForPort = 26049
+
+[[workflows.workflow]]
+name = "Neon Serpent Mobile"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "PORT=25043 BASE_PATH=/neon-serpent-mobile/ pnpm --filter @workspace/neon-serpent-mobile run dev"
+waitForPort = 25043
+
+[workflows.workflow.metadata]
+outputType = "webview"

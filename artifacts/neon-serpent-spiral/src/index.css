@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: 'VT323', monospace;
+  --font-display: 'Press Start 2P', system-ui;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  /* Custom Neon Colors */
+  --color-neon-magenta: #FF00FF;
+  --color-neon-cyan: #00FFFF;
+  --color-neon-green: #39FF14;
+  --color-neon-yellow: #FFFF00;
+  --color-neon-orange: #FF6600;
+}
+
+:root {
+  --background: 280 100% 2%;
+  --foreground: 180 100% 50%;
+  --primary: 300 100% 50%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 120 100% 40%;
+  --secondary-foreground: 0 0% 0%;
+  --muted: 280 50% 10%;
+  --muted-foreground: 280 30% 60%;
+  --accent: 60 100% 50%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 300 100% 50%;
+  --ring: 180 100% 50%;
+  --card: 280 100% 4%;
+  --card-foreground: 180 100% 50%;
+}
+
+/* Root container — fixed to screen, prevents iOS bounce/scroll */
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased font-sans overflow-hidden select-none;
+    image-rendering: pixelated;
+    /* Stop iOS rubber-band / pull-to-refresh */
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+    /* iOS safe areas */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    /* Touch improvement */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* PNG photos and real images: don't inherit pixelated from body */
+  img {
+    image-rendering: auto;
+  }
+
+  /* All buttons and interactive elements: no tap flash, min 44px touch target */
+  button, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    @apply tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-shadow-neon-cyan {
+    text-shadow: 0 0 5px #00FFFF, 0 0 10px #00FFFF, 0 0 20px #00FFFF;
+  }
+  .text-shadow-neon-magenta {
+    text-shadow: 0 0 5px #FF00FF, 0 0 10px #FF00FF, 0 0 20px #FF00FF;
+  }
+  .text-shadow-neon-green {
+    text-shadow: 0 0 5px #39FF14, 0 0 10px #39FF14, 0 0 20px #39FF14;
+  }
+  .box-shadow-neon-magenta {
+    box-shadow: 0 0 5px #FF00FF, inset 0 0 5px #FF00FF;
+  }
+  .box-shadow-neon-cyan {
+    box-shadow: 0 0 5px #00FFFF, inset 0 0 5px #00FFFF;
+  }
+  
+  .crt-scanlines {
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0),
+      rgba(255,255,255,0) 50%,
+      rgba(0,0,0,0.2) 50%,
+      rgba(0,0,0,0.2)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+  }
+
+  .glitch-anim {
+    animation: glitch 2s linear infinite;
+  }
+
+  /* Safe area utilities */
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pl-safe { padding-left: env(safe-area-inset-left); }
+  .pr-safe { padding-right: env(safe-area-inset-right); }
+}
+
+@keyframes glitch {
+  2%, 64% { transform: translate(2px,0) skew(0deg); }
+  4%, 60% { transform: translate(-2px,0) skew(0deg); }
+  62% { transform: translate(0,0) skew(5deg); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #05000a; border-left: 1px solid #FF00FF; }
+::-webkit-scrollbar-thumb { background: #00FFFF; }
+::-webkit-scrollbar-thumb:hover { background: #39FF14; }
+
+/* Mobile: hide scrollbars on touch */
+@media (max-width: 640px) {
+  ::-webkit-scrollbar { display: none; }
+}
