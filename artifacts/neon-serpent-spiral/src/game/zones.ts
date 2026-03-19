@@ -324,7 +324,7 @@ export const ZONES: Record<string, Zone> = {
     description: "The machines are alive and they are judging you. The air smells like ozone, burning quarters, and something sacred that's running at 60fps.",
     effectType: "checkerboard",
     effectColors: ["#39FF14", "#000000"],
-    exits: ["dream-mall", "digital-temple", "solarpunk-garden"],
+    exits: ["dream-mall", "digital-temple"],
     npcs: ["vyrex"],
     hotspots: [
       {

@@ -3,7 +3,6 @@ import { useGameStore } from '../game/gameState';
 import { CheckerboardEffect } from '../effects/CheckerboardEffect';
 import { NeonMarble } from '../effects/NeonMarble';
 import { ScanlineOverlay } from '../effects/ScanlineOverlay';
-import { playEndingStinger, stopAll } from '../audio/audioEngine';
 
 interface EndingContent {
   title: string;
@@ -175,10 +174,6 @@ export const EndingScreen = () => {
   useEffect(() => {
     setTextIndex(0);
     setShowEpilogue(false);
-    if (endingId) {
-      stopAll();
-      setTimeout(() => playEndingStinger(endingId), 500);
-    }
   }, [endingId]);
 
   const advanceText = () => {
