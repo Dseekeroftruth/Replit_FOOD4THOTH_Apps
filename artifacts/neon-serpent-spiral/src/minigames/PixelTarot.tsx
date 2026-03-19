@@ -166,23 +166,41 @@ export const PixelTarot = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               onClick={drawCard}
-              className="relative w-44 h-72 border-4 border-dashed border-[#FF6600] hover:border-solid hover:bg-[#FF6600]/10 transition-all flex flex-col items-center justify-center gap-4 cursor-pointer group"
-              style={{ boxShadow: '0 0 20px #FF660066' }}
-              whileHover={{ scale: 1.05 }}
+              className="relative cursor-pointer group"
+              style={{ width: 176, height: 288 }}
+              whileHover={{ scale: 1.05, y: -4 }}
               whileTap={{ scale: 0.95 }}
             >
-              <div className="text-[#FF6600] text-6xl group-hover:scale-110 transition-transform">🃏</div>
-              <span className="text-[#FF6600] font-display text-sm tracking-widest">DRAW CARD</span>
-              <div className="absolute -inset-1 border border-[#FF6600]/30 animate-pulse" />
+              {/* Tarot card back image */}
+              <img
+                src={`${import.meta.env.BASE_URL}images/tarot-back.png`}
+                alt="Draw a card"
+                className="w-full h-full object-cover rounded-sm"
+                style={{ boxShadow: '0 0 30px #FF00FF88, 0 0 60px #00FFFF44' }}
+              />
+              {/* Hover overlay */}
+              <div className="absolute inset-0 flex flex-col items-center justify-end pb-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.8) 40%, transparent)' }}>
+                <span className="text-white font-display text-sm tracking-widest"
+                  style={{ textShadow: '0 0 10px #FF00FF' }}>
+                  ▼ DRAW CARD
+                </span>
+              </div>
+              <div className="absolute -inset-1 border border-[#FF00FF]/40 animate-pulse rounded-sm" />
             </motion.button>
           ) : isFlipping ? (
             <motion.div
               key="flip"
               animate={{ rotateY: [0, 90, 0], scale: [1, 1.1, 1] }}
               transition={{ duration: 0.8 }}
-              className="w-44 h-72 bg-[#FF6600]/20 border-4 border-[#FF6600] flex items-center justify-center"
+              className="overflow-hidden rounded-sm"
+              style={{ width: 176, height: 288, boxShadow: '0 0 40px #FF00FF88' }}
             >
-              <div className="text-[#FF6600] text-4xl animate-spin">✦</div>
+              <img
+                src={`${import.meta.env.BASE_URL}images/tarot-back.png`}
+                alt="Flipping..."
+                className="w-full h-full object-cover"
+              />
             </motion.div>
           ) : card ? (
             <motion.div

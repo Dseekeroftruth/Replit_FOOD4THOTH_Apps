@@ -192,8 +192,11 @@ export const TitleScreen = () => {
           <img
             src={`${import.meta.env.BASE_URL}images/logo.png`}
             alt="The Neon Serpent Spiral"
-            className="w-48 h-auto border-4 border-[#FF00FF]"
-            style={{ boxShadow: '0 0 30px #FF00FF, 0 0 60px #FF00FF44' }}
+            className="h-auto"
+            style={{
+              width: 'clamp(180px, 40vw, 280px)',
+              filter: 'drop-shadow(0 0 20px #FF00FF) drop-shadow(0 0 40px #00FFFF88)',
+            }}
           />
           {clickCount > 0 && clickCount < 5 && (
             <div className="text-xs text-white/20 font-display mt-1">

@@ -258,7 +258,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "glitch",
     name: "GLITCH",
     subtitle: "AI Broadcast Director / 40,000 Year Veteran",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/glitch.png`,
     color: "#39FF14",
     startNode: () => "start",
     dialogueNodes: {
@@ -330,7 +330,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "vyrex",
     name: "VYREX",
     subtitle: "Neon Shaman / Certified Aura Judge",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/vyrex.png`,
     color: "#FF00FF",
     startNode: () => "start",
     dialogueNodes: {
@@ -394,7 +394,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "moxie",
     name: "MOXIE",
     subtitle: "Chaos Bureaucrat / Dream Mall Management",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/moxie.png`,
     color: "#FFFF00",
     startNode: (state) => state.flags['form_complete'] ? "post_form" : "start",
     dialogueNodes: {
@@ -464,7 +464,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "crunch",
     name: "CRUNCH",
     subtitle: "Sentient Vending Machine / Existential Crisis in Progress",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/crunch.png`,
     color: "#FF6600",
     startNode: () => "start",
     dialogueNodes: {
@@ -573,7 +573,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "bloom",
     name: "BLOOM",
     subtitle: "Galactic Gardener / Community Infrastructure Engineer",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/bloom.png`,
     color: "#39FF14",
     startNode: () => "start",
     dialogueNodes: {
@@ -666,7 +666,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "zax",
     name: "ZAX",
     subtitle: "Glitch Librarian / Keeper of Corrupted Knowledge",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/zax.png`,
     color: "#0080FF",
     startNode: () => "start",
     dialogueNodes: {
@@ -715,7 +715,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "oracle",
     name: "ORACLE-9",
     subtitle: "Ancient Machine Prophet / Sacred Geometry Interpreter",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/oracle-9.png`,
     color: "#FFFF00",
     startNode: (state) => state.flags['altar_unlocked'] ? "post_altar" : "start",
     dialogueNodes: {
@@ -786,7 +786,7 @@ export const CHARACTERS: Record<string, Character> = {
     id: "madame-neon",
     name: "MADAME NEON",
     subtitle: "Prophetic Clown / Psychic Reader (Actually Works)",
-    portraitUrl: "",
+    portraitUrl: `${import.meta.env.BASE_URL}images/madame-neon.png`,
     color: "#FF00FF",
     startNode: () => "start",
     dialogueNodes: {
