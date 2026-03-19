@@ -1,0 +1,262 @@
+Food4Thoth I Ching Oracle — Complete Edition Comparison
+
+Overview of the Three Editions
+There are three distinct releases of the Food4Thoth I Ching Oracle. Each one builds directly on top of the previous. No edition removes or weakens anything from the one below it — every upgrade is additive. The Lite edition is the original release. The PRO edition is the Lite edition with every feature update and upgrade applied. The Ornate Elite edition is the PRO edition with a complete visual and typographic overhaul layered on top.
+
+Food4Thoth I Ching Lite — $7.99
+The original oracle. Built before any updates or upgrades were applied.
+The Lite edition was the first release of the app. It contains the core divination engine and the fundamental experience of consulting the I Ching digitally. It is a complete, functional oracle app — it simply does not include any of the enhancements that came after the initial release.
+Divination Methods
+	•	Coin Toss — The classical three-coin method, digitally recreated. The user can cast all six lines automatically in one action or build the hexagram one line at a time for a more deliberate pace. This is the most traditional approach to the I Ching.
+	•	Manual Line Selection — The user selects each of the six lines by hand, choosing solid (yang), broken (yin), old yang (changing yang), or old yin (changing yin). This gives complete intentional control and is suited to practitioners who want to bring their own interpretation to the construction of the hexagram.
+	•	Fractal Oracle — The user draws on a canvas and the app uses generative fractal art to translate the stroke input into hexagram line values. In the Lite edition this is the basic fractal system without the expanded mode set.
+	•	Photo Oracle — The user selects any photo from their device. The app reads the image's color composition entirely on-device using a WebView canvas pixel analysis and maps the color data to a hexagram. Every photo produces a different hexagram — the same image will always produce the same result, making it reproducible and personally meaningful.
+Hexagram Output
+	•	Displays the full hexagram with line-by-line visual representation
+	•	Shows the hexagram number and name
+	•	Shows the Judgement text and Image text
+	•	Displays changing lines with their individual meanings when present
+	•	Shows the transformed (second) hexagram when changing lines are present
+	•	Save reading to a personal journal
+App Features
+	•	Dark mode (gold on ink-black) and light mode (gold on parchment cream)
+	•	Basic reading journal — saved readings are stored locally on the device
+What the Lite Edition Does NOT Have
+The following features were all added after the Lite edition was built and are not present in this version:
+	•	No onboarding walkthrough
+	•	No 3D animated coin toss
+	•	No sound effects of any kind
+	•	No expanded fractal mode set
+	•	No browsable 64-hexagram library tab
+	•	No reading journal statistics or date groupings
+	•	No reading export as styled image
+	•	No daily hexagram push notifications
+	•	No in-app review prompt
+
+Food4Thoth I Ching PRO — $9.99
+The Lite edition with every update and upgrade fully applied.
+The PRO edition is the complete, fully realized version of the oracle app. Every feature that was conceived and built after the initial Lite release is present here. Nothing was removed or altered from the Lite foundation — everything was extended and added on top of it. The PRO edition is the recommended experience for anyone who wants the full capability of the app.
+Everything in Lite, Plus:
+Onboarding Walkthrough
+A four-slide first-launch walkthrough that introduces new users to the app. The slides explain the four divination methods, give a brief orientation to yin and yang, introduce the concept of changing lines and the transformed hexagram, and close with an invitation to cast the first reading. This significantly reduces abandonment from users who are new to the I Ching and do not yet know how to interpret what they are seeing.
+3D Animated Coin Toss
+The coin toss method in PRO includes fully animated 3D coins built in a self-contained HTML5 canvas rendered inside a WebView. All three coins flip simultaneously with physics-based tumbling animation. The coins are bright, high-contrast gold with visible heads and tails faces, sized appropriately for both iPhone and tablet. The animation is self-contained — it does not load any assets from external CDNs or servers, which means it works fully offline and inside the Expo sandbox.
+Yarrow Stalk Sprite Animation
+When using the traditional yarrow stalk method, a sprite-based animation plays showing the ceremonial counting process. This is a purely visual enhancement that completes the ritual feel of the most traditional I Ching consultation method.
+Sound Effects — Full Audio System
+PRO includes a complete Web Audio synthesis sound engine mounted as a hidden WebView. The sound toggle in the Guide tab turns this on or off. When enabled:
+	•	Coin toss produces short, satisfying coin-flip and landing sounds synchronized with the 3D animation
+	•	Yarrow stalk animation is accompanied by audio that completes the ceremonial feel
+	•	The sound engine uses Web Audio API synthesis — no audio files are bundled or downloaded
+14 Fractal Modes — Two Collections
+The fractal oracle in PRO is dramatically expanded from the basic single-mode version in Lite. There are now 14 distinct generative fractal modes organized into two labeled groups:
+Classic Collection — algorithmically complex, mathematically grounded fractals:
+	1	Flow Field — vector field particle trails based on Perlin noise
+	2	Spiral — recursive geometric spiral arms
+	3	Tree — branching L-system organic tree structure
+	4	Julia Set — complex plane iteration producing the classic Julia fractal
+	5	Labyrinth — recursive maze-like corridor generation
+	6	Mandelbrot — the iconic escape-time Mandelbrot set
+	7	Barnsley Fern — iterated function system producing a photorealistic fern shape
+Vivid Collection — the same algorithmic engine with high-saturation, high-contrast color palettes optimized for visual energy: 8. Rainbow — full spectrum cycling across the fractal field
+	9	Neon — electric cyan, magenta, and yellow on black
+	10	Psychedelic — maximum hue rotation and contrast
+	11	Plasma — smooth sinusoidal color blending across the field
+	12	Galaxy — deep space palette with starfield-like density
+	13	Prism — prismatic light-split color dispersion
+	14	Fire — warm red, orange, and yellow flame gradient
+Each mode produces visibly distinct outputs in pattern, color energy, contrast, and mood. The same drawing input will produce a different hexagram under different fractal modes, making the mode itself part of the divination choice.
+Both collections are displayed as pill-group selectors with Classic and Vivid labels, clean and integrated with the existing tab UI.
+Fractal Export
+The fractal tab includes an export button. Tapping it captures the current fractal canvas as a dataURL via a WebView message, then opens the reading export modal with the fractal image embedded as the source material.
+64-Hexagram Library Tab
+A fully browsable and searchable reference for all 64 hexagrams of the I Ching. Each hexagram entry includes:
+	•	Hexagram number and Unicode symbol
+	•	Name in English and romanized Chinese
+	•	Trigram composition (upper and lower trigrams with names and meanings)
+	•	Full Judgement text
+	•	Full Image text
+	•	All six changing-line meanings individually
+This turns the app from a purely divination tool into a reference tool. Users who return to the same hexagram repeatedly over time — which is common practice — can look it up directly without having to cast a new reading.
+Reading Journal with Statistics and Date Groupings
+The Readings tab in PRO goes significantly beyond the basic save functionality in Lite:
+	•	Readings are grouped by date: Today, This Week, This Month, and earlier
+	•	A statistics card shows total reading count, most frequently received hexagrams, and method usage breakdown
+	•	Search and filter by method (All / Coin / Manual / Fractal / Photo)
+	•	Expand any reading to see full detail
+	•	Individual reading delete and clear-all options
+	•	Date and time stamps on every saved reading
+Reading Export as Styled Image
+Using react-native-view-shot, any reading can be exported as a styled PNG image. The export card includes:
+	•	The hexagram symbol and number
+	•	Hexagram name
+	•	Reading date and method used
+	•	Judgement text
+	•	Image text if available
+	•	All applicable changing-line meanings
+	•	The source photo (if the reading came from Photo Oracle mode)
+	•	The source fractal capture (if the reading came from Fractal Oracle mode)
+	•	Food4Thoth branding
+The exported image can be saved directly to the device's Photos library or shared via the native system share sheet to any app (Messages, Instagram, etc.).
+Daily Hexagram Push Notifications
+The Guide tab includes a daily reminder system. When enabled:
+	•	The user sets a delivery time using a time picker
+	•	The app schedules 45 local date-based notification triggers on-device
+	•	Each notification contains an actual hexagram — its number, name, and Judgement text — not just a generic reminder message
+	•	Notifications are entirely local; no server is involved at any point
+	•	The notification time and enabled state persist across app launches
+In-App Review Prompt
+After the user saves 3 readings, the app presents the platform's native review prompt (Apple App Store on iOS, Google Play on Android). This is handled entirely by the operating system — the app cannot see or access any review content the user writes.
+
+Food4Thoth I Ching Ornate Elite — Premium Edition
+The PRO edition with a complete ceremonial visual and typographic overhaul.
+The Ornate Elite edition contains every single feature of the PRO edition without exception. Nothing was removed, simplified, or changed in terms of functionality. The entire difference between PRO and Ornate Elite is aesthetic — a deep, premium redesign of the visual presentation of the app using a three-font classical typography system and a full-screen sacred geometry illustration rendered behind every screen.
+Everything in PRO, Plus:
+
+Three-Font Classical Typography System
+Before: every piece of text in the app used a single font — Inter at various weights.
+After: three purpose-built typefaces, each with a specific semantic role.
+Cormorant Garamond — The Oracle Voice
+A classical serif typeface with deep Renaissance roots, used wherever the app speaks with authority, mysticism, or classical knowledge:
+	•	Page titles: 38px Bold, letter-spacing 1.5, line-height 44
+	•	Hexagram names in readings and library: 34px Bold
+	•	Oracle and classical body text: 17px Italic, line-height 30, letter-spacing 0.2 — applied to all hexagram descriptions, Judgement texts, Image texts, and changing-line meanings
+	•	Hero subtitle and tagline text
+	•	Trigram names, card names, section headings inside reading cards
+Cinzel — The Ceremonial Label
+A Roman-inscription style typeface designed for all-capitals usage, used for UI structure and navigation:
+	•	Section headers and labels: 9–10px Regular, letter-spacing 2.5–3, forced uppercase
+	•	Tab bar labels
+	•	Filter pills (All / Coin / Manual / Fractal / Photo)
+	•	Primary action buttons: 12px SemiBold, letter-spacing 2
+	•	Notification and settings UI labels
+	•	Stats card headings
+Inter — The Functional Workhorse
+Kept for legibility in data-dense and interactive contexts where classical typography would reduce readability:
+	•	Body paragraphs and instructional text: 15px Regular, line-height 26
+	•	Search bar input text
+	•	Date and metadata stamps
+	•	Time picker numerals — intentionally kept Inter for numeric clarity and accessibility
+	•	Large stat count numbers such as "47 readings"
+A constants/typography.ts token file defines all type styles centrally. All 10 screens and components were updated: Divination, Fractal, Photo, Guide, Library, Readings, ReadingCard, Onboarding, and the root layout which loads all three font families at startup.
+
+Sacred Geometry Background Art — "The Celestial Oracle Chart"
+A full-screen SVG illustration is absolutely positioned behind every screen in the app. It renders in gold on both dark mode (gold on ink-black) and light mode (gold on parchment cream) at precisely calibrated low opacity — visually enriching every screen without distracting from the foreground content.
+The composition consists of fourteen distinct layers:
+Layer
+Detail
+Star field
+55 pre-placed dots of two sizes scattered across the full screen background
+Radial grid
+24 lines radiating from the mandala center at 15° intervals
+Concentric rings
+7 circles from r=48 to r=318, with two emphasized
+Outer tick marks
+32 marks at 11.25° intervals on the compass ring
+Inner tick marks
+16 marks at 22.5° intervals on the Bagua ring
+Lotus petals
+8 elongated petal shapes surrounding the innermost circle
+Diamond marks
+8 diamond ornaments at cardinal and diagonal compass positions
+Eight Bagua trigrams
+All 8 trigrams in King Wen Later Heaven arrangement at precise compass positions with correct solid and broken lines
+Yin-yang
+Classic S-curve outline with filled and hollow dots at the mandala center
+Mountain silhouette
+Three-layer ink-wash style peaks across the lower half of the screen
+Water waves
+5 gentle wave arcs at the base of the composition
+Cloud scrolls
+6 traditional 祥云 cloud ornaments — four corners plus top and bottom centers
+Border frame
+Double rectangular frame, 7px and 13px inset from screen edges
+Corner ornaments
+Gold dot plus two right-angle lines at each corner of the frame
+The illustration respects dark/light mode: in dark mode it renders gold on ink-black; in light mode it renders gold on parchment, maintaining appropriate contrast and opacity in both themes.
+
+
+Feature
+Lite $7.99
+PRO $9.99
+Ornate Elite
+Coin toss — auto all-6 or one at a time
+✓
+✓
+✓
+Manual line selection
+✓
+✓
+✓
+Fractal oracle
+✓
+✓
+✓
+Photo oracle
+✓
+✓
+✓
+Hexagram + changing lines + transformed hexagram
+✓
+✓
+✓
+Save readings to journal
+✓
+✓
+✓
+Dark and light mode
+✓
+✓
+✓
+4-slide onboarding walkthrough
+—
+✓
+✓
+3D animated coin toss
+—
+✓
+✓
+Yarrow stalk sprite animation
+—
+✓
+✓
+Sound effects — coin toss + yarrow audio
+—
+✓
+✓
+14 fractal modes — Classic + Vivid collections
+—
+✓
+✓
+Fractal export (captures canvas as source image)
+—
+✓
+✓
+Browsable 64-hexagram library tab
+—
+✓
+✓
+Reading journal with stats + date groupings + search + filter
+—
+✓
+✓
+Export reading as styled image (save to Photos or share)
+—
+✓
+✓
+Daily hexagram push notification
+—
+✓
+✓
+In-app review prompt after 3 readings
+—
+✓
+✓
+Cormorant Garamond / Cinzel / Inter typography system
+—
+—
+✓
+Sacred geometry background art on every screen
+—
+—
+✓
