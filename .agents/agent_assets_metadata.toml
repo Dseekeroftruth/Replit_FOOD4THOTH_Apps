@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "T1FqAJ6utJ8JdwzEpL1fe"
+uri = "file://neon-serpent-spiral.tar.gz"
+type = "unspecified"
+title = "Neon Serpent Spiral – Full Static HTML Bundle (27MB)"
+
+[[outputs]]
+id = "uWPWAiTaQvNyIYZFULpAR"
+uri = "file://attached_assets/neon-serpent-spiral-web_1773882677398.zip"
+type = "unspecified"
+title = "Neon Serpent Spiral – Earlier Visual Style Build (3.7MB)"
