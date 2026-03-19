@@ -21,6 +21,10 @@ localPort = 25043
 externalPort = 3000
 
 [[ports]]
+localPort = 25044
+externalPort = 5173
+
+[[ports]]
 localPort = 26049
 externalPort = 3001
 
@@ -28,45 +32,11 @@ externalPort = 3001
 localPort = 26050
 externalPort = 3002
 
+[[ports]]
+localPort = 26051
+externalPort = 5000
+
 [agent]
 expertMode = true
 
 [workflows]
-runButton = "Project"
-
-[[workflows.workflow]]
-name = "Project"
-mode = "parallel"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Neon Serpent Spiral"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Neon Serpent Mobile"
-
-[[workflows.workflow]]
-name = "Neon Serpent Spiral"
-author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "webview"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "PORT=26049 BASE_PATH=/ pnpm --filter @workspace/neon-serpent-spiral run dev"
-waitForPort = 26049
-
-[[workflows.workflow]]
-name = "Neon Serpent Mobile"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "PORT=25043 BASE_PATH=/neon-serpent-mobile/ pnpm --filter @workspace/neon-serpent-mobile run dev"
-waitForPort = 25043
-
-[workflows.workflow.metadata]
-outputType = "webview"
