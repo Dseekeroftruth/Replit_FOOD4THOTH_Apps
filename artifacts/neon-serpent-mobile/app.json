@@ -22,7 +22,7 @@
         "NSMicrophoneUsageDescription": "Used for rhythm mini-game audio feedback",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "5"
+      "buildNumber": "6"
     },
     "android": {
       "package": "com.food4thoth.neonserpentnspiral",

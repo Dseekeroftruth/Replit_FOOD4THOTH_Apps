@@ -2,10 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, StyleSheet, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useGameStore } from '../../game/gameState';
+import { useSettingsStore } from '../../game/settingsStore';
 import { ZONES } from '../../game/zones';
-import Svg, { Path, Rect, Circle, Line, Ellipse, Polygon } from 'react-native-svg';
+import Svg, { Path, Rect, Circle, Line, Ellipse, Polygon, Defs, Pattern } from 'react-native-svg';
 
-const { width } = Dimensions.get('window');
+const { width, height: screenHeight } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   fallback: { flex: 1, backgroundColor: '#000' },
@@ -15,9 +16,10 @@ const styles = StyleSheet.create({
   dot: { position: 'absolute', borderRadius: 99 },
 });
 
-function FloatingDot({ color, size, x, y, delay }: any) {
-  const anim = useRef(new Animated.Value(0)).current;
+function FloatingDot({ color, size, x, y, delay, reducedMotion, effectIntensity }: any) {
+  const anim = useRef(new Animated.Value(0.5)).current;
   useEffect(() => {
+    if (reducedMotion) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(delay),
@@ -27,11 +29,15 @@ function FloatingDot({ color, size, x, y, delay }: any) {
     );
     loop.start();
     return () => loop.stop();
-  }, []);
+  }, [reducedMotion]);
+  const minOpacity = 0.04 * effectIntensity;
+  const maxOpacity = 0.55 * effectIntensity;
   return (
     <Animated.View style={[styles.dot, {
       width: size, height: size, backgroundColor: color, left: x, top: y,
-      opacity: anim.interpolate({ inputRange: [0, 1], outputRange: [0.05, 0.5] }),
+      opacity: reducedMotion
+        ? maxOpacity * 0.5
+        : anim.interpolate({ inputRange: [0, 1], outputRange: [minOpacity, maxOpacity] }),
     }]} />
   );
 }
@@ -404,6 +410,36 @@ function CosmicDiner() {
   );
 }
 
+function CRTOverlay({ intensity }: { intensity: number }) {
+  if (intensity === 0) return null;
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height={screenHeight} style={{ opacity: intensity * 0.28 }}>
+        <Defs>
+          <Pattern id="scanlines" x="0" y="0" width={width} height="5" patternUnits="userSpaceOnUse">
+            <Rect x="0" y="0" width={width} height="2" fill="#000000" />
+          </Pattern>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#scanlines)" />
+      </Svg>
+      <LinearGradient
+        colors={['rgba(0,0,0,0.75)', 'transparent', 'transparent', 'rgba(0,0,0,0.75)']}
+        style={[StyleSheet.absoluteFill, { opacity: intensity * 0.9 }]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+      />
+      <LinearGradient
+        colors={['rgba(0,0,0,0.6)', 'transparent', 'transparent', 'rgba(0,0,0,0.6)']}
+        style={[StyleSheet.absoluteFill, { opacity: intensity * 0.7 }]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        pointerEvents="none"
+      />
+    </View>
+  );
+}
+
 function ZoneScene({ zoneId }: { zoneId: string }) {
   if (zoneId === 'cosmic-bus-stop') return <CosmicBusStop />;
   if (zoneId === 'neon-desert') return <NeonDesert />;
@@ -423,15 +459,24 @@ export default function ZoneBackground() {
   const zone = ZONES[currentZone];
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
+  const crtIntensity   = useSettingsStore(s => s.crtIntensity);
+  const effectIntensity = useSettingsStore(s => s.effectIntensity);
+  const reducedMotion  = useSettingsStore(s => s.reducedMotion);
+
   useEffect(() => {
-    fadeAnim.setValue(0);
-    Animated.timing(fadeAnim, { toValue: 1, duration: 700, useNativeDriver: true }).start();
-  }, [currentZone]);
+    if (reducedMotion) {
+      fadeAnim.setValue(1);
+    } else {
+      fadeAnim.setValue(0);
+      Animated.timing(fadeAnim, { toValue: 1, duration: 700, useNativeDriver: true }).start();
+    }
+  }, [currentZone, reducedMotion]);
 
   if (!zone) return <View style={styles.fallback} />;
 
   const dotConfig = ZONE_DOTS[currentZone] || { color: '#FF00FF', count: 18 };
-  const dots = Array.from({ length: dotConfig.count }, (_, i) => ({
+  const dotCount = Math.round(dotConfig.count * effectIntensity);
+  const dots = Array.from({ length: dotCount }, (_, i) => ({
     key: i, color: dotConfig.color,
     size: 3 + Math.random() * 7,
     x: Math.random() * width,
@@ -447,10 +492,13 @@ export default function ZoneBackground() {
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
       />
-      {dots.map(({ key, ...rest }) => <FloatingDot key={key} {...rest} />)}
+      {dots.map(({ key, ...rest }) => (
+        <FloatingDot key={key} {...rest} reducedMotion={reducedMotion} effectIntensity={effectIntensity} />
+      ))}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <ZoneScene zoneId={currentZone} />
       </View>
+      <CRTOverlay intensity={crtIntensity} />
     </Animated.View>
   );
 }
