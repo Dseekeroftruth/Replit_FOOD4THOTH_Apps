@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
-import { Audio } from 'expo-av';
+import { Audio, InterruptionModeIOS, InterruptionModeAndroid } from 'expo-av';
 
 // ─── Web Audio API (browser) ──────────────────────────────────────────────────
 
@@ -147,14 +147,23 @@ async function ensureAudioMode() {
   if (_nativeInit) return;
   try {
     await Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+      interruptionModeIOS: InterruptionModeIOS.DoNotMix,
       playsInSilentModeIOS: true,
       staysActiveInBackground: false,
+      interruptionModeAndroid: InterruptionModeAndroid.DoNotMix,
       shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
     });
     _nativeInit = true;
   } catch (e) {
     console.warn('[SoundEngine] setAudioMode failed:', e);
   }
+}
+
+export async function initAudio(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await ensureAudioMode();
 }
 
 async function playNativeB64(key: string, data: string, vol: number) {
