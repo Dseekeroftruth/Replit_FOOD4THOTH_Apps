@@ -19,7 +19,8 @@
       "bundleIdentifier": "com.food4thoth.neonserpentnspiral",
       "appleTeamId": "H29X2ZXB2J",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Used for rhythm mini-game audio feedback"
+        "NSMicrophoneUsageDescription": "Used for rhythm mini-game audio feedback",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -45,6 +46,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fe6ef017-9555-4630-855d-fa8d7a0e3838"
+      }
+    },
+    "owner": "dseeker"
   }
 }
