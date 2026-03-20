@@ -39,7 +39,7 @@ function FloatingHotspot({ type, label, color, onPress }: {
           <HotspotIcon type={type} size={30} color={color} />
         </View>
         <View style={[styles.labelBox, { borderColor: color + '88', backgroundColor: 'rgba(0,0,0,0.8)' }]}>
-          <Text style={[styles.label, { color }]}>{label.split(' ').slice(0, 3).join(' ').toUpperCase()}</Text>
+          <Text style={[styles.label, { color }]}>{label.toUpperCase()}</Text>
         </View>
       </Animated.View>
     </Pressable>
@@ -164,8 +164,8 @@ const styles = StyleSheet.create({
     width: 46, height: 46, borderWidth: 1, borderRadius: 4,
     backgroundColor: 'rgba(0,0,0,0.65)', alignItems: 'center', justifyContent: 'center',
   },
-  labelBox: { borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2 },
-  label: { fontFamily: 'SpaceMono_400Regular', fontSize: 10, letterSpacing: 0.5 },
+  labelBox: { borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, maxWidth: 90 },
+  label: { fontFamily: 'SpaceMono_400Regular', fontSize: 10, letterSpacing: 0.5, textAlign: 'center' },
   npcRow: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     flexDirection: 'row', justifyContent: 'space-evenly',
