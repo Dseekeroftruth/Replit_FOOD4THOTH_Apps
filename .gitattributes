@@ -1,0 +1,2 @@
+artifacts/neon-serpent-spiral/public/neon-serpent-latest.tar.gz filter=lfs diff=lfs merge=lfs -text
+neon-serpent-spiral-latest.tar.gz filter=lfs diff=lfs merge=lfs -text

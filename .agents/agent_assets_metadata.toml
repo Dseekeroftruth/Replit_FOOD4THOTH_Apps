@@ -12,3 +12,9 @@ id = "uWPWAiTaQvNyIYZFULpAR"
 uri = "file://attached_assets/neon-serpent-spiral-web_1773882677398.zip"
 type = "unspecified"
 title = "Neon Serpent Spiral – Earlier Visual Style Build (3.7MB)"
+
+[[outputs]]
+id = "VJkjcFjBpI_hgvQykyt0F"
+uri = "file://neon-serpent-spiral-latest.tar.gz"
+type = "unspecified"
+title = "Neon Serpent Spiral – Fresh Web HTML Build (57MB, all latest changes)"
