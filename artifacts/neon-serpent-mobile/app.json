@@ -17,6 +17,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.food4thoth.neonserpentnspiral",
+      "appleTeamId": "H29X2ZXB2J",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Used for rhythm mini-game audio feedback"
       }
