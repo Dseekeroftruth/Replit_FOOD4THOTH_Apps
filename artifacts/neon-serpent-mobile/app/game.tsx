@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useGameStore } from '../game/gameState';
+import { useSettingsStore } from '../game/settingsStore';
 import ZoneBackground from '../components/game/ZoneBackground';
 import HotspotGrid from '../components/game/HotspotGrid';
 import DialogueBox from '../components/game/DialogueBox';
@@ -18,6 +19,7 @@ import { startDrone, stopDrone, playZoneTransition, playItemPickup } from '../ga
 export default function GameScreen() {
   const insets = useSafeAreaInsets();
   const { phase, endingId, setPhase, currentZone, inventory, narratorMessage, hideNarrator } = useGameStore();
+  const soundEnabled = useSettingsStore(s => s.soundEnabled);
   const isFirstZone = useRef(true);
   const prevInventoryLen = useRef(inventory.length);
 
@@ -39,6 +41,14 @@ export default function GameScreen() {
     setTimeout(() => startDrone(currentZone), 400);
     return () => stopDrone();
   }, [currentZone]);
+
+  useEffect(() => {
+    if (!soundEnabled) {
+      stopDrone();
+    } else {
+      startDrone(currentZone);
+    }
+  }, [soundEnabled]);
 
   useEffect(() => {
     if (inventory.length > prevInventoryLen.current) {

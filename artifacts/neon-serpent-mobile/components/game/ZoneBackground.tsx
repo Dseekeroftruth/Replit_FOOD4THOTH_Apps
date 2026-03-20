@@ -410,32 +410,177 @@ function CosmicDiner() {
   );
 }
 
-function CRTOverlay({ intensity }: { intensity: number }) {
+function CRTOverlay({ intensity, reducedMotion }: { intensity: number; reducedMotion: boolean }) {
+  const flickerAnim = useRef(new Animated.Value(1)).current;
+  const beamY = useRef(new Animated.Value(-8)).current;
+
+  useEffect(() => {
+    if (intensity === 0 || reducedMotion) {
+      flickerAnim.setValue(1);
+      return;
+    }
+    const flicker = Animated.loop(
+      Animated.sequence([
+        Animated.delay(700 + Math.random() * 1600),
+        Animated.timing(flickerAnim, { toValue: 0.86 + (1 - intensity) * 0.12, duration: 45, useNativeDriver: true }),
+        Animated.timing(flickerAnim, { toValue: 1, duration: 35, useNativeDriver: true }),
+        Animated.delay(50),
+        Animated.timing(flickerAnim, { toValue: 0.94, duration: 20, useNativeDriver: true }),
+        Animated.timing(flickerAnim, { toValue: 1, duration: 20, useNativeDriver: true }),
+      ])
+    );
+    flicker.start();
+    const beamSpeed = Math.max(800, 3800 - intensity * 3000);
+    const beamPause = Math.max(200, 2000 - intensity * 1800);
+    const beam = Animated.loop(
+      Animated.sequence([
+        Animated.timing(beamY, { toValue: screenHeight + 10, duration: beamSpeed, useNativeDriver: true }),
+        Animated.timing(beamY, { toValue: -8, duration: 0, useNativeDriver: true }),
+        Animated.delay(beamPause),
+      ])
+    );
+    beam.start();
+    return () => { flicker.stop(); beam.stop(); };
+  }, [intensity, reducedMotion]);
+
   if (intensity === 0) return null;
+
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height={screenHeight} style={{ opacity: intensity * 0.28 }}>
-        <Defs>
-          <Pattern id="scanlines" x="0" y="0" width={width} height="5" patternUnits="userSpaceOnUse">
-            <Rect x="0" y="0" width={width} height="2" fill="#000000" />
-          </Pattern>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#scanlines)" />
-      </Svg>
-      <LinearGradient
-        colors={['rgba(0,0,0,0.75)', 'transparent', 'transparent', 'rgba(0,0,0,0.75)']}
-        style={[StyleSheet.absoluteFill, { opacity: intensity * 0.9 }]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        pointerEvents="none"
-      />
-      <LinearGradient
-        colors={['rgba(0,0,0,0.6)', 'transparent', 'transparent', 'rgba(0,0,0,0.6)']}
-        style={[StyleSheet.absoluteFill, { opacity: intensity * 0.7 }]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        pointerEvents="none"
-      />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: flickerAnim }]}>
+        <Svg width="100%" height={screenHeight} style={{ opacity: intensity * 0.28 }}>
+          <Defs>
+            <Pattern id="scanlines" x="0" y="0" width={width} height="5" patternUnits="userSpaceOnUse">
+              <Rect x="0" y="0" width={width} height="2" fill="#000000" />
+            </Pattern>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#scanlines)" />
+        </Svg>
+        <LinearGradient
+          colors={['rgba(0,0,0,0.75)', 'transparent', 'transparent', 'rgba(0,0,0,0.75)']}
+          style={[StyleSheet.absoluteFill, { opacity: intensity * 0.9 }]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+        />
+        <LinearGradient
+          colors={['rgba(0,0,0,0.6)', 'transparent', 'transparent', 'rgba(0,0,0,0.6)']}
+          style={[StyleSheet.absoluteFill, { opacity: intensity * 0.7 }]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+        />
+        {intensity > 0.3 && (
+          <>
+            <View style={[StyleSheet.absoluteFill, {
+              backgroundColor: 'rgba(255,0,60,0.05)',
+              transform: [{ translateX: intensity * 5 }],
+              opacity: intensity,
+            }]} />
+            <View style={[StyleSheet.absoluteFill, {
+              backgroundColor: 'rgba(0,255,220,0.05)',
+              transform: [{ translateX: -intensity * 5 }],
+              opacity: intensity,
+            }]} />
+          </>
+        )}
+      </Animated.View>
+      {!reducedMotion && intensity > 0.15 && (
+        <Animated.View style={{
+          position: 'absolute', left: 0, right: 0, height: 3,
+          backgroundColor: `rgba(200,255,255,${intensity * 0.2})`,
+          shadowColor: '#00FFFF', shadowOpacity: intensity * 0.7, shadowRadius: 6, elevation: 2,
+          transform: [{ translateY: beamY }],
+        }} />
+      )}
+    </View>
+  );
+}
+
+function PsychedelicOverlay({ intensity, zoneColor, reducedMotion }: {
+  intensity: number; zoneColor: string; reducedMotion: boolean;
+}) {
+  const pulseAnim  = useRef(new Animated.Value(0)).current;
+  const rotateAnim = useRef(new Animated.Value(0)).current;
+  const flashAnim  = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (intensity === 0) return;
+    if (reducedMotion) { pulseAnim.setValue(0.5); return; }
+
+    const pulseDur = Math.max(350, 1800 - intensity * 1450);
+    const pulse = Animated.loop(Animated.sequence([
+      Animated.timing(pulseAnim, { toValue: 1, duration: pulseDur, useNativeDriver: true }),
+      Animated.timing(pulseAnim, { toValue: 0, duration: pulseDur, useNativeDriver: true }),
+    ]));
+    pulse.start();
+
+    let rotate: Animated.CompositeAnimation | null = null;
+    if (intensity > 0.4) {
+      const rotateDur = Math.max(1500, 9000 - intensity * 7500);
+      rotate = Animated.loop(
+        Animated.timing(rotateAnim, { toValue: 1, duration: rotateDur, useNativeDriver: true })
+      );
+      rotate.start();
+    }
+
+    let flash: Animated.CompositeAnimation | null = null;
+    if (intensity > 0.7) {
+      const flashDelay = Math.max(250, 2200 - intensity * 2000);
+      flash = Animated.loop(Animated.sequence([
+        Animated.delay(flashDelay),
+        Animated.timing(flashAnim, { toValue: 1, duration: 70, useNativeDriver: true }),
+        Animated.timing(flashAnim, { toValue: 0, duration: 350, useNativeDriver: true }),
+      ]));
+      flash.start();
+    }
+
+    return () => {
+      pulse.stop();
+      rotate?.stop(); rotateAnim.setValue(0);
+      flash?.stop(); flashAnim.setValue(0);
+    };
+  }, [intensity, zoneColor, reducedMotion]);
+
+  if (intensity === 0) return null;
+
+  const pulseOpacity = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0, intensity * 0.18] });
+  const spin = rotateAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: zoneColor, opacity: pulseOpacity }]} />
+
+      {intensity > 0.4 && (
+        <Animated.View style={[StyleSheet.absoluteFill, {
+          justifyContent: 'center', alignItems: 'center',
+          transform: [{ rotate: spin }],
+          opacity: intensity * 0.24,
+        }]}>
+          <Svg width={width * 1.7} height={width * 1.7} viewBox="0 0 340 340">
+            {[28, 56, 84, 112, 140, 162].map((r, i) => (
+              <Circle key={i} cx="170" cy="170" r={r} fill="none"
+                stroke={zoneColor} strokeWidth={1 + i * 0.25} opacity={0.9 - i * 0.12} />
+            ))}
+            <Polygon points="170,12 314,254 26,254" fill="none" stroke={zoneColor} strokeWidth="1.5" opacity="0.55" />
+            <Polygon points="170,328 26,86 314,86" fill="none" stroke={zoneColor} strokeWidth="1.5" opacity="0.35" />
+            <Circle cx="170" cy="170" r="6" fill={zoneColor} opacity="0.7" />
+          </Svg>
+        </Animated.View>
+      )}
+
+      {intensity > 0.6 && (
+        <View style={[StyleSheet.absoluteFill, {
+          borderWidth: Math.round(intensity * 7),
+          borderColor: zoneColor,
+          opacity: intensity * 0.38,
+        }]} />
+      )}
+
+      {intensity > 0.7 && (
+        <Animated.View style={[StyleSheet.absoluteFill, {
+          backgroundColor: zoneColor,
+          opacity: flashAnim.interpolate({ inputRange: [0, 1], outputRange: [0, intensity * 0.24] }),
+        }]} />
+      )}
     </View>
   );
 }
@@ -498,7 +643,12 @@ export default function ZoneBackground() {
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <ZoneScene zoneId={currentZone} />
       </View>
-      <CRTOverlay intensity={crtIntensity} />
+      <PsychedelicOverlay
+        intensity={effectIntensity}
+        zoneColor={zone.accentColor}
+        reducedMotion={reducedMotion}
+      />
+      <CRTOverlay intensity={crtIntensity} reducedMotion={reducedMotion} />
     </Animated.View>
   );
 }
