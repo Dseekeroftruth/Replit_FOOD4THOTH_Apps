@@ -58,7 +58,7 @@
   "dependencies": {
     "@expo-google-fonts/space-mono": "^0.4.2",
     "@react-native-community/slider": "5.0.1",
-    "expo-av": "~16.0.8",
+    "expo-audio": "~1.1.1",
     "expo-file-system": "^19.0.21",
     "zustand": "^5.0.12"
   }

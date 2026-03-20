@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
-import { Audio, InterruptionModeIOS, InterruptionModeAndroid } from 'expo-av';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 // ─── Web Audio API (browser) ──────────────────────────────────────────────────
 
@@ -146,18 +146,16 @@ const _wavPaths: Record<string, string> = {};
 async function ensureAudioMode() {
   if (_nativeInit) return;
   try {
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: false,
-      interruptionModeIOS: InterruptionModeIOS.DoNotMix,
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-      interruptionModeAndroid: InterruptionModeAndroid.DoNotMix,
-      shouldDuckAndroid: true,
-      playThroughEarpieceAndroid: false,
-    });
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: 'mixWithOthers',
+      allowsRecording: false,
+      shouldPlayInBackground: false,
+    } as any);
     _nativeInit = true;
   } catch (e) {
     console.warn('[SoundEngine] setAudioMode failed:', e);
+    _nativeInit = true;
   }
 }
 
@@ -171,13 +169,17 @@ async function playNativeB64(key: string, data: string, vol: number) {
   let path = _wavPaths[key];
   if (!path) {
     path = `${FileSystem.cacheDirectory}snd_${key}.wav`;
-    await FileSystem.writeAsStringAsync(path, data, { encoding: FileSystem.EncodingType.Base64 });
+    await FileSystem.writeAsStringAsync(path, data, { encoding: 'base64' as any });
     _wavPaths[key] = path;
   }
-  const { sound } = await Audio.Sound.createAsync({ uri: path }, { shouldPlay: true, volume: vol });
-  sound.setOnPlaybackStatusUpdate((st: any) => {
-    if (st.isLoaded && st.didJustFinish) sound.unloadAsync().catch(() => {});
-  });
+  try {
+    const player = createAudioPlayer({ uri: path });
+    player.volume = vol;
+    player.play();
+    setTimeout(() => { try { player.remove(); } catch (_) {} }, 3000);
+  } catch (e) {
+    console.warn('[SoundEngine] playNativeB64 error:', e);
+  }
 }
 
 async function playNative(freq: number, dur: number, shape: Wave, vol: number) {
@@ -385,11 +387,11 @@ export function startDrone(zoneId: string) {
       lfo.start(ctx.currentTime); osc.start(ctx.currentTime);
       _droneWebNode = { osc, gain, lfo };
     } else {
+      const DRONE_DURATION = 3.5;
       const playDroneChunk = () => {
         const key = `drone_${Math.round(baseFreq)}_${Math.round(DRONE_DURATION * 1000)}`;
         playNativeB64(key, makeDroneWAV(baseFreq, DRONE_DURATION, 0.14), 0.14).catch(() => {});
       };
-      const DRONE_DURATION = 3.5;
       playDroneChunk();
       _droneTimer = setInterval(playDroneChunk, (DRONE_DURATION - 0.8) * 1000);
     }
