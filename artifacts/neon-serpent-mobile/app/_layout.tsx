@@ -5,22 +5,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SpaceMono_400Regular, useFonts } from '@expo-google-fonts/space-mono';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { initAudio, setSoundEnabled } from '../game/SoundEngine';
-import { useSettingsStore } from '../game/settingsStore';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts({ SpaceMono_400Regular });
-  const soundEnabled = useSettingsStore(s => s.soundEnabled);
-
-  useEffect(() => {
-    initAudio();
-  }, []);
-
-  useEffect(() => {
-    setSoundEnabled(soundEnabled);
-  }, [soundEnabled]);
 
   useEffect(() => {
     if (fontsLoaded || fontsError) SplashScreen.hideAsync();

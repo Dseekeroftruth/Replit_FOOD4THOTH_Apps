@@ -2,11 +2,6 @@ import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
 import { Audio } from 'expo-av';
 
-// ─── Global enabled flag (synced from settingsStore via _layout) ──────────────
-
-let _soundEnabled = true;
-export function setSoundEnabled(v: boolean) { _soundEnabled = v; }
-
 // ─── Web Audio API (browser) ──────────────────────────────────────────────────
 
 let _audioCtx: AudioContext | null = null;
@@ -153,7 +148,6 @@ async function ensureAudioMode() {
   try {
     await Audio.setAudioModeAsync({
       playsInSilentModeIOS: true,
-      allowsRecordingIOS: false,
       staysActiveInBackground: false,
       shouldDuckAndroid: true,
     });
@@ -161,10 +155,6 @@ async function ensureAudioMode() {
   } catch (e) {
     console.warn('[SoundEngine] setAudioMode failed:', e);
   }
-}
-
-export async function initAudio() {
-  if (Platform.OS !== 'web') await ensureAudioMode();
 }
 
 async function playNativeB64(key: string, data: string, vol: number) {
@@ -204,7 +194,6 @@ export async function playTone(
   shape: Wave = 'sine',
   volume = 0.38,
 ) {
-  if (!_soundEnabled) return;
   if (frequency <= 0) return;
   try {
     if (Platform.OS === 'web') {
@@ -229,7 +218,6 @@ export async function playTone(
 // ─── Tick — typewriter sync ───────────────────────────────────────────────────
 
 export function playTick() {
-  if (!_soundEnabled) return;
   const freq = 1200 + Math.random() * 400;
   try {
     if (Platform.OS === 'web') {
@@ -252,7 +240,6 @@ export function playTick() {
 // ─── Bloop — UI choice interaction ───────────────────────────────────────────
 
 export function playBloop() {
-  if (!_soundEnabled) return;
   try {
     if (Platform.OS === 'web') {
       const ctx = getWebCtx();
@@ -275,7 +262,6 @@ export function playBloop() {
 // ─── Glitch — digital interference ───────────────────────────────────────────
 
 export function playGlitch() {
-  if (!_soundEnabled) return;
   try {
     if (Platform.OS === 'web') {
       const ctx = getWebCtx();
@@ -304,7 +290,6 @@ export function playGlitch() {
 // ─── Item pickup — 4-note ascending arpeggio ─────────────────────────────────
 
 export function playItemPickup() {
-  if (!_soundEnabled) return;
   const notes = [261.63, 329.63, 392.00, 523.25];
   try {
     if (Platform.OS === 'web') {
@@ -332,7 +317,6 @@ export function playItemPickup() {
 // ─── Zone transition — descending whoosh ─────────────────────────────────────
 
 export function playZoneTransition() {
-  if (!_soundEnabled) return;
   try {
     if (Platform.OS === 'web') {
       const ctx = getWebCtx();
@@ -371,7 +355,6 @@ let _droneTimer: ReturnType<typeof setInterval> | null = null;
 let _droneWebNode: { osc: OscillatorNode; gain: GainNode; lfo: OscillatorNode } | null = null;
 
 export function startDrone(zoneId: string) {
-  if (!_soundEnabled) return;
   stopDrone();
   const baseFreq = DRONE_FREQS[zoneId] ?? 80;
   try {
@@ -438,19 +421,16 @@ export const FREQ: Record<string, number> = {
 };
 
 export function playNote(name: string, dur?: number, shape?: Wave) {
-  if (!_soundEnabled) return;
   const freq = FREQ[name] ?? 440;
   const isPerc = freq < 100;
   return playTone(freq, dur ?? (isPerc ? 0.18 : 0.28), shape ?? (isPerc ? 'triangle' : 'sine'));
 }
 
 export function playSuccess() {
-  if (!_soundEnabled) return;
   playTone(FREQ.SUCCESS, 0.18, 'sine', 0.38)
     .then(() => setTimeout(() => playTone(FREQ.WIN2, 0.28, 'sine', 0.35), 190));
 }
 
 export function playError() {
-  if (!_soundEnabled) return;
   playTone(FREQ.ERROR, 0.18, 'square', 0.30);
 }
