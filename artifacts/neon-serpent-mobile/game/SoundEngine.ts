@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
-import { Audio, InterruptionModeIOS, InterruptionModeAndroid } from 'expo-av';
-import { File } from 'expo-file-system';
-import { cacheDirectory } from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system/legacy';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 // ─── Web Audio API (browser) ──────────────────────────────────────────────────
 
@@ -14,6 +13,21 @@ function getWebCtx(): AudioContext {
   }
   if (_audioCtx.state === 'suspended') _audioCtx.resume();
   return _audioCtx;
+}
+
+// ─── Base64 encoder ───────────────────────────────────────────────────────────
+
+function b64(bytes: Uint8Array): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let out = '';
+  const len = bytes.length;
+  for (let i = 0; i < len; i += 3) {
+    const b0 = bytes[i], b1 = i + 1 < len ? bytes[i + 1] : 0, b2 = i + 2 < len ? bytes[i + 2] : 0;
+    out += chars[b0 >> 2] + chars[((b0 & 3) << 4) | (b1 >> 4)];
+    out += i + 1 < len ? chars[((b1 & 15) << 2) | (b2 >> 6)] : '=';
+    out += i + 2 < len ? chars[b2 & 63] : '=';
+  }
+  return out;
 }
 
 function writeWAVHeader(dv: DataView, n: number, SR: number) {
@@ -30,7 +44,7 @@ type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth';
 
 // ─── Single-frequency WAV ─────────────────────────────────────────────────────
 
-function makeWAV(freq: number, dur: number, shape: Wave, vol: number): Uint8Array {
+function makeWAV(freq: number, dur: number, shape: Wave, vol: number): string {
   const SR = 22050;
   const n = Math.max(1, Math.floor(SR * dur));
   const buf = new ArrayBuffer(44 + n * 2);
@@ -52,12 +66,12 @@ function makeWAV(freq: number, dur: number, shape: Wave, vol: number): Uint8Arra
     else                           raw = ph < 0.5 ? 1 : -1;
     dv.setInt16(44 + i * 2, Math.round(raw * env * vol * 32767), true);
   }
-  return new Uint8Array(buf);
+  return b64(new Uint8Array(buf));
 }
 
 // ─── Frequency-sweep WAV (chirp) ──────────────────────────────────────────────
 
-function makeSweepWAV(f0: number, f1: number, dur: number, shape: Wave, vol: number): Uint8Array {
+function makeSweepWAV(f0: number, f1: number, dur: number, shape: Wave, vol: number): string {
   const SR = 22050;
   const n = Math.max(1, Math.floor(SR * dur));
   const buf = new ArrayBuffer(44 + n * 2);
@@ -79,12 +93,12 @@ function makeSweepWAV(f0: number, f1: number, dur: number, shape: Wave, vol: num
     else                           raw = phase < 0.5 ? 1 : -1;
     dv.setInt16(44 + i * 2, Math.round(raw * env * vol * 32767), true);
   }
-  return new Uint8Array(buf);
+  return b64(new Uint8Array(buf));
 }
 
 // ─── White-noise WAV ──────────────────────────────────────────────────────────
 
-function makeNoiseWAV(dur: number, vol: number): Uint8Array {
+function makeNoiseWAV(dur: number, vol: number): string {
   const SR = 22050;
   const n = Math.max(1, Math.floor(SR * dur));
   const buf = new ArrayBuffer(44 + n * 2);
@@ -98,12 +112,12 @@ function makeNoiseWAV(dur: number, vol: number): Uint8Array {
     const env = t < 0.005 ? t / 0.005 : Math.max(0, 1 - (t / dur) * 1.1);
     dv.setInt16(44 + i * 2, Math.round(lpState * env * vol * 32767), true);
   }
-  return new Uint8Array(buf);
+  return b64(new Uint8Array(buf));
 }
 
 // ─── Drone WAV (layered, slow tremolo) ───────────────────────────────────────
 
-function makeDroneWAV(baseFreq: number, dur: number, vol: number): Uint8Array {
+function makeDroneWAV(baseFreq: number, dur: number, vol: number): string {
   const SR = 22050;
   const n = Math.max(1, Math.floor(SR * dur));
   const buf = new ArrayBuffer(44 + n * 2);
@@ -121,7 +135,7 @@ function makeDroneWAV(baseFreq: number, dur: number, vol: number): Uint8Array {
       Math.sin(2 * Math.PI * baseFreq * 0.5 * t) * 0.25;
     dv.setInt16(44 + i * 2, Math.round(raw * env * vol * 32767), true);
   }
-  return new Uint8Array(buf);
+  return b64(new Uint8Array(buf));
 }
 
 // ─── Native audio init ────────────────────────────────────────────────────────
@@ -132,15 +146,12 @@ const _wavPaths: Record<string, string> = {};
 async function ensureAudioMode() {
   if (_nativeInit) return;
   try {
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: false,
-      interruptionModeIOS: InterruptionModeIOS.MixWithOthers,
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-      interruptionModeAndroid: InterruptionModeAndroid.MixWithOthers,
-      shouldDuckAndroid: false,
-      playThroughEarpieceAndroid: false,
-    });
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: 'mixWithOthers',
+      allowsRecording: false,
+      shouldPlayInBackground: false,
+    } as any);
     _nativeInit = true;
   } catch (e) {
     console.warn('[SoundEngine] setAudioMode failed:', e);
@@ -153,44 +164,37 @@ export async function initAudio(): Promise<void> {
   await ensureAudioMode();
 }
 
-async function playNativeBytes(key: string, data: Uint8Array, vol: number) {
+async function playNativeB64(key: string, data: string, vol: number) {
   await ensureAudioMode();
   let path = _wavPaths[key];
   if (!path) {
-    path = `${cacheDirectory}snd_${key}.wav`;
-    try {
-      const file = new File(path);
-      file.write(data);
-      _wavPaths[key] = path;
-    } catch (e) {
-      console.warn('[SoundEngine] file write error:', e);
-      return;
-    }
+    path = `${FileSystem.cacheDirectory}snd_${key}.wav`;
+    await FileSystem.writeAsStringAsync(path, data, { encoding: 'base64' as any });
+    _wavPaths[key] = path;
   }
   try {
-    const { sound } = await Audio.Sound.createAsync(
-      { uri: path },
-      { shouldPlay: true, volume: vol },
-    );
-    setTimeout(() => { try { sound.unloadAsync(); } catch (_) {} }, 3000);
+    const player = createAudioPlayer({ uri: path });
+    player.volume = vol;
+    player.play();
+    setTimeout(() => { try { player.remove(); } catch (_) {} }, 3000);
   } catch (e) {
-    console.warn('[SoundEngine] playNativeBytes error:', e);
+    console.warn('[SoundEngine] playNativeB64 error:', e);
   }
 }
 
 async function playNative(freq: number, dur: number, shape: Wave, vol: number) {
   const key = `${Math.round(freq)}_${Math.round(dur * 1000)}_${shape}`;
-  await playNativeBytes(key, makeWAV(freq, dur, shape, vol), vol);
+  await playNativeB64(key, makeWAV(freq, dur, shape, vol), vol);
 }
 
 async function playSweepNative(f0: number, f1: number, dur: number, shape: Wave, vol: number) {
   const key = `sweep_${Math.round(f0)}_${Math.round(f1)}_${Math.round(dur * 1000)}_${shape}`;
-  await playNativeBytes(key, makeSweepWAV(f0, f1, dur, shape, vol), vol);
+  await playNativeB64(key, makeSweepWAV(f0, f1, dur, shape, vol), vol);
 }
 
 async function playNoiseNative(dur: number, vol: number) {
   const key = `noise_${Math.round(dur * 1000)}_${Math.round(vol * 100)}`;
-  await playNativeBytes(key, makeNoiseWAV(dur, vol), vol);
+  await playNativeB64(key, makeNoiseWAV(dur, vol), vol);
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -386,7 +390,7 @@ export function startDrone(zoneId: string) {
       const DRONE_DURATION = 3.5;
       const playDroneChunk = () => {
         const key = `drone_${Math.round(baseFreq)}_${Math.round(DRONE_DURATION * 1000)}`;
-        playNativeBytes(key, makeDroneWAV(baseFreq, DRONE_DURATION, 0.14), 0.14).catch(() => {});
+        playNativeB64(key, makeDroneWAV(baseFreq, DRONE_DURATION, 0.14), 0.14).catch(() => {});
       };
       playDroneChunk();
       _droneTimer = setInterval(playDroneChunk, (DRONE_DURATION - 0.8) * 1000);
