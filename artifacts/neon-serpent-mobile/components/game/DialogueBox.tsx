@@ -50,7 +50,9 @@ export default function DialogueBox() {
   };
 
   return (
-    <Animated.View style={[styles.container, { transform: [{ translateY: slideY }], opacity, borderTopColor: char.color + '88' }]}>
+    <>
+      <Pressable style={styles.backdrop} onPress={handleClose} />
+      <Animated.View style={[styles.container, { transform: [{ translateY: slideY }], opacity, borderTopColor: char.color + '88' }]}>
       <View style={[styles.accentBar, { backgroundColor: char.color }]} />
 
       <View style={[styles.header, { borderBottomColor: char.color + '44' }]}>
@@ -96,10 +98,15 @@ export default function DialogueBox() {
         )}
       </ScrollView>
     </Animated.View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
+  backdrop: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    zIndex: 99,
+  },
   container: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     backgroundColor: 'rgba(4,0,12,0.97)',
