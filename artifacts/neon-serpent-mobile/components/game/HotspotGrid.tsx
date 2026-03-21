@@ -32,8 +32,12 @@ function FloatingHotspot({ type, label, color, onPress }: {
   }, []);
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.hotspot, pressed && styles.pressed]}>
-      <Animated.View style={{ transform: [{ translateY: float }], alignItems: 'center', gap: 4 }}>
+    <Animated.View style={{ transform: [{ translateY: float }], alignItems: 'center', gap: 4 }}>
+      <Pressable
+        onPress={onPress}
+        hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+        style={({ pressed }) => [styles.hotspot, pressed && styles.pressed]}
+      >
         <Animated.View style={[styles.glowRing, { borderColor: color, shadowColor: color, opacity: glow }]} />
         <View style={[styles.iconBg, { borderColor: color + '55' }]}>
           <HotspotIcon type={type} size={30} color={color} />
@@ -41,8 +45,8 @@ function FloatingHotspot({ type, label, color, onPress }: {
         <View style={[styles.labelBox, { borderColor: color + '88', backgroundColor: 'rgba(0,0,0,0.8)' }]}>
           <Text style={[styles.label, { color }]}>{label.split(' ').slice(0, 3).join(' ').toUpperCase()}</Text>
         </View>
-      </Animated.View>
-    </Pressable>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -71,8 +75,12 @@ function NpcSprite({ npcId, color, onPress }: { npcId: string; color: string; on
   }, []);
 
   return (
-    <Pressable onPress={onPress} style={styles.npcContainer}>
-      <Animated.View style={{ alignItems: 'center', gap: 3, transform: [{ translateY: bounce }] }}>
+    <Animated.View style={{ alignItems: 'center', gap: 3, transform: [{ translateY: bounce }] }}>
+      <Pressable
+        onPress={onPress}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        style={styles.npcContainer}
+      >
         <Animated.Text style={[styles.talkPrompt, { color, opacity: pulse }]}>▼ TALK</Animated.Text>
         <Animated.View style={[styles.npcBox, { borderColor: color, shadowColor: color, shadowOpacity: 0.6, shadowRadius: 8, shadowOffset: { width: 0, height: 0 }, opacity: glow.interpolate({ inputRange: [0.2, 0.9], outputRange: [0.85, 1] }) }]}>
           <View style={[styles.npcGlowBg, { backgroundColor: color + '11' }]} />
@@ -81,8 +89,8 @@ function NpcSprite({ npcId, color, onPress }: { npcId: string; color: string; on
         <View style={[styles.npcLabel, { borderColor: color + '55', backgroundColor: 'rgba(0,0,0,0.85)' }]}>
           <Text style={[styles.npcName, { color }]}>{char.name.split(' ')[0].toUpperCase()}</Text>
         </View>
-      </Animated.View>
-    </Pressable>
+      </Pressable>
+    </Animated.View>
   );
 }
 
