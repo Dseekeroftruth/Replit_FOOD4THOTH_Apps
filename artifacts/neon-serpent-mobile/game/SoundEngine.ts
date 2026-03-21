@@ -209,8 +209,9 @@ export async function playTone(
   duration = 0.28,
   shape: Wave = 'sine',
   volume = 0.38,
+  force = false,
 ) {
-  if (!isSoundEnabled()) return;
+  if (!force && !isSoundEnabled()) return;
   if (frequency <= 0) return;
   try {
     if (Platform.OS === 'web') {
@@ -458,4 +459,24 @@ export function playSuccess() {
 export function playError() {
   if (!isSoundEnabled()) return;
   playTone(FREQ.ERROR, 0.18, 'square', 0.30);
+}
+
+// ─── Music variants — bypass mute toggle (instrument minigames always sound) ──
+
+export const playToneMusic = (freq: number, dur = 0.28, shape: Wave = 'sine', vol = 0.38) =>
+  playTone(freq, dur, shape, vol, true);
+
+export function playNoteMusic(name: string, dur?: number, shape?: Wave) {
+  const freq = FREQ[name] ?? 440;
+  const isPerc = freq < 100;
+  return playTone(freq, dur ?? (isPerc ? 0.18 : 0.28), shape ?? (isPerc ? 'triangle' : 'sine'), 0.38, true);
+}
+
+export function playSuccessMusic() {
+  playTone(FREQ.SUCCESS, 0.18, 'sine', 0.38, true)
+    .then(() => setTimeout(() => playTone(FREQ.WIN2, 0.28, 'sine', 0.35, true), 190));
+}
+
+export function playErrorMusic() {
+  playTone(FREQ.ERROR, 0.18, 'square', 0.30, true);
 }

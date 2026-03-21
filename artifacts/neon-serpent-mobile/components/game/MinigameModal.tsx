@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet, Modal, Animated, ScrollView } from 'react-native';
 import { useGameStore } from '../../game/gameState';
 import { ItemSprite } from '../sprites/MobileSprites';
-import { playTone, playNote, playSuccess, playError, FREQ } from '../../game/SoundEngine';
+import { playToneMusic as playTone, playNoteMusic as playNote, playSuccessMusic as playSuccess, playErrorMusic as playError, FREQ } from '../../game/SoundEngine';
 
 // ─── Rhythm Ritual ──────────────────────────────────────────────────────────
 
