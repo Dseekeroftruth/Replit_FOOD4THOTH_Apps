@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import React, { useRef, useState } from "react";
 import {
@@ -98,6 +99,7 @@ export default function PhotoScreen() {
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [pendingBase64, setPendingBase64] = useState<string | null>(null);
+  const [imageNaturalSize, setImageNaturalSize] = useState<{ width: number; height: number } | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [animKey, setAnimKey] = useState(0);
   const [reading, setReading] = useState<ReturnType<typeof buildReading> | null>(null);
@@ -129,6 +131,9 @@ export default function PhotoScreen() {
   const applyAsset = (asset: ImagePicker.ImagePickerAsset) => {
     setPhotoUri(asset.uri);
     setPendingBase64(asset.base64 ?? null);
+    setImageNaturalSize(
+      asset.width && asset.height ? { width: asset.width, height: asset.height } : null
+    );
     setReading(null);
     setSaved(false);
     pendingReading.current = null;
@@ -189,9 +194,51 @@ export default function PhotoScreen() {
     ]);
   };
 
-  const handleReadHexagram = () => {
-    if (!pendingBase64 || isAnimating) return;
-    const { lines, changedLines } = analyzeColorData(pendingBase64);
+  const handleReadHexagram = async () => {
+    if (!pendingBase64 || !photoUri || isAnimating) return;
+
+    let base64ToAnalyze = pendingBase64;
+
+    const currentScale = scale.value;
+    const currentTX = translateX.value;
+    const currentTY = translateY.value;
+
+    if (currentScale > 1.05 && imageNaturalSize) {
+      try {
+        const { width: imgW, height: imgH } = imageNaturalSize;
+        const ratio = Math.min(CANVAS_SIZE / imgW, CANVAS_SIZE / imgH);
+        const displayW = imgW * ratio;
+        const displayH = imgH * ratio;
+
+        const visLeft = CANVAS_SIZE / 2 - (CANVAS_SIZE / 2 + currentTX) / currentScale;
+        const visTop  = CANVAS_SIZE / 2 - (CANVAS_SIZE / 2 + currentTY) / currentScale;
+        const visSize = CANVAS_SIZE / currentScale;
+
+        const imgOffsetX = (CANVAS_SIZE - displayW) / 2;
+        const imgOffsetY = (CANVAS_SIZE - displayH) / 2;
+
+        const cropLeft = (visLeft - imgOffsetX) / ratio;
+        const cropTop  = (visTop  - imgOffsetY) / ratio;
+        const cropW    = visSize / ratio;
+        const cropH    = visSize / ratio;
+
+        const clampedX = Math.max(0, Math.round(cropLeft));
+        const clampedY = Math.max(0, Math.round(cropTop));
+        const clampedW = Math.min(imgW - clampedX, Math.round(cropW));
+        const clampedH = Math.min(imgH - clampedY, Math.round(cropH));
+
+        if (clampedW > 4 && clampedH > 4) {
+          const result = await ImageManipulator.manipulateAsync(
+            photoUri,
+            [{ crop: { originX: clampedX, originY: clampedY, width: clampedW, height: clampedH } }],
+            { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+          );
+          if (result.base64) base64ToAnalyze = result.base64;
+        }
+      } catch (_) {}
+    }
+
+    const { lines, changedLines } = analyzeColorData(base64ToAnalyze);
     const r = buildReading(lines, changedLines, "photo");
     pendingReading.current = r;
     setIsAnimating(true);
@@ -227,7 +274,7 @@ export default function PhotoScreen() {
   };
 
   const handleClear = () => {
-    setPhotoUri(null); setPendingBase64(null); setReading(null); setSaved(false);
+    setPhotoUri(null); setPendingBase64(null); setImageNaturalSize(null); setReading(null); setSaved(false);
     setIsAnimating(false); pendingReading.current = null; resetZoom();
   };
 
@@ -372,7 +419,7 @@ export default function PhotoScreen() {
         <View style={[styles.infoBox, { backgroundColor: C.surface, borderColor: C.border }]}>
           <Text style={[styles.infoTitle, { color: C.accent }]}>How It Works</Text>
           <Text style={[styles.infoText, { color: C.textSecondary }]}>
-            Your photo is divided into six spatial regions. Each region's color composition — analyzed by sampling pixel byte values from the image data — determines one line of the hexagram. Pinch to zoom before reading; the full image is always used.
+            Your photo is divided into six spatial regions. Each region's color composition — analyzed by sampling pixel byte values from the image data — determines one line of the hexagram. Pinch and zoom to focus on a specific area before tapping Read Hexagram; only what is visible in the frame is used for the reading.
           </Text>
         </View>
       </ScrollView>
