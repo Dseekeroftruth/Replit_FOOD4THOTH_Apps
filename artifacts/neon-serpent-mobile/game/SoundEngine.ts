@@ -14,10 +14,10 @@ let _audioCtx: AudioContext | null = null;
 function getWebCtx(): AudioContext {
   if (!_audioCtx) {
     const AC = (window as any).AudioContext ?? (window as any).webkitAudioContext;
-    _audioCtx = new AC();
+    _audioCtx = new AC() as AudioContext;
   }
-  if (_audioCtx.state === 'suspended') _audioCtx.resume();
-  return _audioCtx;
+  if (_audioCtx!.state === 'suspended') _audioCtx!.resume();
+  return _audioCtx!;
 }
 
 // ─── Base64 encoder ───────────────────────────────────────────────────────────

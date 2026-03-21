@@ -1021,6 +1021,8 @@ function GroundIcon({ size = 32, color = '#00FFFF' }: { size?: number; color?: s
 
 // ─── Expansion Hotspot Icons ─────────────────────────────────────────────────
 
+type IconProps = { size?: number; color?: string };
+
 function SynthConsoleIcon({ size = 32, color = '#00FFFF' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 32 32">
@@ -1336,7 +1338,7 @@ function PieOracleIcon({ size = 32, color = '#FF6600' }: IconProps) {
   );
 }
 
-const HOTSPOT_ICON_MAP: Record<string, (props: { size?: number; color?: string }) => JSX.Element> = {
+const HOTSPOT_ICON_MAP: Record<string, (props: { size?: number; color?: string }) => React.JSX.Element> = {
   sign: SignIcon, trash: TrashIcon, bench: BenchIcon, ground: GroundIcon,
   cactus: CactusIcon, vending: VendingIcon, 'vending-motel': VendingIcon,
   'sigil-desert': SigilIcon, 'sigil-swamp': SigilIcon, 'sigil-temple': HexSigilIcon,
