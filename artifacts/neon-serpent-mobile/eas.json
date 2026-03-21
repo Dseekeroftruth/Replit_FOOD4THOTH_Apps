@@ -28,7 +28,8 @@
     "production": {
       "ios": {
         "appleId": "dseekeroftruth@gmail.com",
-        "appleTeamId": "H29X2ZXB2J"
+        "appleTeamId": "H29X2ZXB2J",
+        "ascAppId": "6760896039"
       }
     }
   }
