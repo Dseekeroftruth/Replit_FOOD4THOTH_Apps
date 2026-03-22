@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { BackgroundArt } from "@/components/BackgroundArt";
 import { ReadingCard } from "@/components/ReadingCard";
+import { PatternInsights } from "@/components/PatternInsights";
+import { PDFExportButton } from "@/components/PDFExportButton";
 import { Reading, useIChing } from "@/context/IChingContext";
 import { useTypography } from "@/context/TypographyContext";
 
@@ -230,6 +232,9 @@ export default function ReadingsScreen() {
       <Text style={[styles.count, { color: C.textMuted }]}>
         {savedReadings.length} reading{savedReadings.length !== 1 ? "s" : ""} saved
       </Text>
+      {savedReadings.length > 0 && (
+        <PDFExportButton readings={savedReadings} label="Export Journal PDF" />
+      )}
 
       <View
         style={[styles.searchBox, { backgroundColor: C.surface, borderColor: C.border }]}
@@ -295,7 +300,12 @@ export default function ReadingsScreen() {
 
   const renderItem = ({ item }: { item: ListItem }) => {
     if (item.type === "stats") {
-      return <StatsCard readings={savedReadings} />;
+      return (
+        <>
+          <StatsCard readings={savedReadings} />
+          <PatternInsights readings={savedReadings} />
+        </>
+      );
     }
     if (item.type === "header") {
       return (

@@ -37,6 +37,7 @@ import { SoundEngineView } from "@/components/SoundEngine";
 import { Onboarding, checkShouldShowOnboarding } from "@/components/Onboarding";
 import { rescheduleIfNeeded } from "@/utils/notifications";
 import { TypographyProvider } from "@/context/TypographyContext";
+import { TranslationProvider } from "@/context/TranslationContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -99,12 +100,14 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <IChingProvider>
               <TypographyProvider>
-                <StatusBar style="light" />
-                <SoundEngineView />
-                <RootLayoutNav />
-                {showOnboarding && (
-                  <Onboarding onComplete={() => setShowOnboarding(false)} />
-                )}
+                <TranslationProvider>
+                  <StatusBar style="light" />
+                  <SoundEngineView />
+                  <RootLayoutNav />
+                  {showOnboarding && (
+                    <Onboarding onComplete={() => setShowOnboarding(false)} />
+                  )}
+                </TranslationProvider>
               </TypographyProvider>
             </IChingProvider>
           </GestureHandlerRootView>

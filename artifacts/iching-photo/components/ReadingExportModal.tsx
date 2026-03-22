@@ -64,6 +64,8 @@ function ExportCard({ reading, sourceImageUri, sourceLabel }: ExportCardProps) {
         <Text style={[exportStyles.bannerText, { color: gold }]}>☰ Food4Thoth I Ching Oracle ☰</Text>
         <Text style={[exportStyles.dateText, { color: textSecondary }]}>
           {date} · {methodLabel[reading.method] ?? reading.method}
+          {reading.moonEmoji ? `  ${reading.moonEmoji} ${reading.moonPhase ?? ""}` : ""}
+          {reading.seasonEmoji ? `  ${reading.seasonEmoji} ${reading.season ?? ""}` : ""}
         </Text>
       </View>
 

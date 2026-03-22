@@ -15,6 +15,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { BackgroundArt } from "@/components/BackgroundArt";
+import { TranslationSelector } from "@/components/TranslationSelector";
+import { TranslatedHexagramText } from "@/components/TranslatedHexagramText";
 import { HexagramEntry, useIChing } from "@/context/IChingContext";
 import { useTypography } from "@/context/TypographyContext";
 
@@ -66,23 +68,11 @@ function HexRow({ entry }: HexRowProps) {
 
       {expanded && (
         <View style={[styles.body, { borderTopColor: C.border }]}>
-          {entry.judgement ? (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
-                {entry.judgement}
-              </Text>
-            </View>
-          ) : null}
-
-          {entry.image ? (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
-                {entry.image}
-              </Text>
-            </View>
-          ) : null}
+          <TranslatedHexagramText
+            hexagramNumber={entry.number}
+            fallbackJudgement={entry.judgement}
+            fallbackImage={entry.image}
+          />
 
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Lines</Text>
@@ -166,6 +156,7 @@ export default function LibraryScreen() {
           </Pressable>
         )}
       </View>
+      <TranslationSelector />
       <Text style={[styles.resultCount, { color: C.textMuted }]}>
         {filtered.length} hexagram{filtered.length !== 1 ? "s" : ""}
         {search ? " matching" : " total"}

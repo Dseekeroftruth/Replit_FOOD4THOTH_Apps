@@ -10,11 +10,20 @@ import React, {
 import { SoundEngine } from "@/components/SoundEngine";
 import hexagramsData from "@/assets/hexagrams.json";
 import hexagramTexts from "@/assets/hexagram-texts.json";
+import leggeTexts from "@/assets/legge-texts.json";
+import contemporaryTexts from "@/assets/contemporary-texts.json";
 import { HEXAGRAM_MAP } from "@/assets/hexagram-map";
+import { getCelestialData } from "@/utils/celestial";
 
 export type LineType = "open" | "closed" | "changing open" | "changing closed";
 export type LineValue = "open" | "closed";
 export type AnimationMode = "none" | "yarrow" | "coin3d";
+
+export interface HexagramTranslations {
+  wilhelm: { judgement?: string; image?: string };
+  legge: { judgement?: string; image?: string };
+  contemporary: { judgement?: string; image?: string };
+}
 
 export interface HexagramEntry {
   number: number;
@@ -24,6 +33,7 @@ export interface HexagramEntry {
   image?: string;
   lines: Record<string, string>;
   changingLines: Record<string, string>;
+  translations: HexagramTranslations;
 }
 
 export interface ChangingLine {
@@ -55,6 +65,12 @@ export interface Reading {
     lines: LineValue[];
   };
   note?: string;
+  moonPhase?: string;
+  moonEmoji?: string;
+  lunarDay?: number;
+  season?: string;
+  seasonEmoji?: string;
+  question?: string;
 }
 
 interface IChingContextType {
@@ -85,11 +101,24 @@ const ANIM_KEY = "iching_anim_mode";
 const SAVE_COUNT_KEY = "iching_save_count";
 
 const TEXTS = hexagramTexts as Record<string, { judgement: string; image: string }>;
+const LEGGE = leggeTexts as Record<string, { judgement: string; image: string }>;
+const CONTEMPORARY = contemporaryTexts as Record<string, { judgement: string; image: string }>;
 
-function mergeTexts(entry: HexagramEntry): HexagramEntry {
-  const extra = TEXTS[String(entry.number)];
-  if (!extra) return entry;
-  return { ...entry, judgement: extra.judgement, image: extra.image };
+function mergeTexts(entry: { number: number; name: string; description: string; lines: Record<string, string>; changingLines: Record<string, string> }): HexagramEntry {
+  const key = String(entry.number);
+  const extra = TEXTS[key];
+  const legge = LEGGE[key];
+  const contemporary = CONTEMPORARY[key];
+  return {
+    ...entry,
+    judgement: extra?.judgement,
+    image: extra?.image,
+    translations: {
+      wilhelm: { judgement: extra?.judgement, image: extra?.image },
+      legge: { judgement: legge?.judgement, image: legge?.image },
+      contemporary: { judgement: contemporary?.judgement, image: contemporary?.image },
+    },
+  };
 }
 
 function migrateAnimMode(raw: string | null): AnimationMode {
@@ -101,7 +130,7 @@ function migrateAnimMode(raw: string | null): AnimationMode {
 }
 
 export function IChingProvider({ children }: { children: React.ReactNode }) {
-  const rawHexagrams = (hexagramsData as { hexagrams: HexagramEntry[] }).hexagrams;
+  const rawHexagrams = (hexagramsData as { hexagrams: typeof hexagramsData["hexagrams"] }).hexagrams;
   const hexagramDataArr = rawHexagrams.map(mergeTexts);
 
   const [savedReadings, setSavedReadings] = useState<Reading[]>([]);
@@ -159,6 +188,8 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
         []
       );
 
+      const celestial = getCelestialData(new Date());
+
       const reading: Reading = {
         id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
         date: new Date().toISOString(),
@@ -176,6 +207,11 @@ export function IChingProvider({ children }: { children: React.ReactNode }) {
               primaryHex?.changingLines?.[String(lineIdx)] ?? "No meaning found",
           })),
         },
+        moonPhase: celestial.moonPhase,
+        moonEmoji: celestial.moonEmoji,
+        lunarDay: celestial.lunarDay,
+        season: celestial.season,
+        seasonEmoji: celestial.seasonEmoji,
       };
 
       if (changedNum && changedHex && changedNum !== primaryNum) {

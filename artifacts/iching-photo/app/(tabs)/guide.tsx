@@ -491,6 +491,34 @@ export default function GuideScreen() {
         <BulletItem text="Seven fractal types: Flow Field, Spiral, Tree, Julia, Mandelbrot, Labyrinth, Fern" />
       </Accordion>
 
+      {/* Native Platform Roadmap */}
+      <Text style={[styles.sectionHeader, { color: C.textMuted }]}>PLATFORM ROADMAP</Text>
+
+      <Accordion title="Native iOS Features (Planned)" icon="monitor" accent="#9B72CF">
+        <BodyText>
+          {`The following features require native iOS extensions outside the current Expo managed workflow. They are planned for a future native build:\n`}
+        </BodyText>
+        <BulletItem
+          text="Home Screen Widget — Display today's hexagram, moon phase, and season at a glance without opening the app."
+          accent="#9B72CF"
+        />
+        <BulletItem
+          text="Apple Watch Companion — Cast a quick three-coin reading and read your hexagram from your wrist."
+          accent="#7B9EA8"
+        />
+        <BulletItem
+          text='Siri Shortcuts — Ask Siri "Cast my I Ching" to trigger a reading by voice and receive the hexagram name aloud.'
+          accent="#C9A84C"
+        />
+        <BulletItem
+          text="Live Activities — Show an active reading on the Dynamic Island and Lock Screen while consulting the oracle."
+          accent="#4CAF7D"
+        />
+        <BodyText>
+          {`\nThese features require a bare Expo workflow or native Xcode project with WidgetKit, WatchKit, App Intents, and ActivityKit frameworks. The architecture is designed for seamless integration when the native build is initiated.`}
+        </BodyText>
+      </Accordion>
+
       <Accordion title="Credits" icon="heart">
         <BodyText>
           {`Designed, coded, and curated by DeJahn under Artabillies & Food4Thoth.\n\nI Ching hexagram data drawn from the classical 64-hexagram tradition. Yarrow stalk animation artwork by Food4Thoth.\n\nThank you to all contributors and supporters who make this digital garden flourish.`}

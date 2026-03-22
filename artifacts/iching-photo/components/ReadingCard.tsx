@@ -14,6 +14,9 @@ import {
 } from "react-native";
 import Colors from "@/constants/colors";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
+import { CelestialBadge } from "@/components/CelestialBadge";
+import { TranslatedHexagramText } from "@/components/TranslatedHexagramText";
+import { TranslationSelector } from "@/components/TranslationSelector";
 import { Reading, useIChing } from "@/context/IChingContext";
 import { useTypography } from "@/context/TypographyContext";
 import { ReadingExportModal } from "@/components/ReadingExportModal";
@@ -178,25 +181,14 @@ export function ReadingCard({
       {expanded && (
         <View style={[styles.expandedBody, { borderTopColor: C.border }]}>
 
-          {/* Judgement */}
-          {reading.primaryHexagram.judgement && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
-                {reading.primaryHexagram.judgement}
-              </Text>
-            </View>
-          )}
-
-          {/* Image */}
-          {reading.primaryHexagram.image && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>The Image</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
-                {reading.primaryHexagram.image}
-              </Text>
-            </View>
-          )}
+          {/* Celestial + Translation */}
+          <CelestialBadge reading={reading} />
+          <TranslationSelector compact />
+          <TranslatedHexagramText
+            hexagramNumber={reading.primaryHexagram.number}
+            fallbackJudgement={reading.primaryHexagram.judgement}
+            fallbackImage={reading.primaryHexagram.image}
+          />
 
           {/* Line texts */}
           {reading.primaryHexagram.changingLines.length > 0 && (

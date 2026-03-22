@@ -31,6 +31,10 @@ import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { ReadingExportModal } from "@/components/ReadingExportModal";
 import { useIChing, LineValue } from "@/context/IChingContext";
 import { useTypography } from "@/context/TypographyContext";
+import { CelestialBadge } from "@/components/CelestialBadge";
+import { NuclearHexagramPanel } from "@/components/NuclearHexagramPanel";
+import { TranslatedHexagramText } from "@/components/TranslatedHexagramText";
+import { TranslationSelector } from "@/components/TranslationSelector";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const CANVAS_SIZE = Math.min(SCREEN_W - 40, 320);
@@ -357,21 +361,16 @@ export default function PhotoScreen() {
               <HexagramDisplay lines={reading.primaryHexagram.lines} changedLines={reading.changedHexagram?.lines} size="lg" />
             </View>
 
+            <CelestialBadge reading={reading} />
+
             <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>{reading.primaryHexagram.description}</Text>
 
-            {reading.primaryHexagram.judgement && (
-              <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
-                <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.judgement}</Text>
-              </View>
-            )}
-
-            {reading.primaryHexagram.image && (
-              <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
-                <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.image}</Text>
-              </View>
-            )}
+            <TranslationSelector compact />
+            <TranslatedHexagramText
+              hexagramNumber={reading.primaryHexagram.number}
+              fallbackJudgement={reading.primaryHexagram.judgement}
+              fallbackImage={reading.primaryHexagram.image}
+            />
 
             {reading.primaryHexagram.changingLines.length > 0 && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
@@ -400,6 +399,8 @@ export default function PhotoScreen() {
                 </View>
               </View>
             )}
+
+            <NuclearHexagramPanel primaryLines={reading.primaryHexagram.lines} />
 
             <View style={styles.actionRow}>
               <Pressable

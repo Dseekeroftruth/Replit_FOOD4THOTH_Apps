@@ -27,6 +27,10 @@ import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
 import { useTypography } from "@/context/TypographyContext";
+import { CelestialBadge } from "@/components/CelestialBadge";
+import { NuclearHexagramPanel } from "@/components/NuclearHexagramPanel";
+import { TranslatedHexagramText } from "@/components/TranslatedHexagramText";
+import { TranslationSelector } from "@/components/TranslationSelector";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const IS_TABLET = Platform.isPad || SCREEN_W >= 768;
@@ -258,21 +262,16 @@ export default function DivinationScreen() {
         <HexagramDisplay lines={reading.primaryHexagram.lines} changedLines={reading.changedHexagram?.lines} size="lg" />
       </View>
 
+      <CelestialBadge reading={reading} />
+
       <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>{reading.primaryHexagram.description}</Text>
 
-      {reading.primaryHexagram.judgement && (
-        <View style={[styles.textSection, { borderTopColor: C.border }]}>
-          <Text style={[styles.textSectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
-          <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.judgement}</Text>
-        </View>
-      )}
-
-      {reading.primaryHexagram.image && (
-        <View style={[styles.textSection, { borderTopColor: C.border }]}>
-          <Text style={[styles.textSectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
-          <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.image}</Text>
-        </View>
-      )}
+      <TranslationSelector compact />
+      <TranslatedHexagramText
+        hexagramNumber={reading.primaryHexagram.number}
+        fallbackJudgement={reading.primaryHexagram.judgement}
+        fallbackImage={reading.primaryHexagram.image}
+      />
 
       {reading.primaryHexagram.changingLines.length > 0 && (
         <View style={[styles.changingSection, { borderTopColor: C.border }]}>
@@ -301,6 +300,8 @@ export default function DivinationScreen() {
           </View>
         </View>
       )}
+
+      <NuclearHexagramPanel primaryLines={reading.primaryHexagram.lines} />
 
       <View style={styles.actionRow}>
         <Pressable
