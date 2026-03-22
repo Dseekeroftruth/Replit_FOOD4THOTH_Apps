@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "iching-photo",
+    "scheme": "food4thoth-iching",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -15,10 +15,12 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.replit.food4thothiching",
-      "buildNumber": "2",
+      "bundleIdentifier": "com.food4thoth.ichingpro",
+      "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Food4Thoth I Ching uses your camera to take a photo for hexagram generation.",
+        "NSPhotoLibraryUsageDescription": "Food4Thoth I Ching analyzes your photos to generate hexagrams.",
         "NSUserNotificationsUsageDescription": "Food4Thoth I Ching can send you a daily reminder to consult the oracle."
       }
     },
@@ -27,11 +29,11 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#0D0D0D"
       },
-      "package": "app.replit.food4thothiching",
+      "package": "com.food4thoth.ichingpro",
       "versionCode": 1,
       "permissions": [
-        "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECEIVE_BOOT_COMPLETED",
