@@ -42,8 +42,13 @@
         }
       ],
       "expo-font",
-      "expo-web-browser",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Used for rhythm mini-game audio feedback"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
