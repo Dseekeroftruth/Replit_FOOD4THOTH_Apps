@@ -20,6 +20,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import Colors from "@/constants/colors";
+import { BackgroundArt } from "@/components/BackgroundArt";
 import { OracleAnimation } from "@/components/OracleAnimation";
 import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
@@ -608,6 +609,7 @@ export default function FractalScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: C.background }]}>
+      <BackgroundArt />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingTop: topPad + 16, paddingBottom: botPad + 100 }]}
