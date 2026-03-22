@@ -295,7 +295,7 @@ function MotelCorridor() {
             <Rect x="30" y="36" width="8" height="8" rx="4" fill={d.color} opacity="0.8" />
             <Line x1="25" y1="4" x2="25" y2="76" stroke={d.color} strokeWidth="0.8" opacity="0.3" />
           </Svg>
-          <Text style={[styles.panelSub, { color: d.color, position: 'absolute', top: '12%', alignSelf: 'center', fontSize: 8 }]}>{d.num}</Text>
+          <Text style={[styles.panelSub, { color: d.color, position: 'absolute', top: '10%', alignSelf: 'center', fontSize: 16 }]}>{d.num}</Text>
         </View>
       ))}
       <View style={[styles.panel, { left: 0, right: 0, top: '22%', height: 4, borderColor: '#FF660022', padding: 0 }]} />
@@ -401,10 +401,10 @@ function CosmicDiner() {
         </Svg>
       </View>
       <View style={[styles.panel, { left: '24%', top: '30%', right: '22%', height: '40%', borderColor: '#FF660066', justifyContent: 'center', alignItems: 'center', gap: 6 }]}>
-        <Text style={[styles.panelTitle, { color: '#FF6600', fontSize: 7 }]}>THE COUNTER</Text>
-        <Text style={[styles.panelSub, { color: '#FF660088', fontSize: 6 }]}>coffee: ∞</Text>
-        <Text style={[styles.panelSub, { color: '#FF660055', fontSize: 6 }]}>pie: symbolic</Text>
-        <Text style={[styles.panelSub, { color: '#FF660033', fontSize: 5 }]}>advice: unsolicited but accurate</Text>
+        <Text style={[styles.panelTitle, { color: '#FF6600', fontSize: 11 }]}>THE COUNTER</Text>
+        <Text style={[styles.panelSub, { color: '#FF660088', fontSize: 10 }]}>coffee: ∞</Text>
+        <Text style={[styles.panelSub, { color: '#FF660055', fontSize: 10 }]}>pie: symbolic</Text>
+        <Text style={[styles.panelSub, { color: '#FF660033', fontSize: 9 }]}>advice: unsolicited but accurate</Text>
       </View>
     </>
   );
