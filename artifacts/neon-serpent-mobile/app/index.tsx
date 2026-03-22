@@ -133,7 +133,7 @@ export default function TitleScreen() {
         </PulsingTitle>
 
         <View style={styles.taglineBox}>
-          <Text style={styles.dedication}>A CULT-CLASSIC COSMIC MYSTERY{'\n'}FOR DEJAHN OF FOOD4THOTH</Text>
+          <Text style={styles.dedication}>A CULT-CLASSIC COSMIC MYSTERY{'\n'}BY DEJAHN OF FOOD4THOTH</Text>
         </View>
         <Text style={styles.subtitle}>A MASSIVE PSYCHEDELIC ADVENTURE</Text>
 

@@ -22,8 +22,8 @@ export const useSettingsStore = create<SettingsStore>()(
   persist(
     (set) => ({
       soundEnabled: true,
-      crtIntensity: 0.4,
-      effectIntensity: 1.0,
+      crtIntensity: 0.1,
+      effectIntensity: 0.35,
       textSpeed: 18,
       reducedMotion: false,
       isOpen: false,
