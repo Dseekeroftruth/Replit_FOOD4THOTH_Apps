@@ -23,6 +23,7 @@ import {
   scheduleDailyReminder,
   cancelDailyReminder,
 } from "@/utils/notifications";
+import { TypographyToggleButton } from "@/components/TypographyToggleButton";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -451,6 +452,10 @@ export default function GuideScreen() {
 
       {/* Settings */}
       <Text style={[styles.sectionHeader, { color: C.textMuted }]}>SETTINGS</Text>
+
+      <Accordion title="Typography Style" icon="type" accent="#C9A84C">
+        <TypographyToggleButton />
+      </Accordion>
 
       <SoundToggleAccordion />
 

@@ -1,0 +1,436 @@
+What Changed — Complete Typography Reference
+Every text element in the app shifted from a single font to a three-font hierarchy:
+
+Element	Before	Oracle Style
+Page title	System / default	Cormorant Garamond Bold 38px, ls 1.5
+Page subtitle	System	Cinzel Regular 10px, ls 3, uppercase
+Section labels	System	Cinzel Regular 9px, ls 2.5, uppercase
+Hexagram name	System	Cormorant Garamond Bold 34px, ls 0.5
+Hexagram number	System	Cinzel Regular 10px, ls 2.5, uppercase
+Oracle / judgement text	System	Cormorant Garamond Italic 17px, lh 30
+Description body	System	Cormorant Garamond Regular 17px, lh 28
+Changing line labels	System	Cinzel Medium 10px, ls 1
+Changing line meaning	System	Inter Regular 14px, lh 22
+Mode toggle pills	System	Cinzel Medium 10px, ls 1.2
+Primary action button	System	Cinzel SemiBold 12px, ls 2.5
+Secondary / reset button	System	Inter Medium / Regular 14px
+Save button	System	Cinzel Medium 10px, ls 1.5
+Transformed hex name	System	Cormorant Garamond SemiBold 20px, ls 0.3
+Body / info text	System	Inter Regular 14–15px, lh 22–26
+Step 1 — Install fonts
+npx expo install \
+  @expo-google-fonts/cormorant-garamond \
+  @expo-google-fonts/cinzel \
+  @expo-google-fonts/inter
+Step 2 — constants/OracleTypography.ts
+Only font properties — never layout, color, or margin. Safe to spread alongside your existing styles.
+
+import type { TextStyle } from "react-native";
+// ─── Oracle of Changes typography token map ───────────────────────────────────
+// Only contains font-related properties so it can be safely spread
+// alongside any existing layout styles without breaking them.
+export const ORACLE_TYPOGRAPHY: Record<string, TextStyle> = {
+  // Page titles  (e.g. "I Ching Oracle", "Photo Oracle")
+  pageTitle: {
+    fontFamily: "CormorantGaramond_700Bold",
+    fontSize: 38,
+    letterSpacing: 1.5,
+    lineHeight: 44,
+  },
+  // Subtitle below page title  (e.g. "Consult the Ancient Wisdom")
+  pageSubtitle: {
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 10,
+    letterSpacing: 3,
+    textTransform: "uppercase",
+  },
+  // Small section headers  (e.g. "Judgement", "The Image", "Changing Lines")
+  sectionLabel: {
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 9,
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+  },
+  // Hexagram number badge  (e.g. "Hexagram 42")
+  hexagramNumber: {
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 10,
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+  },
+  // Hexagram name  (e.g. "Increase")
+  hexagramName: {
+    fontFamily: "CormorantGaramond_700Bold",
+    fontSize: 34,
+    letterSpacing: 0.5,
+    lineHeight: 40,
+  },
+  // Classical / oracle text — judgements, images, line texts
+  oracleText: {
+    fontFamily: "CormorantGaramond_400Regular_Italic",
+    fontSize: 17,
+    lineHeight: 30,
+    letterSpacing: 0.2,
+  },
+  // Hexagram description (non-italic oracle prose)
+  description: {
+    fontFamily: "CormorantGaramond_400Regular",
+    fontSize: 17,
+    lineHeight: 28,
+    letterSpacing: 0.2,
+  },
+  // Changing line number label  (e.g. "Line 3:")
+  changingLineLabel: {
+    fontFamily: "Cinzel_500Medium",
+    fontSize: 10,
+    letterSpacing: 1,
+  },
+  // Changing line meaning text
+  changingLineMeaning: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  // Transformed hexagram name  (e.g. "42. Increase")
+  transformedName: {
+    fontFamily: "CormorantGaramond_600SemiBold",
+    fontSize: 20,
+    letterSpacing: 0.3,
+  },
+  // Mode toggle pills / filter pills  (e.g. "Coin Toss", "Manual")
+  pill: {
+    fontFamily: "Cinzel_500Medium",
+    fontSize: 10,
+    letterSpacing: 1.2,
+  },
+  // Progress counters  (e.g. "3 / 6 lines")
+  counter: {
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 10,
+    letterSpacing: 1.5,
+  },
+  // Primary action button  (e.g. "Cast All 6 Lines", "Read Hexagram")
+  primaryButton: {
+    fontFamily: "Cinzel_600SemiBold",
+    fontSize: 12,
+    letterSpacing: 2.5,
+  },
+  // Secondary / cancel button  (e.g. "Start Over")
+  secondaryButton: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+  },
+  // Save / bookmark button label  (e.g. "Save Reading", "Saved")
+  saveButton: {
+    fontFamily: "Cinzel_500Medium",
+    fontSize: 10,
+    letterSpacing: 1.5,
+  },
+  // Reset / new reading button  (e.g. "New Reading")
+  resetButton: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+  },
+  // Body text / instructional prose / info boxes
+  body: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 15,
+    lineHeight: 26,
+  },
+  // Small body / metadata
+  bodySmall: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    lineHeight: 21,
+  },
+  // Empty-state helper text
+  emptyState: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+    lineHeight: 22,
+  },
+};
+// ─── Your app's original / "classic" typography ───────────────────────────────
+// Fill these in with your existing font values.
+// The toggle switches between CLASSIC_TYPOGRAPHY and ORACLE_TYPOGRAPHY.
+export const CLASSIC_TYPOGRAPHY: Record<string, TextStyle> = {
+  pageTitle:           { /* your existing title font props */ },
+  pageSubtitle:        { /* your existing subtitle font props */ },
+  sectionLabel:        { /* your existing section header font props */ },
+  hexagramNumber:      { /* ... */ },
+  hexagramName:        { /* ... */ },
+  oracleText:          { /* ... */ },
+  description:         { /* ... */ },
+  changingLineLabel:   { /* ... */ },
+  changingLineMeaning: { /* ... */ },
+  transformedName:     { /* ... */ },
+  pill:                { /* ... */ },
+  counter:             { /* ... */ },
+  primaryButton:       { /* ... */ },
+  secondaryButton:     { /* ... */ },
+  saveButton:          { /* ... */ },
+  resetButton:         { /* ... */ },
+  body:                { /* ... */ },
+  bodySmall:           { /* ... */ },
+  emptyState:          { /* ... */ },
+};
+Step 3 — context/TypographyContext.tsx
+Persists the user's choice across launches and provides the active style map.
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Animated } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  ORACLE_TYPOGRAPHY,
+  CLASSIC_TYPOGRAPHY,
+} from "@/constants/OracleTypography";
+import type { TextStyle } from "react-native";
+const STORAGE_KEY = "@typography_mode";
+interface TypographyContextValue {
+  isOracle: boolean;
+  toggle: () => void;
+  T: Record<string, TextStyle>;     // active style map — spread into Text styles
+  fadeAnim: Animated.Value;         // use as opacity on screens for fluid crossfade
+}
+const TypographyContext = createContext<TypographyContextValue>({
+  isOracle: false,
+  toggle: () => {},
+  T: CLASSIC_TYPOGRAPHY,
+  fadeAnim: new Animated.Value(1),
+});
+export function TypographyProvider({ children }: { children: React.ReactNode }) {
+  const [isOracle, setIsOracle] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  // Restore saved preference
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY).then((val) => {
+      if (val === "oracle") setIsOracle(true);
+    });
+  }, []);
+  const toggle = useCallback(() => {
+    // Fade out → switch → fade in
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: 160,
+      useNativeDriver: true,
+    }).start(() => {
+      setIsOracle((prev) => {
+        const next = !prev;
+        AsyncStorage.setItem(STORAGE_KEY, next ? "oracle" : "classic");
+        return next;
+      });
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }).start();
+    });
+  }, [fadeAnim]);
+  const T = isOracle ? ORACLE_TYPOGRAPHY : CLASSIC_TYPOGRAPHY;
+  return (
+    <TypographyContext.Provider value={{ isOracle, toggle, T, fadeAnim }}>
+      {children}
+    </TypographyContext.Provider>
+  );
+}
+export function useTypography() {
+  return useContext(TypographyContext);
+}
+Step 4 — components/TypographyToggleButton.tsx
+Drop this anywhere — settings screen, header, guide tab, etc.
+
+import React, { useEffect, useRef } from "react";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useColorScheme,
+} from "react-native";
+import { useTypography } from "@/context/TypographyContext";
+export function TypographyToggleButton() {
+  const { isOracle, toggle } = useTypography();
+  const scheme = useColorScheme();
+  const isDark = scheme !== "light";
+  const gold   = "#C9A84C";
+  const bg     = isDark ? "#1a1610" : "#f5f0e8";
+  const border = isDark ? "#3a2e1a" : "#d4c49a";
+  const text   = isDark ? "#c9a84c" : "#8b6914";
+  const muted  = isDark ? "#5a4e3a" : "#b0a080";
+  // Slide indicator
+  const slideAnim = useRef(new Animated.Value(isOracle ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.spring(slideAnim, {
+      toValue: isOracle ? 1 : 0,
+      friction: 7,
+      tension: 80,
+      useNativeDriver: true,
+    }).start();
+  }, [isOracle]);
+  const indicatorX = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [2, 130],
+  });
+  return (
+    <View style={styles.wrapper}>
+      <Text style={[styles.heading, { color: muted }]}>Typography Style</Text>
+      <Pressable
+        style={[styles.track, { backgroundColor: bg, borderColor: border }]}
+        onPress={toggle}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: isOracle }}
+        accessibilityLabel="Toggle Oracle typography style"
+      >
+        {/* Sliding pill indicator */}
+        <Animated.View
+          style={[
+            styles.indicator,
+            {
+              backgroundColor: gold + "22",
+              borderColor: gold,
+              transform: [{ translateX: indicatorX }],
+            },
+          ]}
+        />
+        {/* Classic label */}
+        <View style={styles.option}>
+          <Text style={[styles.optionText, { color: isOracle ? muted : text }]}>
+            Classic
+          </Text>
+        </View>
+        {/* Oracle label */}
+        <View style={styles.option}>
+          <Text
+            style={[
+              styles.optionText,
+              { color: isOracle ? text : muted },
+              isOracle && styles.optionTextOracle,
+            ]}
+          >
+            ◈ Oracle
+          </Text>
+        </View>
+      </Pressable>
+      <Text style={[styles.caption, { color: muted }]}>
+        {isOracle
+          ? "Cormorant · Cinzel · Inter"
+          : "Your app's original style"}
+      </Text>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  wrapper: {
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 4,
+  },
+  heading: {
+    fontSize: 10,
+    letterSpacing: 2,
+    textTransform: "uppercase",
+  },
+  track: {
+    flexDirection: "row",
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 2,
+    width: 262,
+    height: 44,
+    overflow: "hidden",
+    position: "relative",
+  },
+  indicator: {
+    position: "absolute",
+    top: 2,
+    width: 128,
+    height: 38,
+    borderRadius: 11,
+    borderWidth: 1,
+  },
+  option: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
+  },
+  optionText: {
+    fontSize: 12,
+    letterSpacing: 0.8,
+  },
+  optionTextOracle: {
+    fontFamily: "Cinzel_400Regular",
+    letterSpacing: 1.5,
+  },
+});
+Step 5 — Add to _layout.tsx
+// Add these imports:
+import {
+  Inter_400Regular, Inter_500Medium,
+  Inter_600SemiBold, Inter_700Bold,
+  useFonts as useInterFonts,
+} from "@expo-google-fonts/inter";
+import {
+  CormorantGaramond_400Regular,
+  CormorantGaramond_400Regular_Italic,
+  CormorantGaramond_500Medium,
+  CormorantGaramond_500Medium_Italic,
+  CormorantGaramond_600SemiBold,
+  CormorantGaramond_600SemiBold_Italic,
+  CormorantGaramond_700Bold,
+  CormorantGaramond_700Bold_Italic,
+} from "@expo-google-fonts/cormorant-garamond";
+import {
+  Cinzel_400Regular, Cinzel_500Medium,
+  Cinzel_600SemiBold, Cinzel_700Bold,
+} from "@expo-google-fonts/cinzel";
+import { TypographyProvider } from "@/context/TypographyContext";
+// Inside your root component, load fonts:
+const [interLoaded]    = useInterFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+const [cormorantLoaded] = useInterFonts({ CormorantGaramond_400Regular, CormorantGaramond_400Regular_Italic, CormorantGaramond_500Medium, CormorantGaramond_500Medium_Italic, CormorantGaramond_600SemiBold, CormorantGaramond_600SemiBold_Italic, CormorantGaramond_700Bold, CormorantGaramond_700Bold_Italic });
+const [cinzelLoaded]   = useInterFonts({ Cinzel_400Regular, Cinzel_500Medium, Cinzel_600SemiBold, Cinzel_700Bold });
+// Wrap your root with the provider:
+return (
+  <TypographyProvider>
+    {/* ...rest of your providers and navigation... */}
+  </TypographyProvider>
+);
+Step 6 — Usage pattern in every screen
+import { useTypography } from "@/context/TypographyContext";
+export default function MyScreen() {
+  const { T } = useTypography();
+  return (
+    <View>
+      {/* Spread T.xxx AFTER your base layout styles — it only overrides font props */}
+      <Text style={[styles.title,   { color: C.accent }, T.pageTitle]}>
+        I Ching Oracle
+      </Text>
+      <Text style={[styles.subtitle, { color: C.textMuted }, T.pageSubtitle]}>
+        Consult the Ancient Wisdom
+      </Text>
+      <Text style={[styles.label,    { color: C.accent }, T.sectionLabel]}>
+        Judgement
+      </Text>
+      <Text style={[styles.classic,  { color: C.textSecondary }, T.oracleText]}>
+        {judgementText}
+      </Text>
+      <Text style={[styles.body,     { color: C.textSecondary }, T.body]}>
+        {descriptionText}
+      </Text>
+      <Pressable style={styles.btn}>
+        <Text style={[styles.btnText, { color: C.background }, T.primaryButton]}>
+          Cast All 6 Lines
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+The T object only contains font properties (fontFamily, fontSize, letterSpacing, lineHeight, textTransform). Your existing styles keep all color, padding, margin, and layout — they are never touched by the toggle.
