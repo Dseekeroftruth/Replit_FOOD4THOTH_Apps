@@ -1,43 +1,37 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import {
   Animated,
-  Image,
   StyleSheet,
   useColorScheme,
 } from "react-native";
 import Colors from "@/constants/colors";
 import { useIChing } from "@/context/IChingContext";
 
-const BASE =
-  "https://cdn.jsdelivr.net/gh/Dseekeroftruth/Food4Thoth@main/IchingPhoto/images/";
-
-const FRAME_NAMES = [
-  "Untitled.PNG",
-  "Untitled2.PNG",
-  "Untitled3.PNG",
-  "Untitled4.PNG",
-  "Untitled5.PNG",
-  "Untitled6.PNG",
-  "Untitled7.PNG",
-  "Untitled8.PNG",
-  "Untitled9.PNG",
-  "Untitled10.PNG",
-  "Untitled11.PNG",
-  "Untitled12.PNG",
-  "Untitled13.PNG",
-  "Untitled14.PNG",
-  "Untitled15.PNG",
-  "Untitled16.PNG",
-  "Untitled17.PNG",
-  "Untitled18.PNG",
-  "Untitled24.PNG",
+const FRAMES = [
+  require("@/assets/images/yarrow/Untitled.PNG"),
+  require("@/assets/images/yarrow/Untitled2.PNG"),
+  require("@/assets/images/yarrow/Untitled3.PNG"),
+  require("@/assets/images/yarrow/Untitled4.PNG"),
+  require("@/assets/images/yarrow/Untitled5.PNG"),
+  require("@/assets/images/yarrow/Untitled6.PNG"),
+  require("@/assets/images/yarrow/Untitled7.PNG"),
+  require("@/assets/images/yarrow/Untitled8.PNG"),
+  require("@/assets/images/yarrow/Untitled9.PNG"),
+  require("@/assets/images/yarrow/Untitled10.PNG"),
+  require("@/assets/images/yarrow/Untitled11.PNG"),
+  require("@/assets/images/yarrow/Untitled12.PNG"),
+  require("@/assets/images/yarrow/Untitled13.PNG"),
+  require("@/assets/images/yarrow/Untitled14.PNG"),
+  require("@/assets/images/yarrow/Untitled15.PNG"),
+  require("@/assets/images/yarrow/Untitled16.PNG"),
+  require("@/assets/images/yarrow/Untitled17.PNG"),
+  require("@/assets/images/yarrow/Untitled18.PNG"),
+  require("@/assets/images/yarrow/Untitled24.PNG"),
 ];
 
-const FRAMES = FRAME_NAMES.map((f) => ({ uri: BASE + f }));
 const FRAME_COUNT = FRAMES.length;
 const FRAME_DURATION = 160;
 const CROSSFADE_MS = 50;
-const MIN_LOADED_TO_START = 4;
 
 interface AnimatedSpriteProps {
   visible: boolean;
@@ -60,8 +54,6 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
   const isActiveRef = useRef(false);
   const animStartedRef = useRef(false);
   const currentFrameRef = useRef(0);
-  const loadedCountRef = useRef(0);
-  const loadedFlagsRef = useRef<boolean[]>(new Array(FRAME_COUNT).fill(false));
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -127,18 +119,6 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
     });
   }, [containerOpacity, crossFadeTo, resetFrameOpacities, stopInterval]);
 
-  const handleFrameLoad = useCallback(
-    (index: number) => {
-      if (loadedFlagsRef.current[index]) return;
-      loadedFlagsRef.current[index] = true;
-      loadedCountRef.current += 1;
-      if (isActiveRef.current && loadedCountRef.current >= MIN_LOADED_TO_START) {
-        beginPlayback();
-      }
-    },
-    [beginPlayback]
-  );
-
   useEffect(() => {
     if (!visible) {
       isActiveRef.current = false;
@@ -158,10 +138,7 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
     animStartedRef.current = false;
     resetFrameOpacities();
     containerOpacity.setValue(0);
-
-    if (loadedCountRef.current >= MIN_LOADED_TO_START) {
-      beginPlayback();
-    }
+    beginPlayback();
 
     return () => {
       isActiveRef.current = false;
@@ -185,7 +162,6 @@ export function AnimatedSprite({ visible, animKey, onComplete }: AnimatedSpriteP
           source={src}
           style={[styles.frame, { opacity: frameOpacities[i] }]}
           resizeMode="contain"
-          onLoad={() => handleFrameLoad(i)}
           fadeDuration={0}
         />
       ))}
