@@ -2,7 +2,7 @@
   "expo": {
     "name": "Food4Thoth I Ching",
     "slug": "iching-photo",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "food4thoth-iching",
@@ -15,8 +15,8 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.food4thoth.ichingpro",
-      "buildNumber": "3",
+      "bundleIdentifier": "app.replit.food4thothiching",
+      "buildNumber": "4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Food4Thoth I Ching uses your camera to take a photo for hexagram generation.",
