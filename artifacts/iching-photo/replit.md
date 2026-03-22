@@ -33,12 +33,35 @@ Expo React Native app for iOS and Android. Bundle ID: `com.food4thoth.iching` ·
 - `Onboarding` — 4-slide first-launch walkthrough (stored flag: `iching_onboarded_v1`)
 - `ErrorBoundary` — Global error boundary
 
+## Elite Edition — Premium Features (v2.0)
+
+**Oracle of Changes: Ornate Premium Elite Edition · $14.99**
+
+| Feature | Component | Notes |
+|---------|-----------|-------|
+| Three Classical Translations | `TranslationContext`, `TranslationSelector`, `TranslatedHexagramText` | Wilhelm / Legge 1899 / Contemporary; pill selector per reading |
+| Nuclear Hexagram Panel | `NuclearHexagramPanel` | Auto-computes nuclear, inverse, complement hexagrams with tap-to-read modal |
+| Moon Phase & Season Tagging | `CelestialBadge`, `utils/celestial.ts` | Computed on-device; embedded in reading, card export, PDF |
+| Life Pattern Insights | `PatternInsights` | Recurring hexagrams, trigrams, elemental tendencies from reading history |
+| Cinematic Reading Card Export | `ReadingExportModal` | Moon phase + season embedded; Save to Photos or Share |
+| PDF Journal Export | `PDFExportButton` | Full journal as styled PDF via expo-print + expo-sharing |
+| Oracle Typography Mode | `TypographyContext`, `TypographyToggleButton` | Cormorant Garamond + Cinzel vs Inter Classic |
+| Tablet-Optimised Layouts | `index.tsx`, `photo.tsx`, `fractal.tsx` | Two-column iPad layout |
+
+Translation data files: `assets/legge-texts.json` (Legge 1899), `assets/contemporary-texts.json` (modern rendering).
+
+Relation utilities: `utils/hexagramRelations.ts` (nuclear / inverse / complement computation), `utils/celestial.ts` (moon phase math, season, lunar day).
+
+Native iOS Roadmap (planned, free update to Elite owners): Home Screen Widget · Apple Watch · Siri Shortcuts · Live Activities.
+
 ## Data
 
 - `assets/hexagrams.json` — 64 hexagrams with name, description, lines, changingLines
-- `assets/hexagram-texts.json` — Judgement + Image texts keyed by hexagram number
+- `assets/hexagram-texts.json` — Judgement + Image texts keyed by hexagram number (Wilhelm)
+- `assets/legge-texts.json` — Legge 1899 translations for all 64 hexagrams
+- `assets/contemporary-texts.json` — Modern contemporary translations for all 64 hexagrams
 - `assets/hexagram-map.ts` — Binary line pattern → hexagram number lookup
-- `context/IChingContext.tsx` — merges both JSONs into `HexagramEntry[]`
+- `context/IChingContext.tsx` — merges JSONs into `HexagramEntry[]`; Reading type includes moon/season fields
 
 ## Storage Keys
 
