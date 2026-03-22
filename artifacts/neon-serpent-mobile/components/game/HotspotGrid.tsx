@@ -32,20 +32,20 @@ function FloatingHotspot({ type, label, color, onPress }: {
   }, []);
 
   return (
-    <Animated.View style={{ transform: [{ translateY: float }], alignItems: 'center', gap: 4 }}>
+    <Animated.View style={{ transform: [{ translateY: float }], alignItems: 'center', gap: 4, flexShrink: 0 }}>
       <Pressable
         onPress={onPress}
-        hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+        hitSlop={{ top: 16, bottom: 28, left: 16, right: 16 }}
         style={({ pressed }) => [styles.hotspot, pressed && styles.pressed]}
       >
         <Animated.View style={[styles.glowRing, { borderColor: color, shadowColor: color, opacity: glow }]} />
         <View style={[styles.iconBg, { borderColor: color + '55' }]}>
           <HotspotIcon type={type} size={30} color={color} />
         </View>
-        <View style={[styles.labelBox, { borderColor: color + '88', backgroundColor: 'rgba(0,0,0,0.8)' }]}>
-          <Text style={[styles.label, { color }]}>{label.split(' ').slice(0, 3).join(' ').toUpperCase()}</Text>
-        </View>
       </Pressable>
+      <View style={[styles.labelBox, { borderColor: color + '88', backgroundColor: 'rgba(0,0,0,0.8)' }]}>
+        <Text style={[styles.label, { color }]}>{label.split(' ').slice(0, 3).join(' ').toUpperCase()}</Text>
+      </View>
     </Animated.View>
   );
 }
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   labelBox: {
     borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2,
-    minWidth: 72, maxWidth: 130, alignSelf: 'center',
+    minWidth: 95, maxWidth: 140, alignSelf: 'center',
   },
   label: {
     fontFamily: 'SpaceMono_400Regular', fontSize: 10, letterSpacing: 0.5,
