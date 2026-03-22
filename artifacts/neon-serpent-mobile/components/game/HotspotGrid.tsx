@@ -172,8 +172,14 @@ const styles = StyleSheet.create({
     width: 46, height: 46, borderWidth: 1, borderRadius: 4,
     backgroundColor: 'rgba(0,0,0,0.65)', alignItems: 'center', justifyContent: 'center',
   },
-  labelBox: { borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2 },
-  label: { fontFamily: 'SpaceMono_400Regular', fontSize: 10, letterSpacing: 0.5 },
+  labelBox: {
+    borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2,
+    minWidth: 72, maxWidth: 130, alignSelf: 'center',
+  },
+  label: {
+    fontFamily: 'SpaceMono_400Regular', fontSize: 10, letterSpacing: 0.5,
+    textAlign: 'center',
+  },
   npcRow: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     flexDirection: 'row', justifyContent: 'space-evenly',
