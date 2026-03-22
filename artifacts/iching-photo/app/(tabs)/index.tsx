@@ -26,6 +26,7 @@ import { OracleAnimation } from "@/components/OracleAnimation";
 import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { useIChing, LineValue } from "@/context/IChingContext";
+import { useTypography } from "@/context/TypographyContext";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const IS_TABLET = Platform.isPad || SCREEN_W >= 768;
@@ -52,6 +53,7 @@ export default function DivinationScreen() {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const { buildReading, saveReading } = useIChing();
+  const { T } = useTypography();
 
   const [lines, setLines] = useState<LineValue[]>([]);
   const [changedLines, setChangedLines] = useState<LineValue[]>([]);
@@ -173,13 +175,13 @@ export default function DivinationScreen() {
           style={[styles.modeBtn, !isManual && { backgroundColor: C.accent }]}
           onPress={() => setIsManual(false)}
         >
-          <Text style={[styles.modeBtnText, { color: !isManual ? C.background : C.textMuted }]}>Coin Toss</Text>
+          <Text style={[styles.modeBtnText, { color: !isManual ? C.background : C.textMuted }, T.pill]}>Coin Toss</Text>
         </Pressable>
         <Pressable
           style={[styles.modeBtn, isManual && { backgroundColor: C.accent }]}
           onPress={() => setIsManual(true)}
         >
-          <Text style={[styles.modeBtnText, { color: isManual ? C.background : C.textMuted }]}>Manual</Text>
+          <Text style={[styles.modeBtnText, { color: isManual ? C.background : C.textMuted }, T.pill]}>Manual</Text>
         </Pressable>
       </View>
 
@@ -187,14 +189,14 @@ export default function DivinationScreen() {
         {lines.length === 0 ? (
           <View style={styles.emptyLines}>
             <Feather name="circle" size={40} color={C.border} />
-            <Text style={[styles.emptyText, { color: C.textMuted }]}>
+            <Text style={[styles.emptyText, { color: C.textMuted }, T.emptyState]}>
               {isManual ? "Select a line type below" : "Tap below to cast coins"}
             </Text>
           </View>
         ) : (
           <View style={styles.hexCenter}>
             <HexagramDisplay lines={lines} changedLines={changedLines} size="lg" />
-            <Text style={[styles.lineCount, { color: C.textMuted }]}>{lines.length} / 6 lines</Text>
+            <Text style={[styles.lineCount, { color: C.textMuted }, T.counter]}>{lines.length} / 6 lines</Text>
           </View>
         )}
       </Animated.View>
@@ -213,7 +215,7 @@ export default function DivinationScreen() {
               ]}
               onPress={() => setSelectedLineType(lt)}
             >
-              <Text style={[styles.lineTypePillText, { color: selectedLineType === lt ? C.accent : C.textMuted }]}>
+              <Text style={[styles.lineTypePillText, { color: selectedLineType === lt ? C.accent : C.textMuted }, T.pill]}>
                 {LINE_DISPLAY[lt]}
               </Text>
             </Pressable>
@@ -225,7 +227,7 @@ export default function DivinationScreen() {
         <Animated.View style={buttonAnimStyle}>
           <Pressable style={[styles.bigButton, { backgroundColor: C.accent }]} onPress={handleTossAll}>
             <Feather name="refresh-cw" size={20} color={C.background} />
-            <Text style={[styles.bigButtonText, { color: C.background }]}>Cast All 6 Lines</Text>
+            <Text style={[styles.bigButtonText, { color: C.background }, T.primaryButton]}>Cast All 6 Lines</Text>
           </Pressable>
         </Animated.View>
       )}
@@ -233,13 +235,13 @@ export default function DivinationScreen() {
       {isManual && lines.length < 6 && (
         <Pressable style={[styles.bigButton, { backgroundColor: C.accent }]} onPress={() => addLine(selectedLineType)}>
           <Feather name="plus" size={20} color={C.background} />
-          <Text style={[styles.bigButtonText, { color: C.background }]}>Add Line {lines.length + 1}</Text>
+          <Text style={[styles.bigButtonText, { color: C.background }, T.primaryButton]}>Add Line {lines.length + 1}</Text>
         </Pressable>
       )}
 
       {lines.length > 0 && !reading && !isAnimating && (
         <Pressable style={[styles.secondaryBtn, { borderColor: C.border }]} onPress={reset}>
-          <Text style={[styles.secondaryBtnText, { color: C.textMuted }]}>Start Over</Text>
+          <Text style={[styles.secondaryBtnText, { color: C.textMuted }, T.secondaryButton]}>Start Over</Text>
         </Pressable>
       )}
     </>
@@ -248,37 +250,37 @@ export default function DivinationScreen() {
   const ReadingResult = reading ? (
     <View style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}>
       <View style={styles.readingHeader}>
-        <Text style={[styles.readingNumber, { color: C.textMuted }]}>Hexagram {reading.primaryHexagram.number}</Text>
-        <Text style={[styles.readingName, { color: C.accent }]}>{reading.primaryHexagram.name}</Text>
+        <Text style={[styles.readingNumber, { color: C.textMuted }, T.hexagramNumber]}>Hexagram {reading.primaryHexagram.number}</Text>
+        <Text style={[styles.readingName, { color: C.accent }, T.hexagramName]}>{reading.primaryHexagram.name}</Text>
       </View>
 
       <View style={styles.readingHexCenter}>
         <HexagramDisplay lines={reading.primaryHexagram.lines} changedLines={reading.changedHexagram?.lines} size="lg" />
       </View>
 
-      <Text style={[styles.readingDesc, { color: C.textSecondary }]}>{reading.primaryHexagram.description}</Text>
+      <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>{reading.primaryHexagram.description}</Text>
 
       {reading.primaryHexagram.judgement && (
         <View style={[styles.textSection, { borderTopColor: C.border }]}>
-          <Text style={[styles.textSectionTitle, { color: C.accent }]}>Judgement</Text>
-          <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.judgement}</Text>
+          <Text style={[styles.textSectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
+          <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.judgement}</Text>
         </View>
       )}
 
       {reading.primaryHexagram.image && (
         <View style={[styles.textSection, { borderTopColor: C.border }]}>
-          <Text style={[styles.textSectionTitle, { color: C.accent }]}>The Image</Text>
-          <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.image}</Text>
+          <Text style={[styles.textSectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
+          <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.image}</Text>
         </View>
       )}
 
       {reading.primaryHexagram.changingLines.length > 0 && (
         <View style={[styles.changingSection, { borderTopColor: C.border }]}>
-          <Text style={[styles.changingTitle, { color: C.accent }]}>Changing Lines</Text>
+          <Text style={[styles.changingTitle, { color: C.accent }, T.sectionLabel]}>Changing Lines</Text>
           {reading.primaryHexagram.changingLines.map((cl) => (
             <View key={cl.line} style={styles.changingItem}>
-              <Text style={[styles.changingLineNum, { color: C.accentLight }]}>Line {cl.line}:</Text>
-              <Text style={[styles.changingMeaning, { color: C.textSecondary }]}>{cl.meaning}</Text>
+              <Text style={[styles.changingLineNum, { color: C.accentLight }, T.changingLineLabel]}>Line {cl.line}:</Text>
+              <Text style={[styles.changingMeaning, { color: C.textSecondary }, T.changingLineMeaning]}>{cl.meaning}</Text>
             </View>
           ))}
         </View>
@@ -286,14 +288,14 @@ export default function DivinationScreen() {
 
       {reading.changedHexagram && (
         <View style={[styles.changedSection, { borderTopColor: C.border }]}>
-          <Text style={[styles.changingTitle, { color: C.accent }]}>Transforms To</Text>
+          <Text style={[styles.changingTitle, { color: C.accent }, T.sectionLabel]}>Transforms To</Text>
           <View style={styles.changedRow}>
             <HexagramDisplay lines={reading.changedHexagram.lines} size="md" />
             <View style={styles.changedInfo}>
-              <Text style={[styles.changedName, { color: C.text }]}>{reading.changedHexagram.number}. {reading.changedHexagram.name}</Text>
-              <Text style={[styles.readingDesc, { color: C.textSecondary }]}>{reading.changedHexagram.description}</Text>
+              <Text style={[styles.changedName, { color: C.text }, T.transformedName]}>{reading.changedHexagram.number}. {reading.changedHexagram.name}</Text>
+              <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>{reading.changedHexagram.description}</Text>
               {reading.changedHexagram.judgement && (
-                <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }]}>{reading.changedHexagram.judgement}</Text>
+                <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }, T.oracleText]}>{reading.changedHexagram.judgement}</Text>
               )}
             </View>
           </View>
@@ -307,7 +309,7 @@ export default function DivinationScreen() {
           disabled={saved}
         >
           <Feather name={saved ? "check" : "bookmark"} size={16} color={saved ? C.success : C.background} />
-          <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }]}>{saved ? "Saved" : "Save Reading"}</Text>
+          <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }, T.saveButton]}>{saved ? "Saved" : "Save Reading"}</Text>
         </Pressable>
 
         <Pressable style={[styles.shareBtn, { borderColor: C.border }]} onPress={handleShare}>
@@ -315,7 +317,7 @@ export default function DivinationScreen() {
         </Pressable>
 
         <Pressable style={[styles.resetBtn, { borderColor: C.border }]} onPress={reset}>
-          <Text style={[styles.resetBtnText, { color: C.textMuted }]}>New Reading</Text>
+          <Text style={[styles.resetBtnText, { color: C.textMuted }, T.resetButton]}>New Reading</Text>
         </Pressable>
       </View>
     </View>
@@ -327,8 +329,8 @@ export default function DivinationScreen() {
       {IS_TABLET ? (
         <View style={[styles.tabletRoot, { paddingTop: topPad + 16, paddingBottom: botPad + 20 }]}>
           <ScrollView style={styles.tabletLeft} contentContainerStyle={styles.tabletLeftContent} showsVerticalScrollIndicator={false}>
-            <Text style={[styles.title, { color: C.accent }]}>I Ching Oracle</Text>
-            <Text style={[styles.subtitle, { color: C.textMuted }]}>Consult the Ancient Wisdom</Text>
+            <Text style={[styles.title, { color: C.accent }, T.pageTitle]}>I Ching Oracle</Text>
+            <Text style={[styles.subtitle, { color: C.textMuted }, T.pageSubtitle]}>Consult the Ancient Wisdom</Text>
             {OracleInput}
           </ScrollView>
           <ScrollView style={styles.tabletRight} contentContainerStyle={styles.tabletRightContent} showsVerticalScrollIndicator={false}>
@@ -341,8 +343,8 @@ export default function DivinationScreen() {
           contentContainerStyle={[styles.content, { paddingTop: topPad + 16, paddingBottom: botPad + 100 }]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[styles.title, { color: C.accent }]}>I Ching Oracle</Text>
-          <Text style={[styles.subtitle, { color: C.textMuted }]}>Consult the Ancient Wisdom</Text>
+          <Text style={[styles.title, { color: C.accent }, T.pageTitle]}>I Ching Oracle</Text>
+          <Text style={[styles.subtitle, { color: C.textMuted }, T.pageSubtitle]}>Consult the Ancient Wisdom</Text>
           {OracleInput}
           {ReadingResult}
         </ScrollView>

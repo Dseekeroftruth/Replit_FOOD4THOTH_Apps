@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { BackgroundArt } from "@/components/BackgroundArt";
 import { HexagramEntry, useIChing } from "@/context/IChingContext";
+import { useTypography } from "@/context/TypographyContext";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -32,6 +33,7 @@ interface HexRowProps {
 function HexRow({ entry }: HexRowProps) {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
+  const { T } = useTypography();
   const [expanded, setExpanded] = useState(false);
 
   const toggle = () => {
@@ -50,8 +52,8 @@ function HexRow({ entry }: HexRowProps) {
           <Text style={[styles.num, { color: C.textMuted }]}>{entry.number}</Text>
         </View>
         <View style={styles.rowInfo}>
-          <Text style={[styles.name, { color: C.text }]}>{entry.name}</Text>
-          <Text style={[styles.desc, { color: C.textSecondary }]} numberOfLines={2}>
+          <Text style={[styles.name, { color: C.text }, T.hexagramName]}>{entry.name}</Text>
+          <Text style={[styles.desc, { color: C.textSecondary }, T.bodySmall]} numberOfLines={2}>
             {entry.description}
           </Text>
         </View>
@@ -66,8 +68,8 @@ function HexRow({ entry }: HexRowProps) {
         <View style={[styles.body, { borderTopColor: C.border }]}>
           {entry.judgement ? (
             <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: C.accent }]}>Judgement</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }]}>
+              <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
                 {entry.judgement}
               </Text>
             </View>
@@ -75,21 +77,21 @@ function HexRow({ entry }: HexRowProps) {
 
           {entry.image ? (
             <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: C.accent }]}>The Image</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }]}>
+              <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
                 {entry.image}
               </Text>
             </View>
           ) : null}
 
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: C.accent }]}>The Lines</Text>
+            <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Lines</Text>
             {[1, 2, 3, 4, 5, 6].map((ln) => (
               <View key={ln} style={styles.lineItem}>
                 <View style={[styles.lineBadge, { backgroundColor: C.accent + "22" }]}>
                   <Text style={[styles.lineBadgeText, { color: C.accent }]}>{ln}</Text>
                 </View>
-                <Text style={[styles.lineText, { color: C.textSecondary }]}>
+                <Text style={[styles.lineText, { color: C.textSecondary }, T.changingLineMeaning]}>
                   {lines[String(ln)] ?? ""}
                 </Text>
               </View>
@@ -97,13 +99,13 @@ function HexRow({ entry }: HexRowProps) {
           </View>
 
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: C.accent }]}>Changing Lines</Text>
+            <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Changing Lines</Text>
             {[1, 2, 3, 4, 5, 6].map((ln) => (
               <View key={ln} style={styles.lineItem}>
                 <View style={[styles.lineBadge, { backgroundColor: C.accentLight + "22" }]}>
                   <Text style={[styles.lineBadgeText, { color: C.accentLight }]}>{ln}</Text>
                 </View>
-                <Text style={[styles.lineText, { color: C.textSecondary }]}>
+                <Text style={[styles.lineText, { color: C.textSecondary }, T.changingLineMeaning]}>
                   {changingLines[String(ln)] ?? ""}
                 </Text>
               </View>
@@ -120,6 +122,7 @@ export default function LibraryScreen() {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const { hexagramData } = useIChing();
+  const { T } = useTypography();
   const [search, setSearch] = useState("");
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -144,8 +147,8 @@ export default function LibraryScreen() {
 
   const renderHeader = () => (
     <View style={[styles.header, { paddingTop: topPad + 16 }]}>
-      <Text style={[styles.title, { color: C.accent }]}>Hexagram Library</Text>
-      <Text style={[styles.subtitle, { color: C.textMuted }]}>
+      <Text style={[styles.title, { color: C.accent }, T.pageTitle]}>Hexagram Library</Text>
+      <Text style={[styles.subtitle, { color: C.textMuted }, T.pageSubtitle]}>
         All 64 hexagrams · Full classical texts
       </Text>
       <View style={[styles.searchBox, { backgroundColor: C.surface, borderColor: C.border }]}>

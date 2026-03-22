@@ -17,6 +17,7 @@ import Colors from "@/constants/colors";
 import { BackgroundArt } from "@/components/BackgroundArt";
 import { ReadingCard } from "@/components/ReadingCard";
 import { Reading, useIChing } from "@/context/IChingContext";
+import { useTypography } from "@/context/TypographyContext";
 
 const METHOD_FILTERS = [
   { key: "all", label: "All" },
@@ -163,6 +164,7 @@ export default function ReadingsScreen() {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const { savedReadings, deleteReading, clearAllReadings } = useIChing();
+  const { T } = useTypography();
 
   const [filter, setFilter] = useState<FilterKey>("all");
   const [search, setSearch] = useState("");
@@ -215,7 +217,7 @@ export default function ReadingsScreen() {
   const renderHeader = () => (
     <View style={[styles.headerContainer, { paddingTop: topPad + 16 }]}>
       <View style={styles.titleRow}>
-        <Text style={[styles.title, { color: C.accent }]}>Saved Readings</Text>
+        <Text style={[styles.title, { color: C.accent }, T.pageTitle]}>Saved Readings</Text>
         {savedReadings.length > 0 && (
           <Pressable
             style={[styles.clearBtn, { borderColor: C.border }]}
@@ -264,6 +266,7 @@ export default function ReadingsScreen() {
               style={[
                 styles.filterText,
                 { color: filter === f.key ? C.accent : C.textMuted },
+                T.pill,
               ]}
             >
               {f.label}
@@ -279,10 +282,10 @@ export default function ReadingsScreen() {
       <View style={[styles.emptyIcon, { backgroundColor: C.surface }]}>
         <Feather name="book-open" size={40} color={C.border} />
       </View>
-      <Text style={[styles.emptyTitle, { color: C.text }]}>
+      <Text style={[styles.emptyTitle, { color: C.text }, T.hexagramName]}>
         {search || filter !== "all" ? "No Matching Readings" : "No Saved Readings"}
       </Text>
-      <Text style={[styles.emptyText, { color: C.textMuted }]}>
+      <Text style={[styles.emptyText, { color: C.textMuted }, T.emptyState]}>
         {search || filter !== "all"
           ? "Try adjusting your search or filter"
           : "Complete a divination and tap Save Reading to store it here"}
@@ -297,7 +300,7 @@ export default function ReadingsScreen() {
     if (item.type === "header") {
       return (
         <View style={[styles.sectionHeader, { borderBottomColor: C.border }]}>
-          <Text style={[styles.sectionTitle, { color: C.accent }]}>{item.title}</Text>
+          <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>{item.title}</Text>
           <View style={[styles.sectionBadge, { backgroundColor: C.accent + "22" }]}>
             <Text style={[styles.sectionBadgeText, { color: C.accent }]}>{item.count}</Text>
           </View>

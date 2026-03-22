@@ -26,6 +26,7 @@ import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { ReadingExportModal } from "@/components/ReadingExportModal";
 import { useIChing, LineValue } from "@/context/IChingContext";
+import { useTypography } from "@/context/TypographyContext";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const CANVAS_SIZE = Math.min(SCREEN_W - 40, 380);
@@ -478,6 +479,7 @@ export default function FractalScreen() {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const { buildReading, saveReading, animationsEnabled } = useIChing();
+  const { T } = useTypography();
 
   const webviewRef = useRef<any>(null);
   const pendingReading = useRef<ReturnType<typeof buildReading> | null>(null);
@@ -615,8 +617,8 @@ export default function FractalScreen() {
         contentContainerStyle={[styles.content, { paddingTop: topPad + 16, paddingBottom: botPad + 100 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.title, { color: C.accent }]}>Fractal Oracle</Text>
-        <Text style={[styles.subtitle, { color: C.textMuted }]}>
+        <Text style={[styles.title, { color: C.accent }, T.pageTitle]}>Fractal Oracle</Text>
+        <Text style={[styles.subtitle, { color: C.textMuted }, T.pageSubtitle]}>
           Draw on the canvas to generate your hexagram
         </Text>
 
@@ -624,7 +626,7 @@ export default function FractalScreen() {
 
         {FRACTAL_GROUPS.map((group) => (
           <View key={group.label} style={styles.groupBlock}>
-            <Text style={[styles.groupLabel, { color: C.textMuted }]}>{group.label}</Text>
+            <Text style={[styles.groupLabel, { color: C.textMuted }, T.sectionLabel]}>{group.label}</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -646,6 +648,7 @@ export default function FractalScreen() {
                     style={[
                       styles.typePillText,
                       { color: fractalType === type ? C.accent : C.textMuted },
+                      T.pill,
                     ]}
                   >
                     {FRACTAL_LABELS[type]}
@@ -682,7 +685,7 @@ export default function FractalScreen() {
             onPress={handleGetHexagram}
           >
             <Feather name="zap" size={16} color={C.background} />
-            <Text style={[styles.actionBtnTextPrimary, { color: C.background }]}>
+            <Text style={[styles.actionBtnTextPrimary, { color: C.background }, T.primaryButton]}>
               Read Hexagram
             </Text>
           </Pressable>
@@ -691,10 +694,10 @@ export default function FractalScreen() {
         {reading && (
           <View style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}>
             <View style={styles.readingHeader}>
-              <Text style={[styles.readingNumber, { color: C.textMuted }]}>
+              <Text style={[styles.readingNumber, { color: C.textMuted }, T.hexagramNumber]}>
                 Hexagram {reading.primaryHexagram.number}
               </Text>
-              <Text style={[styles.readingName, { color: C.accent }]}>
+              <Text style={[styles.readingName, { color: C.accent }, T.hexagramName]}>
                 {reading.primaryHexagram.name}
               </Text>
             </View>
@@ -707,31 +710,31 @@ export default function FractalScreen() {
               />
             </View>
 
-            <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
+            <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>
               {reading.primaryHexagram.description}
             </Text>
 
             {reading.primaryHexagram.judgement && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>Judgement</Text>
-                <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.judgement}</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
+                <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.judgement}</Text>
               </View>
             )}
 
             {reading.primaryHexagram.image && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>The Image</Text>
-                <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.image}</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
+                <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.image}</Text>
               </View>
             )}
 
             {reading.primaryHexagram.changingLines.length > 0 && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>Changing Lines</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Changing Lines</Text>
                 {reading.primaryHexagram.changingLines.map((cl) => (
                   <View key={cl.line} style={styles.clItem}>
-                    <Text style={[styles.clNum, { color: C.accentLight }]}>Line {cl.line}:</Text>
-                    <Text style={[styles.clText, { color: C.textSecondary }]}>{cl.meaning}</Text>
+                    <Text style={[styles.clNum, { color: C.accentLight }, T.changingLineLabel]}>Line {cl.line}:</Text>
+                    <Text style={[styles.clText, { color: C.textSecondary }, T.changingLineMeaning]}>{cl.meaning}</Text>
                   </View>
                 ))}
               </View>
@@ -739,14 +742,14 @@ export default function FractalScreen() {
 
             {reading.changedHexagram && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>Transforms To</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Transforms To</Text>
                 <View style={styles.changedRow}>
                   <HexagramDisplay lines={reading.changedHexagram.lines} size="md" />
                   <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={[styles.changedName, { color: C.text }]}>
+                    <Text style={[styles.changedName, { color: C.text }, T.transformedName]}>
                       {reading.changedHexagram.number}. {reading.changedHexagram.name}
                     </Text>
-                    <Text style={[styles.readingDesc, { color: C.textSecondary }]}>
+                    <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>
                       {reading.changedHexagram.description}
                     </Text>
                   </View>
@@ -768,7 +771,7 @@ export default function FractalScreen() {
                 disabled={saved}
               >
                 <Feather name={saved ? "check" : "bookmark"} size={16} color={saved ? C.success : C.background} />
-                <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }]}>
+                <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }, T.saveButton]}>
                   {saved ? "Saved" : "Save Reading"}
                 </Text>
               </Pressable>

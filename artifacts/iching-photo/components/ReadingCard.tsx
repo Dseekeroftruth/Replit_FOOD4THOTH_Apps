@@ -15,6 +15,7 @@ import {
 import Colors from "@/constants/colors";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { Reading, useIChing } from "@/context/IChingContext";
+import { useTypography } from "@/context/TypographyContext";
 import { ReadingExportModal } from "@/components/ReadingExportModal";
 
 const METHOD_LABELS: Record<Reading["method"], string> = {
@@ -70,6 +71,7 @@ export function ReadingCard({
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const { updateReadingNote } = useIChing();
+  const { T } = useTypography();
   const [expanded, setExpanded] = useState(false);
   const [editingNote, setEditingNote] = useState(false);
   const [noteText, setNoteText] = useState(reading.note ?? "");
@@ -134,7 +136,7 @@ export function ReadingCard({
         <View style={styles.headerInfo}>
           <View style={styles.titleRow}>
             <Text
-              style={[styles.hexName, { color: C.accent }]}
+              style={[styles.hexName, { color: C.accent }, T.transformedName]}
               numberOfLines={1}
             >
               {reading.primaryHexagram.number}. {reading.primaryHexagram.name}
@@ -149,7 +151,7 @@ export function ReadingCard({
           </View>
 
           <Text
-            style={[styles.description, { color: C.textSecondary }]}
+            style={[styles.description, { color: C.textSecondary }, T.bodySmall]}
             numberOfLines={compact ? 2 : 2}
           >
             {reading.primaryHexagram.description}
@@ -179,8 +181,8 @@ export function ReadingCard({
           {/* Judgement */}
           {reading.primaryHexagram.judgement && (
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: C.accent }]}>Judgement</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }]}>
+              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
                 {reading.primaryHexagram.judgement}
               </Text>
             </View>
@@ -189,8 +191,8 @@ export function ReadingCard({
           {/* Image */}
           {reading.primaryHexagram.image && (
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: C.accent }]}>The Image</Text>
-              <Text style={[styles.classicText, { color: C.textSecondary }]}>
+              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>The Image</Text>
+              <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>
                 {reading.primaryHexagram.image}
               </Text>
             </View>
@@ -199,15 +201,15 @@ export function ReadingCard({
           {/* Line texts */}
           {reading.primaryHexagram.changingLines.length > 0 && (
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: C.accent }]}>
+              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>
                 Changing Lines
               </Text>
               {reading.primaryHexagram.changingLines.map((cl) => (
                 <View key={cl.line} style={styles.changingLine}>
-                  <Text style={[styles.lineNum, { color: C.accentLight }]}>
+                  <Text style={[styles.lineNum, { color: C.accentLight }, T.changingLineLabel]}>
                     Line {cl.line}
                   </Text>
-                  <Text style={[styles.lineMeaning, { color: C.textSecondary }]}>
+                  <Text style={[styles.lineMeaning, { color: C.textSecondary }, T.changingLineMeaning]}>
                     {cl.meaning}
                   </Text>
                 </View>
@@ -218,7 +220,7 @@ export function ReadingCard({
           {/* Changed hexagram */}
           {reading.changedHexagram && (
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: C.accent }]}>
+              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>
                 Transforms To
               </Text>
               <View style={styles.changedHexRow}>
@@ -227,14 +229,14 @@ export function ReadingCard({
                   size="sm"
                 />
                 <View style={styles.changedHexInfo}>
-                  <Text style={[styles.hexName, { color: C.text }]}>
+                  <Text style={[styles.hexName, { color: C.text }, T.transformedName]}>
                     {reading.changedHexagram.number}. {reading.changedHexagram.name}
                   </Text>
-                  <Text style={[styles.description, { color: C.textSecondary }]}>
+                  <Text style={[styles.description, { color: C.textSecondary }, T.bodySmall]}>
                     {reading.changedHexagram.description}
                   </Text>
                   {reading.changedHexagram.judgement && (
-                    <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }]}>
+                    <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }, T.oracleText]}>
                       {reading.changedHexagram.judgement}
                     </Text>
                   )}
@@ -246,7 +248,7 @@ export function ReadingCard({
           {/* Personal Note */}
           <View style={[styles.section, { borderTopColor: C.border }]}>
             <View style={styles.noteHeader}>
-              <Text style={[styles.sectionLabel, { color: C.accent }]}>Personal Note</Text>
+              <Text style={[styles.sectionLabel, { color: C.accent }, T.sectionLabel]}>Personal Note</Text>
               {!editingNote && (
                 <Pressable onPress={() => setEditingNote(true)} hitSlop={8}>
                   <Feather name="edit-2" size={13} color={C.textMuted} />

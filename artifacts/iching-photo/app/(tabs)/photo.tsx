@@ -30,6 +30,7 @@ import { AnimationToggle } from "@/components/AnimationToggle";
 import { HexagramDisplay } from "@/components/HexagramDisplay";
 import { ReadingExportModal } from "@/components/ReadingExportModal";
 import { useIChing, LineValue } from "@/context/IChingContext";
+import { useTypography } from "@/context/TypographyContext";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const CANVAS_SIZE = Math.min(SCREEN_W - 40, 320);
@@ -97,6 +98,7 @@ export default function PhotoScreen() {
   const scheme = useColorScheme();
   const C = Colors[scheme ?? "dark"];
   const { buildReading, saveReading } = useIChing();
+  const { T } = useTypography();
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [pendingBase64, setPendingBase64] = useState<string | null>(null);
@@ -287,8 +289,8 @@ export default function PhotoScreen() {
         contentContainerStyle={[styles.content, { paddingTop: topPad + 16, paddingBottom: botPad + 100 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.title, { color: C.accent }]}>Photo Oracle</Text>
-        <Text style={[styles.subtitle, { color: C.textMuted }]}>Let your photograph reveal the hidden hexagram</Text>
+        <Text style={[styles.title, { color: C.accent }, T.pageTitle]}>Photo Oracle</Text>
+        <Text style={[styles.subtitle, { color: C.textMuted }, T.pageSubtitle]}>Let your photograph reveal the hidden hexagram</Text>
 
         <AnimationToggle />
 
@@ -330,7 +332,7 @@ export default function PhotoScreen() {
           {pendingBase64 && !reading && (
             <Pressable style={[styles.readBtn, { backgroundColor: C.accent }]} onPress={handleReadHexagram} disabled={isAnimating}>
               <Feather name="zap" size={18} color={C.background} />
-              <Text style={[styles.readBtnText, { color: C.background }]}>Read Hexagram</Text>
+              <Text style={[styles.readBtnText, { color: C.background }, T.primaryButton]}>Read Hexagram</Text>
             </Pressable>
           )}
         </View>
@@ -347,37 +349,37 @@ export default function PhotoScreen() {
         {reading && (
           <View style={[styles.readingCard, { backgroundColor: C.surface, borderColor: C.border }]}>
             <View style={styles.readingHeader}>
-              <Text style={[styles.readingNumber, { color: C.textMuted }]}>Hexagram {reading.primaryHexagram.number}</Text>
-              <Text style={[styles.readingName, { color: C.accent }]}>{reading.primaryHexagram.name}</Text>
+              <Text style={[styles.readingNumber, { color: C.textMuted }, T.hexagramNumber]}>Hexagram {reading.primaryHexagram.number}</Text>
+              <Text style={[styles.readingName, { color: C.accent }, T.hexagramName]}>{reading.primaryHexagram.name}</Text>
             </View>
 
             <View style={styles.readingCenter}>
               <HexagramDisplay lines={reading.primaryHexagram.lines} changedLines={reading.changedHexagram?.lines} size="lg" />
             </View>
 
-            <Text style={[styles.readingDesc, { color: C.textSecondary }]}>{reading.primaryHexagram.description}</Text>
+            <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>{reading.primaryHexagram.description}</Text>
 
             {reading.primaryHexagram.judgement && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>Judgement</Text>
-                <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.judgement}</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Judgement</Text>
+                <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.judgement}</Text>
               </View>
             )}
 
             {reading.primaryHexagram.image && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>The Image</Text>
-                <Text style={[styles.classicText, { color: C.textSecondary }]}>{reading.primaryHexagram.image}</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>The Image</Text>
+                <Text style={[styles.classicText, { color: C.textSecondary }, T.oracleText]}>{reading.primaryHexagram.image}</Text>
               </View>
             )}
 
             {reading.primaryHexagram.changingLines.length > 0 && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>Changing Lines</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Changing Lines</Text>
                 {reading.primaryHexagram.changingLines.map((cl) => (
                   <View key={cl.line} style={styles.clItem}>
-                    <Text style={[styles.clNum, { color: C.accentLight }]}>Line {cl.line}:</Text>
-                    <Text style={[styles.clText, { color: C.textSecondary }]}>{cl.meaning}</Text>
+                    <Text style={[styles.clNum, { color: C.accentLight }, T.changingLineLabel]}>Line {cl.line}:</Text>
+                    <Text style={[styles.clText, { color: C.textSecondary }, T.changingLineMeaning]}>{cl.meaning}</Text>
                   </View>
                 ))}
               </View>
@@ -385,14 +387,14 @@ export default function PhotoScreen() {
 
             {reading.changedHexagram && (
               <View style={[styles.section, { borderTopColor: C.border }]}>
-                <Text style={[styles.sectionTitle, { color: C.accent }]}>Transforms To</Text>
+                <Text style={[styles.sectionTitle, { color: C.accent }, T.sectionLabel]}>Transforms To</Text>
                 <View style={styles.changedRow}>
                   <HexagramDisplay lines={reading.changedHexagram.lines} size="md" />
                   <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={[styles.changedName, { color: C.text }]}>{reading.changedHexagram.number}. {reading.changedHexagram.name}</Text>
-                    <Text style={[styles.readingDesc, { color: C.textSecondary }]}>{reading.changedHexagram.description}</Text>
+                    <Text style={[styles.changedName, { color: C.text }, T.transformedName]}>{reading.changedHexagram.number}. {reading.changedHexagram.name}</Text>
+                    <Text style={[styles.readingDesc, { color: C.textSecondary }, T.description]}>{reading.changedHexagram.description}</Text>
                     {reading.changedHexagram.judgement && (
-                      <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }]}>{reading.changedHexagram.judgement}</Text>
+                      <Text style={[styles.classicText, { color: C.textSecondary, marginTop: 4 }, T.oracleText]}>{reading.changedHexagram.judgement}</Text>
                     )}
                   </View>
                 </View>
@@ -406,7 +408,7 @@ export default function PhotoScreen() {
                 disabled={saved}
               >
                 <Feather name={saved ? "check" : "bookmark"} size={16} color={saved ? C.success : C.background} />
-                <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }]}>{saved ? "Saved" : "Save Reading"}</Text>
+                <Text style={[styles.saveBtnText, { color: saved ? C.success : C.background }, T.saveButton]}>{saved ? "Saved" : "Save Reading"}</Text>
               </Pressable>
               <Pressable style={[styles.shareBtn, { borderColor: C.border }]} onPress={handleShare}>
                 <Feather name="share-2" size={16} color={C.accent} />
@@ -419,8 +421,8 @@ export default function PhotoScreen() {
         )}
 
         <View style={[styles.infoBox, { backgroundColor: C.surface, borderColor: C.border }]}>
-          <Text style={[styles.infoTitle, { color: C.accent }]}>How It Works</Text>
-          <Text style={[styles.infoText, { color: C.textSecondary }]}>
+          <Text style={[styles.infoTitle, { color: C.accent }, T.sectionLabel]}>How It Works</Text>
+          <Text style={[styles.infoText, { color: C.textSecondary }, T.body]}>
             Your photo is divided into six spatial regions. Each region's color composition — analyzed by sampling pixel byte values from the image data — determines one line of the hexagram. Pinch and zoom to focus on a specific area before tapping Read Hexagram; only what is visible in the frame is used for the reading.
           </Text>
         </View>
