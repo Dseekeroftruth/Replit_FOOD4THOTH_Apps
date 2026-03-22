@@ -1,0 +1,9 @@
+# Replit dev environment — not needed for EAS build
+scripts/
+server/
+.replit-artifact/
+replit.md
+
+# Development & editor artifacts
+.DS_Store
+*.log
