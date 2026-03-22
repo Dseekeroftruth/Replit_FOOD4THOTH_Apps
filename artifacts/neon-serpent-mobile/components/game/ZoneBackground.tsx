@@ -295,7 +295,7 @@ function MotelCorridor() {
             <Rect x="30" y="36" width="8" height="8" rx="4" fill={d.color} opacity="0.8" />
             <Line x1="25" y1="4" x2="25" y2="76" stroke={d.color} strokeWidth="0.8" opacity="0.3" />
           </Svg>
-          <Text style={[styles.panelSub, { color: d.color, position: 'absolute', top: '10%', alignSelf: 'center', fontSize: 16 }]}>{d.num}</Text>
+          <Text style={[styles.panelSub, { color: d.color, position: 'absolute', top: '10%', alignSelf: 'center', fontSize: d.num === '∞' ? 28 : 16 }]}>{d.num}</Text>
         </View>
       ))}
       <View style={[styles.panel, { left: 0, right: 0, top: '22%', height: 4, borderColor: '#FF660022', padding: 0 }]} />
