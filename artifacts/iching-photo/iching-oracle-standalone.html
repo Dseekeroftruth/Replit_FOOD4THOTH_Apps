@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Food4Thoth I Ching Oracle · ORNATE Elite Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8B6914;--gold-glow:rgba(201,168,76,.15);
+  --bg:#07060A;--bg2:#0F0D14;--bg3:#141219;--bg4:#1A1720;--surface:#1E1B27;
+  --border:#2A2535;--border-gold:rgba(201,168,76,.3);
+  --text:#F5EDD8;--text2:#C8BAA0;--text3:#8A7D68;--text4:#5A5048;
+  --teal:#4CAF7D;--purple:#9B72CF;--blue:#7B9EA8;--orange:#C97B4C;
+  --r:16px;--font-serif:'Cormorant Garamond',serif;--font-display:'Cinzel',serif;--font-sans:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(7,6,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px}
+.nav-brand{font-family:var(--font-display);font-size:13px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{background:none;border:none;cursor:pointer;font-family:var(--font-display);font-size:11px;letter-spacing:1.5px;color:var(--text3);padding:6px 14px;border-radius:8px;transition:.2s;text-transform:uppercase}
+.nav-tab:hover{color:var(--text2)}
+.nav-tab.active{background:var(--gold-glow);color:var(--gold);border:1px solid var(--border-gold)}
+/* ── LAYOUT ── */
+.page{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+/* ── HERO ── */
+.hero{text-align:center;padding:48px 0 32px;position:relative}
+.hero-trigrams{font-family:var(--font-serif);font-size:40px;color:var(--gold);letter-spacing:14px;opacity:.8;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-badge{display:inline-block;font-family:var(--font-display);font-size:9px;letter-spacing:2.5px;color:var(--bg);background:linear-gradient(135deg,var(--gold-l),var(--gold));padding:5px 14px;border-radius:100px;font-weight:700;margin:12px 0 16px}
+.hero-title{font-family:var(--font-display);font-size:clamp(22px,5vw,42px);font-weight:700;line-height:1.1;margin-bottom:8px}
+.hero-title .accent{color:var(--gold)}
+.hero-sub{font-family:var(--font-serif);font-style:italic;color:var(--text2);font-size:clamp(15px,2.5vw,20px);margin-bottom:32px}
+/* ── CAST BUTTON ── */
+.cast-area{display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:32px}
+.btn-cast{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#0a0804;font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:1.5px;padding:18px 40px;border-radius:14px;border:none;cursor:pointer;transition:.2s;text-transform:uppercase}
+.btn-cast:hover{opacity:.9;transform:translateY(-1px)}
+.btn-cast:active{transform:translateY(0)}
+.btn-cast.casting{opacity:.7;cursor:wait}
+.question-wrap{width:100%;max-width:480px}
+.question-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:var(--font-serif);font-size:16px;resize:none;outline:none;transition:.2s}
+.question-input:focus{border-color:var(--border-gold)}
+.question-input::placeholder{color:var(--text4);font-style:italic}
+/* ── COIN ANIMATION ── */
+.coins-row{display:flex;gap:16px;align-items:center;justify-content:center;height:40px}
+.coin{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--surface);transition:.3s}
+.coin.heads{background:var(--gold-glow);border-color:var(--gold-l)}
+.coin.tails{background:var(--bg3)}
+/* ── READING CARD ── */
+.reading-card{background:linear-gradient(160deg,var(--bg2),rgba(201,168,76,.06));border:1px solid var(--border-gold);border-radius:20px;padding:28px;margin-bottom:20px;display:none}
+.reading-card.visible{display:block;animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.reading-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.hex-symbol-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hex-lines{display:flex;flex-direction:column;gap:3px}
+.hex-line{display:flex;gap:3px}
+.hex-seg{height:6px;border-radius:3px;background:var(--gold);transition:.3s}
+.hex-line.yang .hex-seg{width:44px}
+.hex-line.yin .hex-seg{width:18px}
+.hex-line.changing{position:relative}
+.hex-line.changing .hex-seg{background:var(--gold-l);box-shadow:0 0 6px var(--gold)}
+.hex-num-badge{font-family:var(--font-display);font-size:11px;color:var(--text3);letter-spacing:1px}
+.reading-info{flex:1;min-width:200px}
+.reading-date{font-size:11px;color:var(--text4);letter-spacing:1px;margin-bottom:4px;font-family:var(--font-display)}
+.reading-name{font-family:var(--font-display);font-size:clamp(18px,4vw,28px);font-weight:700;color:var(--text);margin-bottom:4px}
+.reading-desc{font-family:var(--font-serif);font-style:italic;color:var(--text2);font-size:14px;line-height:1.55}
+/* ── CELESTIAL BADGE ── */
+.celestial-badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border-gold);border-radius:100px;padding:5px 14px;font-size:12px;color:var(--text2);margin-bottom:16px;flex-wrap:wrap}
+.celestial-badge .moon{font-size:16px}
+.celestial-sep{color:var(--text4);margin:0 2px}
+/* ── TRANSLATION SELECTOR ── */
+.trans-selector{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.trans-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-family:var(--font-display);font-size:10px;letter-spacing:1px;color:var(--text3);cursor:pointer;transition:.2s;text-transform:uppercase}
+.trans-btn:hover{border-color:var(--border-gold);color:var(--text2)}
+.trans-btn.active{background:var(--gold-glow);border-color:var(--border-gold);color:var(--gold)}
+/* ── SECTION LABELS ── */
+.section-label{font-family:var(--font-display);font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;display:block}
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--border-gold),transparent);margin:20px 0}
+/* ── TEXT BLOCKS ── */
+.reading-text{margin-bottom:16px}
+.reading-text p{font-family:var(--font-serif);font-size:clamp(15px,2vw,17px);color:var(--text2);line-height:1.75}
+/* ── LINES ── */
+.lines-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.line-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;transition:.2s}
+.line-item.changing{border-color:rgba(201,168,76,.4);background:linear-gradient(135deg,var(--bg3),rgba(201,168,76,.05))}
+.line-num{font-family:var(--font-display);font-size:9px;letter-spacing:1.5px;color:var(--text4);margin-bottom:4px;text-transform:uppercase}
+.line-text{font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.6}
+.line-item.changing .line-text{color:var(--gold-l)}
+/* ── NUCLEAR PANEL ── */
+.nuclear-panel{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.nuclear-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.nuclear-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:.2s}
+.nuclear-card:hover{border-color:var(--border-gold);transform:translateY(-1px)}
+.nuclear-type{font-family:var(--font-display);font-size:9px;letter-spacing:1.5px;color:var(--text4);margin-bottom:4px;text-transform:uppercase}
+.nuclear-name{font-family:var(--font-display);font-size:12px;color:var(--text2);font-weight:600}
+.nuclear-num{font-family:var(--font-serif);font-size:11px;color:var(--text3)}
+/* ── TRANSFORMED ── */
+.transformed-wrap{background:var(--bg3);border:1px solid rgba(155,114,207,.3);border-radius:14px;padding:16px;margin-bottom:16px}
+.transformed-hex{display:flex;align-items:center;gap:14px}
+.transformed-info .name{font-family:var(--font-display);font-size:15px;color:var(--purple)}
+.transformed-info .desc{font-family:var(--font-serif);font-size:13px;color:var(--text3);font-style:italic;margin-top:2px}
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn-outline{background:none;border:1px solid var(--border);border-radius:10px;padding:10px 18px;color:var(--text3);font-family:var(--font-sans);font-size:13px;cursor:pointer;transition:.2s}
+.btn-outline:hover{border-color:var(--border-gold);color:var(--text2)}
+.btn-gold{background:var(--gold-glow);border:1px solid var(--border-gold);border-radius:10px;padding:10px 18px;color:var(--gold);font-family:var(--font-sans);font-size:13px;cursor:pointer;transition:.2s}
+.btn-gold:hover{background:rgba(201,168,76,.25)}
+/* ── LIBRARY ── */
+.lib-search{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-size:15px;outline:none;margin-bottom:16px;transition:.2s}
+.lib-search:focus{border-color:var(--border-gold)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lib-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:.2s}
+.lib-card:hover{border-color:var(--border-gold);transform:translateY(-1px)}
+.lib-num{font-family:var(--font-display);font-size:10px;color:var(--text4);letter-spacing:1px;margin-bottom:4px}
+.lib-name{font-family:var(--font-display);font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px}
+.lib-desc{font-size:12px;color:var(--text3);line-height:1.5}
+.lib-expand{display:none;border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.lib-card.open .lib-expand{display:block}
+.lib-card.open{border-color:var(--border-gold)}
+/* ── JOURNAL ── */
+.journal-empty{text-align:center;padding:60px 20px;color:var(--text4);font-family:var(--font-serif);font-style:italic;font-size:18px}
+.journal-list{display:flex;flex-direction:column;gap:12px}
+.journal-entry{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:.2s}
+.journal-entry:hover{border-color:var(--border-gold)}
+.journal-entry-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.journal-entry-name{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--text)}
+.journal-entry-date{font-family:var(--font-display);font-size:10px;color:var(--text4);letter-spacing:.5px;flex-shrink:0}
+.journal-entry-q{font-family:var(--font-serif);font-style:italic;color:var(--text3);font-size:13px;margin-top:4px}
+.journal-entry-moon{font-size:11px;color:var(--text4);margin-top:6px}
+.journal-entry-detail{display:none;border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.journal-entry.open .journal-entry-detail{display:block}
+.journal-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;justify-content:space-between}
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border-gold);border-radius:20px;padding:24px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;animation:fadein .3s ease}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-family:var(--font-display);font-size:16px;color:var(--gold);font-weight:600}
+.modal-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:22px;line-height:1}
+/* ── FOOTER ── */
+.footer{text-align:center;padding:40px 20px 20px;color:var(--text4);font-size:12px;border-top:1px solid var(--border);margin-top:60px}
+.footer-brand{font-family:var(--font-display);color:var(--gold);font-size:13px;margin-bottom:6px}
+/* ── PRINT ── */
+@media print{
+  nav,.nav-tabs,.btn-cast,.cast-area,.trans-selector,.btn-row,.btn-outline,.btn-gold,.nuclear-panel,.modal-overlay,
+  .tab-panel:not(#tab-oracle),.lib-controls,.journal-controls{display:none!important}
+  body{background:#fff;color:#000}
+  .reading-card{border:1px solid #ccc;background:#fff}
+  .reading-name,.section-label{color:#000}
+  .reading-text p,.line-text,.reading-desc{color:#333}
+  .celestial-badge{border:1px solid #ccc;background:#f9f9f9}
+}
+@media(max-width:600px){
+  .nuclear-grid{grid-template-columns:repeat(3,1fr)}
+  .nav-brand{display:none}
+  .lib-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<nav>
+  <div class="nav-brand">Food4Thoth · I Ching Oracle</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('oracle')">Oracle</button>
+    <button class="nav-tab" onclick="showTab('library')">Library</button>
+    <button class="nav-tab" onclick="showTab('journal')">Journal</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════ ORACLE TAB ═══════════════════ -->
+<div id="tab-oracle" class="tab-panel active">
+<div class="page">
+  <div class="hero">
+    <div class="hero-trigrams">☰ ☷ ☲ ☵ ☳ ☴ ☶ ☱</div>
+    <div class="hero-badge">Oracle of Changes · Ornate Premium Elite Edition</div>
+    <h1 class="hero-title">Food4Thoth<br><span class="accent">I Ching Oracle</span></h1>
+    <p class="hero-sub">Ancient wisdom. Celestial intelligence. Three classical translations.</p>
+  </div>
+
+  <div class="cast-area">
+    <div class="question-wrap">
+      <textarea class="question-input" id="questionInput" rows="2" placeholder="What question do you bring to the oracle? (optional)"></textarea>
+    </div>
+    <button class="btn-cast" id="castBtn" onclick="castOracle()">
+      <span id="castBtnIcon">☯</span>
+      <span id="castBtnText">Cast the Oracle</span>
+    </button>
+    <div class="coins-row" id="coinsRow" style="display:none">
+      <div class="coin" id="c1">?</div>
+      <div class="coin" id="c2">?</div>
+      <div class="coin" id="c3">?</div>
+    </div>
+  </div>
+
+  <!-- READING CARD -->
+  <div class="reading-card" id="readingCard">
+
+    <!-- CELESTIAL BADGE -->
+    <div class="celestial-badge" id="celestialBadge"></div>
+
+    <!-- HEADER: hex symbol + info -->
+    <div class="reading-header">
+      <div class="hex-symbol-wrap">
+        <div class="hex-lines" id="hexLines"></div>
+        <div class="hex-num-badge" id="hexNumBadge"></div>
+      </div>
+      <div class="reading-info">
+        <div class="reading-date" id="readingDate"></div>
+        <div class="reading-name" id="readingName"></div>
+        <div class="reading-desc" id="readingDesc"></div>
+      </div>
+    </div>
+
+    <!-- TRANSLATION SELECTOR -->
+    <div class="trans-selector">
+      <button class="trans-btn active" onclick="setTranslation('wilhelm',this)">Wilhelm</button>
+      <button class="trans-btn" onclick="setTranslation('legge',this)">Legge 1899</button>
+      <button class="trans-btn" onclick="setTranslation('contemporary',this)">Contemporary</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- JUDGEMENT -->
+    <div class="reading-text">
+      <span class="section-label">Judgement</span>
+      <p id="readingJudgement"></p>
+    </div>
+
+    <!-- IMAGE -->
+    <div class="reading-text">
+      <span class="section-label">The Image</span>
+      <p id="readingImage"></p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- LINES -->
+    <span class="section-label">The Six Lines</span>
+    <div class="lines-grid" id="linesGrid"></div>
+
+    <!-- CHANGING LINES TEXT -->
+    <div id="changingLinesWrap" style="display:none">
+      <div class="divider"></div>
+      <span class="section-label">Changing Lines</span>
+      <div class="lines-grid" id="changingLinesGrid"></div>
+    </div>
+
+    <!-- TRANSFORMED HEXAGRAM -->
+    <div id="transformedWrap" style="display:none">
+      <div class="divider"></div>
+      <span class="section-label">Transformation →</span>
+      <div class="transformed-wrap">
+        <div class="transformed-hex">
+          <div class="hex-lines" id="transformedLines"></div>
+          <div class="transformed-info">
+            <div class="name" id="transformedName"></div>
+            <div class="desc" id="transformedDesc"></div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-family:var(--font-display);font-size:10px;color:var(--text4);letter-spacing:1px;margin-bottom:6px">JUDGEMENT</div>
+          <p id="transformedJudgement" style="font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.65;font-style:italic"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUCLEAR HEXAGRAM PANEL -->
+    <div class="divider"></div>
+    <div class="nuclear-panel">
+      <span class="section-label" style="margin-bottom:4px">Hidden Hexagrams</span>
+      <p style="font-size:12px;color:var(--text4);margin-bottom:10px">Nuclear · Inverse · Complement — tap any to explore</p>
+      <div class="nuclear-grid" id="nuclearGrid"></div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="btn-row">
+      <button class="btn-gold" onclick="saveReading()">💾 Save to Journal</button>
+      <button class="btn-outline" onclick="window.print()">🖨️ Print / PDF</button>
+      <button class="btn-outline" onclick="castOracle()">🔄 Cast Again</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ LIBRARY TAB ═══════════════════ -->
+<div id="tab-library" class="tab-panel">
+<div class="page">
+  <div style="margin-bottom:20px">
+    <div class="hero-badge">All 64 Hexagrams</div>
+    <h2 style="font-family:var(--font-display);font-size:24px;color:var(--text);margin-bottom:8px">Complete Library</h2>
+    <p style="color:var(--text3);font-size:13px">Tap any hexagram to read its full text. Toggle translations above each entry.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <button class="trans-btn active" id="libTrans_wilhelm" onclick="setLibTranslation('wilhelm')">Wilhelm</button>
+    <button class="trans-btn" id="libTrans_legge" onclick="setLibTranslation('legge')">Legge 1899</button>
+    <button class="trans-btn" id="libTrans_contemporary" onclick="setLibTranslation('contemporary')">Contemporary</button>
+  </div>
+  <input class="lib-search" type="text" placeholder="Search by name, number, or keyword…" oninput="filterLib(this.value)" id="libSearch"/>
+  <div class="lib-grid" id="libGrid"></div>
+</div>
+</div>
+
+<!-- ═══════════════════ JOURNAL TAB ═══════════════════ -->
+<div id="tab-journal" class="tab-panel">
+<div class="page">
+  <div class="journal-controls">
+    <div>
+      <div class="hero-badge" style="margin:0 0 8px">Reading Journal</div>
+      <p style="font-size:13px;color:var(--text3)">Your oracle readings are saved locally in this browser.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-gold" onclick="exportJournalPDF()">🖨️ Export PDF</button>
+      <button class="btn-outline" onclick="clearJournal()">🗑️ Clear All</button>
+    </div>
+  </div>
+  <div id="journalList"></div>
+</div>
+</div>
+
+<!-- ═══════════════════ NUCLEAR MODAL ═══════════════════ -->
+<div class="modal-overlay" id="nuclearModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="document.getElementById('nuclearModal').classList.remove('open')">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<div class="footer">
+  <div class="footer-brand">Food4Thoth · I Ching Oracle</div>
+  <div>Oracle of Changes — Ornate Premium Elite Edition · $14.99 on iOS</div>
+  <div style="margin-top:6px;color:var(--text4)">Ancient wisdom · Modern technology · All 64 hexagrams · Three classical translations</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA — All 64 Hexagrams
+// ═══════════════════════════════════════════════════════════
+const HEXAGRAM_MAP = {"closed,closed,closed,closed,closed,closed":1,"open,open,open,open,open,open":2,"closed,open,open,open,closed,open":3,"open,closed,open,open,open,closed":4,"closed,closed,closed,open,closed,open":5,"open,closed,open,closed,closed,closed":6,"open,closed,open,open,open,open":7,"open,open,open,open,closed,open":8,"closed,closed,closed,open,closed,closed":9,"closed,closed,open,closed,closed,closed":10,"closed,closed,closed,open,open,open":11,"open,open,open,closed,closed,closed":12,"closed,open,closed,closed,closed,closed":13,"closed,closed,closed,closed,open,closed":14,"open,open,closed,open,open,open":15,"open,open,open,closed,open,open":16,"closed,open,open,closed,closed,open":17,"open,closed,closed,open,open,closed":18,"closed,closed,open,open,open,open":19,"open,open,open,open,closed,closed":20,"closed,open,open,closed,open,closed":21,"closed,open,closed,open,open,closed":22,"open,open,open,open,open,closed":23,"closed,open,open,open,open,open":24,"closed,open,open,closed,closed,closed":25,"closed,closed,closed,open,open,closed":26,"closed,open,open,open,open,closed":27,"open,closed,closed,closed,closed,open":28,"open,closed,open,open,closed,open":29,"closed,open,closed,closed,open,closed":30,"open,open,closed,closed,closed,open":31,"open,closed,closed,closed,open,open":32,"open,open,closed,closed,closed,closed":33,"closed,closed,closed,closed,open,open":34,"open,open,open,closed,open,closed":35,"closed,open,closed,open,open,open":36,"closed,open,closed,open,closed,closed":37,"closed,closed,open,closed,open,closed":38,"open,open,closed,open,closed,open":39,"open,closed,open,closed,open,open":40,"closed,closed,open,open,open,closed":41,"closed,open,open,open,closed,closed":42,"closed,closed,closed,closed,closed,open":43,"open,closed,closed,closed,closed,closed":44,"open,open,open,closed,closed,open":45,"open,closed,closed,open,open,open":46,"open,closed,open,closed,closed,open":47,"open,closed,closed,open,closed,open":48,"closed,open,closed,closed,closed,open":49,"open,closed,closed,closed,open,closed":50,"closed,open,open,closed,open,open":51,"open,open,closed,open,open,closed":52,"open,open,closed,open,closed,closed":53,"closed,closed,open,closed,open,open":54,"closed,open,closed,closed,open,open":55,"open,open,closed,closed,open,closed":56,"open,closed,closed,open,closed,closed":57,"closed,closed,open,closed,closed,open":58,"open,closed,open,open,closed,closed":59,"closed,closed,open,open,closed,open":60,"closed,closed,open,open,closed,closed":61,"open,open,closed,closed,open,open":62,"closed,open,closed,open,closed,open":63,"open,closed,open,closed,open,closed":64};
+
+const HEXAGRAMS = [
+{n:1,name:"Qian",desc:"The Creative. Heaven above, Heaven below. Symbolizes strength, creativity, and dynamic action.",lines:{1:"The first line: Hidden dragon. Do not act.",2:"The second line: The dragon appears in the field. It furthers one to see the great man.",3:"The third line: All day long the superior man is creatively active.",4:"The fourth line: Wavering flight over the depths.",5:"The fifth line: Flying dragon in the sky.",6:"The sixth line: Arrogant dragon will have cause to repent."},cl:{1:"If the first line changes: The hidden dragon. Do not act.",2:"If the second line changes: The dragon appears in the field.",3:"If the third line changes: All day long the superior man.",4:"If the fourth line changes: Wavering flight.",5:"If the fifth line changes: Flying dragon in the sky.",6:"If the sixth line changes: Arrogant dragon."}},
+{n:2,name:"Kun",desc:"The Receptive. Earth above, Earth below. Represents receptiveness, yielding, and nurturing.",lines:{1:"The first line: When there is hoarfrost underfoot, solid ice is not far off.",2:"The second line: Straight, square, great. Without purpose, yet nothing remains unfurthered.",3:"The third line: Hidden lines. One acts with confidence.",4:"The fourth line: The tied-up sack. No blame.",5:"The fifth line: A yellow coat. Supreme good fortune.",6:"The sixth line: Dragons fight in the meadow. Their blood is black and yellow."},cl:{1:"If the first line changes: Solid ice is not far off.",2:"If the second line changes: Straight, square, great.",3:"If the third line changes: One acts with confidence.",4:"If the fourth line changes: No blame.",5:"If the fifth line changes: Supreme good fortune.",6:"If the sixth line changes: Dragons fight in the meadow."}},
+{n:3,name:"Zhun",desc:"Difficulty at the Beginning. Water above, Thunder below. Symbolizes growth, initial difficulties, and perseverance.",lines:{1:"The first line: Hesitation and hindrance.",2:"The second line: Difficulties. Hold back and wait.",3:"The third line: A day of seeking the path.",4:"The fourth line: Perseverance brings success.",5:"The fifth line: Deliverance.",6:"The sixth line: Troubles vanish."},cl:{1:"If the first line changes: Hesitation leads to progress.",2:"If the second line changes: Enduring difficulties.",3:"If the third line changes: Seek allies for support.",4:"If the fourth line changes: Stay steadfast.",5:"If the fifth line changes: Deliverance from difficulty.",6:"If the sixth line changes: Overcoming obstacles."}},
+{n:4,name:"Meng",desc:"Youthful Folly. Mountain above, Water below. Symbolizes inexperience, learning, and growth.",lines:{1:"The first line: Seeking guidance.",2:"The second line: Seek advice but maintain independence.",3:"The third line: Avoid overconfidence.",4:"The fourth line: Learning brings progress.",5:"The fifth line: Teach others to be self-reliant.",6:"The sixth line: Maturity brings wisdom."},cl:{1:"If the first line changes: Wisdom comes with patience.",2:"If the second line changes: Balance advice and action.",3:"If the third line changes: Avoid rash decisions.",4:"If the fourth line changes: Progress through learning.",5:"If the fifth line changes: Nurture growth in others.",6:"If the sixth line changes: Wisdom achieved."}},
+{n:5,name:"Xu",desc:"Waiting. Water above, Heaven below. Symbolizes patience, preparation, and trust in the natural flow.",lines:{1:"The first line: Waiting in the meadow.",2:"The second line: Waiting on the sand.",3:"The third line: Waiting at the mud.",4:"The fourth line: Waiting in the blood.",5:"The fifth line: Waiting with trust and calm.",6:"The sixth line: Hesitation gives way to clarity."},cl:{1:"If the first line changes: Patience in quiet places.",2:"If the second line changes: Be firm and steady.",3:"If the third line changes: Clear away confusion.",4:"If the fourth line changes: Confidence amid adversity.",5:"If the fifth line changes: Peaceful waiting.",6:"If the sixth line changes: Clarity achieved."}},
+{n:6,name:"Song",desc:"Conflict. Heaven above, Water below. Symbolizes disputes, challenges, and resolution through proper conduct.",lines:{1:"The first line: Avoidance of conflict is wise.",2:"The second line: Stepping forward boldly.",3:"The third line: Caution in difficult situations.",4:"The fourth line: Seeking resolution.",5:"The fifth line: Finding balance amidst conflict.",6:"The sixth line: Compromise leads to harmony."},cl:{1:"If the first line changes: Avoid unnecessary conflict.",2:"If the second line changes: Bold action leads to clarity.",3:"If the third line changes: Caution is rewarded.",4:"If the fourth line changes: Seek peaceful resolution.",5:"If the fifth line changes: Balance resolves conflict.",6:"If the sixth line changes: Harmony through compromise."}},
+{n:7,name:"Shi",desc:"The Army. Earth above, Water below. Symbolizes discipline, leadership, and strategic action.",lines:{1:"The first line: Gather the troops.",2:"The second line: Command with care.",3:"The third line: Order and discipline.",4:"The fourth line: Strategic withdrawal.",5:"The fifth line: Clear goals ensure victory.",6:"The sixth line: Success through unity."},cl:{1:"If the first line changes: Strength in unity.",2:"If the second line changes: Lead with wisdom.",3:"If the third line changes: Maintain order.",4:"If the fourth line changes: Adapt to change.",5:"If the fifth line changes: Clarity of purpose.",6:"If the sixth line changes: Unity brings success."}},
+{n:8,name:"Bi",desc:"Holding Together. Water above, Earth below. Symbolizes unity, loyalty, and the strength of alliances.",lines:{1:"The first line: Mutual attraction.",2:"The second line: Deep bonds bring strength.",3:"The third line: Establish trust in relationships.",4:"The fourth line: Firmness in unity.",5:"The fifth line: Leaders unify the group.",6:"The sixth line: Collective strength."},cl:{1:"If the first line changes: Attraction leads to union.",2:"If the second line changes: Bonds foster success.",3:"If the third line changes: Trust fortifies unity.",4:"If the fourth line changes: Strength through firmness.",5:"If the fifth line changes: Unity under strong leadership.",6:"If the sixth line changes: Strengthened collective effort."}},
+{n:9,name:"Xiao Chu",desc:"The Taming Power of the Small. Wind above, Heaven below. Symbolizes restraint, subtle influence, and gentle power.",lines:{1:"The first line: Restraint in action.",2:"The second line: Subtlety prevails.",3:"The third line: Focus on the essentials.",4:"The fourth line: Maintain calm in adversity.",5:"The fifth line: Balance strength with caution.",6:"The sixth line: Success through restraint."},cl:{1:"If the first line changes: Hold back for now.",2:"If the second line changes: Subtle influence guides.",3:"If the third line changes: Focus sharpens results.",4:"If the fourth line changes: Calm amidst chaos.",5:"If the fifth line changes: Strength in caution.",6:"If the sixth line changes: Restraint leads to success."}},
+{n:10,name:"Lu",desc:"Treading. Heaven above, Lake below. Symbolizes caution, careful advancement, and integrity.",lines:{1:"The first line: Stepping cautiously.",2:"The second line: Progress with balance.",3:"The third line: Do not provoke.",4:"The fourth line: Walking with grace.",5:"The fifth line: Inner strength guides.",6:"The sixth line: Bold steps lead to success."},cl:{1:"If the first line changes: Caution is wisdom.",2:"If the second line changes: Balance in all things.",3:"If the third line changes: Avoid unnecessary conflict.",4:"If the fourth line changes: Graceful movement.",5:"If the fifth line changes: Strength in reserve.",6:"If the sixth line changes: Boldness achieves goals."}},
+{n:11,name:"Tai",desc:"Peace. Heaven above, Earth below. Represents harmony, prosperity, and the union of opposites.",lines:{1:"The first line: Pulling up thatch grass with its roots. Bringing people together.",2:"The second line: Letting things take their natural course brings good fortune.",3:"The third line: There is no level ground. Peace is uncertain.",4:"The fourth line: Staying aligned with the natural order ensures progress.",5:"The fifth line: The sovereign gives peace to all under heaven.",6:"The sixth line: Overstepping boundaries leads to danger."},cl:{1:"If the first line changes: The root of community lies in pulling together.",2:"If the second line changes: Letting nature take its course brings harmony.",3:"If the third line changes: Stay vigilant in peaceful times.",4:"If the fourth line changes: Align with natural order for progress.",5:"If the fifth line changes: The wise leader brings peace to all.",6:"If the sixth line changes: Beware of overstepping boundaries."}},
+{n:12,name:"Pi",desc:"Stagnation. Heaven above, Earth below. Indicates an obstruction, a time of separation, or lack of communication.",lines:{1:"The first line: Pulling the grass to uproot the others. Good beginnings.",2:"The second line: Perseverance in adversity brings small gains.",3:"The third line: They bear shame. Avoid conflict.",4:"The fourth line: Finding small joys amidst difficulty.",5:"The fifth line: Great fortune in enduring difficulties.",6:"The sixth line: The stagnation ends. New opportunities arise."},cl:{1:"If the first line changes: Pulling the roots of stagnation clears the way.",2:"If the second line changes: Small progress in adversity.",3:"If the third line changes: Avoid conflict during stagnant times.",4:"If the fourth line changes: Seek small joys amidst difficulties.",5:"If the fifth line changes: Great fortune comes through endurance.",6:"If the sixth line changes: End of stagnation, embrace new opportunities."}},
+{n:13,name:"Tong Ren",desc:"Fellowship with Men. Heaven above, Fire below. Represents community, harmony, and collaboration towards a common goal.",lines:{1:"The first line: Fellowship outside the door. Avoid haste.",2:"The second line: Fellowship with kindred spirits.",3:"The third line: Fellowships on the wrong path can lead to discord.",4:"The fourth line: Great fellowship beyond personal interests.",5:"The fifth line: Fellowship that brings harmony to all.",6:"The sixth line: Fellowship with honesty and openness."},cl:{1:"If the first line changes: Avoid haste in forming connections.",2:"If the second line changes: True fellowship aligns with kindred spirits.",3:"If the third line changes: Avoid fellowships on the wrong path.",4:"If the fourth line changes: Seek fellowship beyond personal interests.",5:"If the fifth line changes: Harmony comes from inclusive fellowship.",6:"If the sixth line changes: Fellowship thrives on honesty and openness."}},
+{n:14,name:"Da You",desc:"Possession in Great Measure. Fire above, Heaven below. Symbolizes abundance, generosity, and the responsible use of wealth.",lines:{1:"The first line: No competition, only mutual benefit.",2:"The second line: Cultivating inner riches.",3:"The third line: Guarding one's possessions carefully.",4:"The fourth line: Sharing abundance freely with others.",5:"The fifth line: Greatness is maintained through humility.",6:"The sixth line: Generosity creates lasting abundance."},cl:{1:"If the first line changes: Benefit comes from collaboration.",2:"If the second line changes: Inner riches outweigh material wealth.",3:"If the third line changes: Guard possessions, but do not hoard.",4:"If the fourth line changes: Freely sharing brings joy.",5:"If the fifth line changes: Greatness requires humility.",6:"If the sixth line changes: Lasting abundance stems from generosity."}},
+{n:15,name:"Qian (Modesty)",desc:"Modesty. Earth above, Mountain below. Represents humility, self-restraint, and the ability to adapt to different circumstances.",lines:{1:"The first line: Humility and effort bring good fortune.",2:"The second line: Modesty when given responsibility.",3:"The third line: Holding firm to modest principles.",4:"The fourth line: Modesty leads to perseverance.",5:"The fifth line: Wisdom lies in humility.",6:"The sixth line: Modesty in greatness leads to success."},cl:{1:"If the first line changes: Effort combined with humility brings fortune.",2:"If the second line changes: Take responsibility with a modest heart.",3:"If the third line changes: Adhere to modest principles.",4:"If the fourth line changes: Modesty paves the way for perseverance.",5:"If the fifth line changes: Wisdom is found in humility.",6:"If the sixth line changes: Success grows from modesty in greatness."}},
+{n:16,name:"Yu",desc:"Enthusiasm. Thunder above, Earth below. Represents motivation, joy, and the energy to move forward with plans.",lines:{1:"The first line: Enthusiasm in a safe environment.",2:"The second line: Gather allies to support your enthusiasm.",3:"The third line: Too much enthusiasm can lead to recklessness.",4:"The fourth line: Balance enthusiasm with caution.",5:"The fifth line: The source of enthusiasm comes from within.",6:"The sixth line: True enthusiasm aligns with the greater good."},cl:{1:"If the first line changes: Let enthusiasm grow in safety.",2:"If the second line changes: Support enthusiasm with like-minded people.",3:"If the third line changes: Avoid recklessness through self-control.",4:"If the fourth line changes: Caution tempers enthusiasm.",5:"If the fifth line changes: Inner strength fuels enthusiasm.",6:"If the sixth line changes: Enthusiasm must align with the greater good."}},
+{n:17,name:"Sui",desc:"Following. Lake above, Thunder below. Symbolizes adaptability, following the natural order, and harmony through flexibility.",lines:{1:"The first line: Choosing the right path to follow.",2:"The second line: Follow with loyalty and dedication.",3:"The third line: Changes require caution and adaptability.",4:"The fourth line: Following brings insight.",5:"The fifth line: Following leads to leadership.",6:"The sixth line: Following with understanding brings peace."},cl:{1:"If the first line changes: Choose the path wisely.",2:"If the second line changes: Loyalty fosters success.",3:"If the third line changes: Adaptability is key in changing situations.",4:"If the fourth line changes: Insight comes from following truthfully.",5:"If the fifth line changes: Through following, one becomes a leader.",6:"If the sixth line changes: Understanding leads to peaceful following."}},
+{n:18,name:"Gu",desc:"Work on What Has Been Spoiled. Mountain above, Wind below. Represents repairing past mistakes, rejuvenation, and rectifying errors.",lines:{1:"The first line: Clearing away the remnants of decay.",2:"The second line: Correcting family errors.",3:"The third line: Working to eliminate corruption.",4:"The fourth line: Begin a new project after removing obstacles.",5:"The fifth line: Bravery in correcting past wrongs.",6:"The sixth line: Reflect on the work done to improve further."},cl:{1:"If the first line changes: Remove what no longer serves.",2:"If the second line changes: Correct mistakes to restore harmony.",3:"If the third line changes: Fight corruption with diligence.",4:"If the fourth line changes: Begin anew after clearing obstacles.",5:"If the fifth line changes: Bravery brings change.",6:"If the sixth line changes: Reflect for continued improvement."}},
+{n:19,name:"Lin",desc:"Approach. Earth above, Lake below. Symbolizes progress, growth, and benevolent leadership.",lines:{1:"The first line: Approach with respect and humility.",2:"The second line: Approach brings good fortune.",3:"The third line: Approach requires caution.",4:"The fourth line: Confidence in the approach.",5:"The fifth line: Inspiring others through approach.",6:"The sixth line: Approach completed successfully."},cl:{1:"If the first line changes: Approach humbly.",2:"If the second line changes: Good fortune in approach.",3:"If the third line changes: Caution leads to a successful approach.",4:"If the fourth line changes: Confidence strengthens approach.",5:"If the fifth line changes: Inspire others through approach.",6:"If the sixth line changes: Completion brings peace."}},
+{n:20,name:"Guan",desc:"Contemplation. Wind above, Earth below. Represents reflection, insight, and the power of observation.",lines:{1:"The first line: Observing details reveals greater truths.",2:"The second line: Clarity comes through focused contemplation.",3:"The third line: Observation fosters understanding.",4:"The fourth line: Observe the world with an open mind.",5:"The fifth line: Insight comes from deep reflection.",6:"The sixth line: True understanding transcends the self."},cl:{1:"If the first line changes: Details reveal the greater picture.",2:"If the second line changes: Focus brings clarity.",3:"If the third line changes: Understanding grows from observation.",4:"If the fourth line changes: Open-mindedness enriches observation.",5:"If the fifth line changes: Deep reflection leads to insight.",6:"If the sixth line changes: Transcendence through understanding."}},
+{n:21,name:"Shi He",desc:"Biting Through. Fire above, Thunder below. Symbolizes justice, resolution, and the need for decisive action.",lines:{1:"The first line: Be careful not to overreact.",2:"The second line: Moderate action leads to resolution.",3:"The third line: Clear away obstacles with care.",4:"The fourth line: Approach conflicts with discernment.",5:"The fifth line: Justice requires both firmness and fairness.",6:"The sixth line: Be aware of the consequences of action."},cl:{1:"If the first line changes: Avoid overreaction.",2:"If the second line changes: Moderate actions bring results.",3:"If the third line changes: Careful actions clear obstacles.",4:"If the fourth line changes: Use discernment in conflicts.",5:"If the fifth line changes: Justice requires balance.",6:"If the sixth line changes: Consider the consequences."}},
+{n:22,name:"Bi (Grace)",desc:"Grace. Mountain above, Fire below. Symbolizes beauty, refinement, and the importance of inner worth over external appearance.",lines:{1:"The first line: Simple grace. No embellishments are necessary.",2:"The second line: Graceful and modest, not seeking attention.",3:"The third line: Striving for grace without vanity.",4:"The fourth line: Grace in movement, showing inner balance.",5:"The fifth line: Grace in simplicity. True beauty lies within.",6:"The sixth line: Grace adorned. A warning against excessive focus on appearance."},cl:{1:"If the first line changes: Simplicity is the essence of true grace.",2:"If the second line changes: Modesty enhances inner beauty.",3:"If the third line changes: Vanity leads away from grace.",4:"If the fourth line changes: Balance and grace come from within.",5:"If the fifth line changes: Inner beauty surpasses outer adornment.",6:"If the sixth line changes: Excessive ornamentation hides true value."}},
+{n:23,name:"Bo",desc:"Splitting Apart. Mountain above, Earth below. Symbolizes the dissolution of the old, the need for caution, and the importance of waiting for the right time.",lines:{1:"The first line: Splitting from the foundation brings instability.",2:"The second line: Splitting of the bed leads to caution.",3:"The third line: Splitting at the surface; no blame.",4:"The fourth line: Splitting at the base; great misfortune.",5:"The fifth line: Favor comes through endurance and perseverance.",6:"The sixth line: The apex of the splitting; preparation for renewal."},cl:{1:"If the first line changes: Stability is lost through splitting from the foundation.",2:"If the second line changes: Caution averts deeper splitting.",3:"If the third line changes: Surface splitting leads to renewal.",4:"If the fourth line changes: Deeper splitting requires careful recovery.",5:"If the fifth line changes: Endurance leads to renewal.",6:"If the sixth line changes: Renewal follows the end of the splitting."}},
+{n:24,name:"Fu",desc:"Return. Thunder above, Earth below. Symbolizes renewal, the return of positive energy, and the importance of recognizing the right moment to act.",lines:{1:"The first line: Returning without having strayed far.",2:"The second line: A quiet return. Good fortune.",3:"The third line: Repeated returns. Danger but no blame.",4:"The fourth line: Walking in the midst of others, yet returning alone.",5:"The fifth line: Noble-hearted return. No remorse.",6:"The sixth line: Missing the return. Misfortune."},cl:{1:"If the first line changes: A timely return avoids greater loss.",2:"If the second line changes: Quiet returns bring peace.",3:"If the third line changes: Repeated returning may invite danger.",4:"If the fourth line changes: Return alone, if necessary.",5:"If the fifth line changes: Noble intentions guide the return.",6:"If the sixth line changes: Missing the return leads to misfortune."}},
+{n:25,name:"Wu Wang",desc:"Innocence. Heaven above, Thunder below. Represents acting without ulterior motives, natural action, and integrity.",lines:{1:"The first line: Innocent behavior brings good fortune.",2:"The second line: Act according to what is appropriate without calculations.",3:"The third line: Calamity falls on those who act without thought.",4:"The fourth line: Persist in innocence regardless of outcomes.",5:"The fifth line: Illness without guilt, no treatment needed.",6:"The sixth line: Actions without innocence lead to regret."},cl:{1:"If the first line changes: Innocence leads to good fortune.",2:"If the second line changes: Act naturally, without deliberate planning.",3:"If the third line changes: Thoughtless actions invite trouble.",4:"If the fourth line changes: Persist in what is right.",5:"If the fifth line changes: Natural recovery without intervention.",6:"If the sixth line changes: Acting without innocence brings regret."}},
+{n:26,name:"Da Xu",desc:"The Taming Power of the Great. Mountain above, Heaven below. Symbolizes the accumulation of strength, the power of restraint, and the development of wisdom.",lines:{1:"The first line: Danger in the advance. It furthers one to desist.",2:"The second line: The axle straps of the wagon are loosened.",3:"The third line: A good horse that follows others.",4:"The fourth line: The headboard of a young bull. Great good fortune.",5:"The fifth line: The tusk of a gelded boar. Good fortune.",6:"The sixth line: One attains the way of heaven. Success."},cl:{1:"If the first line changes: Desisting prevents danger.",2:"If the second line changes: Pause and regroup.",3:"If the third line changes: Following a good path ensures progress.",4:"If the fourth line changes: Firm guidance leads to great fortune.",5:"If the fifth line changes: Careful restraint of power brings good fortune.",6:"If the sixth line changes: The way of heaven is attained."}},
+{n:27,name:"Yi",desc:"The Corners of the Mouth. Mountain above, Thunder below. Symbolizes nourishment, sustaining oneself, and the importance of what we cultivate.",lines:{1:"The first line: You let your magic tortoise go. Looking at me with drooling mouth.",2:"The second line: Turning to the summit for nourishment. Deviating from the path.",3:"The third line: Turning away from nourishment. Perseverance brings misfortune.",4:"The fourth line: Turning to the summit for nourishment brings good fortune.",5:"The fifth line: Deviating from the path. To dwell in perseverance is good fortune.",6:"The sixth line: The source of nourishment. Awareness of danger brings good fortune."},cl:{1:"If the first line changes: Seek real nourishment, not illusions.",2:"If the second line changes: Seeking nourishment from the right sources.",3:"If the third line changes: Turning away from nourishment invites misfortune.",4:"If the fourth line changes: Proper nourishment leads to good fortune.",5:"If the fifth line changes: Perseverance in the right path brings fortune.",6:"If the sixth line changes: Awareness of danger is itself a form of nourishment."}},
+{n:28,name:"Da Guo",desc:"Preponderance of the Great. Lake above, Wind below. Symbolizes the pressures of the extraordinary, the need to address imbalance, and the importance of bold action.",lines:{1:"The first line: A mat of white grass spread out beneath.",2:"The second line: A dry poplar sprouts at the root.",3:"The third line: The ridgepole sags to the breaking point.",4:"The fourth line: The ridgepole is braced. Good fortune.",5:"The fifth line: A withered poplar puts forth flowers.",6:"The sixth line: One must go through the water. It goes over one's head."},cl:{1:"If the first line changes: A careful foundation supports the extraordinary.",2:"If the second line changes: New growth at the root brings hope.",3:"If the third line changes: Sagging under pressure invites risk.",4:"If the fourth line changes: Supporting the structure brings good fortune.",5:"If the fifth line changes: Late-blooming brings transient joy.",6:"If the sixth line changes: Extraordinary sacrifice may be required."}},
+{n:29,name:"Kan",desc:"The Abysmal Water. Water above, Water below. Symbolizes the depths of difficulty, the necessity of facing danger, and the importance of inner strength.",lines:{1:"The first line: Becoming accustomed to danger. Lost in the abyss.",2:"The second line: The abyss is dangerous. Seeking small gains.",3:"The third line: Coming and going, peril on peril.",4:"The fourth line: A jug of wine, a bowl of rice. Simplicity in danger.",5:"The fifth line: The abyss is not filled. It is only to the rim.",6:"The sixth line: Bound with cords and ropes. Imprisoned."},cl:{1:"If the first line changes: Familiarity with danger leads to complacency.",2:"If the second line changes: Small gains in perilous times.",3:"If the third line changes: Constant danger requires vigilance.",4:"If the fourth line changes: Simplicity helps in navigating danger.",5:"If the fifth line changes: Danger is manageable with care.",6:"If the sixth line changes: Imprisonment comes from ignoring danger."}},
+{n:30,name:"Li",desc:"The Clinging Fire. Fire above, Fire below. Symbolizes illumination, clarity, and the need for a stable foundation.",lines:{1:"The first line: Footprints running crisscross. But one remains serious. No blame.",2:"The second line: Yellow light. Supreme good fortune.",3:"The third line: In the light of the setting sun, men beat pots and sing.",4:"The fourth line: Its coming is sudden; it flames up, dies down, is thrown away.",5:"The fifth line: Tears in floods, sighing and lamenting. Good fortune.",6:"The sixth line: The king uses this to march forth and chastise. There is good fortune."},cl:{1:"If the first line changes: Serious attention avoids missteps.",2:"If the second line changes: Yellow light of clarity brings great fortune.",3:"If the third line changes: The fleeting joy of the setting sun.",4:"If the fourth line changes: Sudden brilliance burns out without foundation.",5:"If the fifth line changes: Tears and grief give way to good fortune.",6:"If the sixth line changes: Decisive action brings good fortune."}},
+{n:31,name:"Xian",desc:"Influence. Lake above, Mountain below. Symbolizes attraction, mutual influence, and the power of open receptivity.",lines:{1:"The first line: The influence shows itself in the big toe.",2:"The second line: The influence shows itself in the calves. Misfortune.",3:"The third line: The influence shows itself in the thighs.",4:"The fourth line: Perseverance brings good fortune. Remorse vanishes.",5:"The fifth line: The influence shows itself in the back of the neck. No remorse.",6:"The sixth line: The influence shows itself in the jaws, cheeks, and tongue."},cl:{1:"If the first line changes: Subtle beginnings of influence.",2:"If the second line changes: Hasty influence leads to misfortune.",3:"If the third line changes: Be mindful of rash actions.",4:"If the fourth line changes: Perseverance in influence brings good fortune.",5:"If the fifth line changes: Quiet influence has no remorse.",6:"If the sixth line changes: Verbal influence — be aware of empty words."}},
+{n:32,name:"Heng",desc:"Duration. Thunder above, Wind below. Symbolizes the perseverance, endurance, and the power of consistent effort over time.",lines:{1:"The first line: Seeking duration too hastily brings lasting misfortune.",2:"The second line: Remorse vanishes.",3:"The third line: He who does not give duration to his character meets with disgrace.",4:"The fourth line: No game in the field.",5:"The fifth line: Giving duration to one's character through perseverance.",6:"The sixth line: Restlessness as an enduring condition brings misfortune."},cl:{1:"If the first line changes: Haste undermines duration.",2:"If the second line changes: Remorse vanishes through perseverance.",3:"If the third line changes: Lack of character invites disgrace.",4:"If the fourth line changes: Wrong direction yields no reward.",5:"If the fifth line changes: Consistency of character brings good fortune.",6:"If the sixth line changes: Restlessness prevents lasting achievement."}},
+{n:33,name:"Dun",desc:"Retreat. Heaven above, Mountain below. Symbolizes strategic withdrawal, the wisdom of knowing when to step back, and the preservation of strength.",lines:{1:"The first line: At the tail in retreat. This is dangerous.",2:"The second line: He holds fast using yellow cowhide. No one can tear it from him.",3:"The third line: Halted retreat is nerve-wracking and dangerous.",4:"The fourth line: Voluntary retreat brings good fortune to the superior man.",5:"The fifth line: Friendly retreat. Perseverance brings good fortune.",6:"The sixth line: Cheerful retreat. Everything serves to further."},cl:{1:"If the first line changes: Being caught at the tail of retreat is dangerous.",2:"If the second line changes: Holding fast in retreat brings security.",3:"If the third line changes: A halted retreat creates tension.",4:"If the fourth line changes: Voluntary retreat secures future good fortune.",5:"If the fifth line changes: Friendly retreat leads to good fortune.",6:"If the sixth line changes: Cheerful retreat allows everything to flourish."}},
+{n:34,name:"Da Zhuang",desc:"The Power of the Great. Thunder above, Heaven below. Symbolizes immense power, energy, and the need for restraint.",lines:{1:"The first line: Power in the toes. Continuing brings misfortune.",2:"The second line: Perseverance brings good fortune.",3:"The third line: The inferior man works through power. The superior man does not act thus.",4:"The fourth line: Perseverance brings good fortune. Remorse vanishes.",5:"The fifth line: Loses the goat with ease. No remorse.",6:"The sixth line: A goat butts against a hedge. It cannot go forward or back."},cl:{1:"If the first line changes: Misapplied power at the outset leads to misfortune.",2:"If the second line changes: Perseverance channels great power to good fortune.",3:"If the third line changes: Crude force leads the inferior man; wisdom guides the superior.",4:"If the fourth line changes: Perseverance and good fortune go hand in hand.",5:"If the fifth line changes: Easy relinquishment of power; no regret.",6:"If the sixth line changes: Stubborn force leads to stalemate."}},
+{n:35,name:"Jin",desc:"Progress. Fire above, Earth below. Symbolizes rapid advance, illumination, and the bright progress of things.",lines:{1:"The first line: Progressing, but turned back. Perseverance brings good fortune.",2:"The second line: Progressing, but in sorrow. Perseverance brings good fortune.",3:"The third line: All are in accord. Remorse vanishes.",4:"The fourth line: Progress like a hamster. Perseverance brings danger.",5:"The fifth line: Remorse vanishes. Gain or loss — do not worry.",6:"The sixth line: Making progress with the horns is permitted only for the purpose of punishing one's own city."},cl:{1:"If the first line changes: Perseverance corrects the backward step.",2:"If the second line changes: Sorrow turns to good fortune through perseverance.",3:"If the third line changes: Accord removes remorse.",4:"If the fourth line changes: Hoarding invites danger.",5:"If the fifth line changes: Detachment from gain and loss brings good fortune.",6:"If the sixth line changes: Force used wisely to correct one's own faults."}},
+{n:36,name:"Ming Yi",desc:"Darkening of the Light. Earth above, Fire below. Symbolizes a time of adversity where the light of intelligence is suppressed.",lines:{1:"The first line: Darkening of the light during flight.",2:"The second line: Darkening of the light injures the left thigh.",3:"The third line: Darkening of the light during the hunt in the south.",4:"The fourth line: He penetrates the left side of the belly.",5:"The fifth line: Darkening of the light as with Prince Chi. Perseverance furthers.",6:"The sixth line: Not light but darkness. First he climbed up to heaven, then he plunged into the depths."},cl:{1:"If the first line changes: Fleeing the darkness preserves the light.",2:"If the second line changes: Wounded but not destroyed; rescue follows.",3:"If the third line changes: Pursuing the source of darkness brings exhaustion.",4:"If the fourth line changes: Discovering the source of darkness opens an escape.",5:"If the fifth line changes: Inner light preserved during outer darkness.",6:"If the sixth line changes: Pride leads to a catastrophic fall from the heights."}},
+{n:37,name:"Jia Ren",desc:"The Family. Wind above, Fire below. Represents the importance of family structure, proper roles, and harmonious relationships.",lines:{1:"The first line: Firm seclusion within the family. Remorse disappears.",2:"The second line: She should not follow her whims. She must attend to the food.",3:"The third line: When tempers flare in the family — remorse. Yet danger leads to good fortune.",4:"The fourth line: She is the treasure of the house. Great good fortune.",5:"The fifth line: As a king he approaches his family. Fear not. Good fortune.",6:"The sixth line: His work commands respect. In the end good fortune comes."},cl:{1:"If the first line changes: Order in the family begins with inner discipline.",2:"If the second line changes: Tending to real needs within the family brings harmony.",3:"If the third line changes: Restraint within the family prevents lasting harm.",4:"If the fourth line changes: The foundation of the family is its most precious asset.",5:"If the fifth line changes: A loving presence in the family brings good fortune.",6:"If the sixth line changes: Consistent effort earns lasting respect and good fortune."}},
+{n:38,name:"Kui",desc:"Opposition. Fire above, Lake below. Symbolizes misunderstanding, tension, and the challenge of finding harmony in differences.",lines:{1:"The first line: Remorse disappears. If you lose your horse, do not run after it.",2:"The second line: One meets his lord in a narrow street. No blame.",3:"The third line: One sees the wagon dragged back, the oxen halted.",4:"The fourth line: Isolated through opposition, one meets a like-minded man.",5:"The fifth line: Remorse disappears. The companion bites his way through the wrappings.",6:"The sixth line: Isolated through opposition, one sees one's companion as a pig."},cl:{1:"If the first line changes: Let go of what was lost; it will return of its own accord.",2:"If the second line changes: Chance encounters in opposition lead to unexpected connections.",3:"If the third line changes: Obstacles in opposition cause frustration but not defeat.",4:"If the fourth line changes: Isolation ends with the discovery of a true companion.",5:"If the fifth line changes: Opposition gives way to genuine connection.",6:"If the sixth line changes: Suspicion during opposition is eventually revealed as unfounded."}},
+{n:39,name:"Jian",desc:"Obstruction. Water above, Mountain below. Symbolizes the challenges of obstacles, the need for perseverance, and seeking assistance.",lines:{1:"The first line: Going leads to obstructions. Coming meets with praise.",2:"The second line: The king's servant is beset by obstruction upon obstruction.",3:"The third line: Going leads to obstructions; hence he comes back.",4:"The fourth line: Going leads to obstructions. Coming leads to union.",5:"The fifth line: In the midst of the greatest obstacles, friends come.",6:"The sixth line: Going leads to obstructions, coming leads to great good fortune."},cl:{1:"If the first line changes: Turning back when blocked preserves good fortune.",2:"If the second line changes: Persist through obstacles in service of what is right.",3:"If the third line changes: Returning from obstacles brings relief.",4:"If the fourth line changes: Union and support overcome obstruction.",5:"If the fifth line changes: Friends come to your aid in times of great difficulty.",6:"If the sixth line changes: Great good fortune follows persistent effort."}},
+{n:40,name:"Jie",desc:"Deliverance. Thunder above, Water below. Symbolizes the release from difficulties, the resolution of conflicts, and a time for renewal.",lines:{1:"The first line: Without blame.",2:"The second line: One kills three foxes in the field and receives a yellow arrow. Perseverance brings good fortune.",3:"The third line: If a man carries a burden on his back and nonetheless rides in a carriage — he thereby encourages robbers to draw near.",4:"The fourth line: Deliver yourself from your great toe. Then the companion comes.",5:"The fifth line: If only the superior man can deliver himself, it brings good fortune.",6:"The sixth line: The prince shoots at a hawk on a high wall. He kills it. Everything serves to further."},cl:{1:"If the first line changes: The beginning of deliverance is without blame.",2:"If the second line changes: Clear away hidden obstacles to secure good fortune.",3:"If the third line changes: Behaving inconsistently attracts harm.",4:"If the fourth line changes: Releasing unhealthy attachments invites good companions.",5:"If the fifth line changes: Self-liberation is recognized and respected by all.",6:"If the sixth line changes: Decisive action against what hinders brings complete deliverance."}},
+{n:41,name:"Sun",desc:"Decrease. Mountain above, Lake below. Symbolizes the value of restraint, the appropriate reduction of excess, and the importance of simplicity.",lines:{1:"The first line: Going quickly when one's tasks are finished is without blame.",2:"The second line: Perseverance furthers. To undertake something brings misfortune.",3:"The third line: When three people journey together, their number decreases by one.",4:"The fourth line: If a man decreases his faults, he makes the other hasten to come to him.",5:"The fifth line: Someone does indeed increase him. Ten pairs of tortoises cannot oppose it.",6:"The sixth line: If one is increased without depriving others, there is no blame."},cl:{1:"If the first line changes: Timely completion of tasks is blameless.",2:"If the second line changes: Perseverance is good; new undertakings require caution.",3:"If the third line changes: A trio becomes a pair — unity strengthens.",4:"If the fourth line changes: Correcting faults attracts others.",5:"If the fifth line changes: Unexpected increase comes without force.",6:"If the sixth line changes: Selfless increase benefits all."}},
+{n:42,name:"Yi",desc:"Increase. Wind above, Thunder below. Symbolizes growth, expansion, and the benefits of generosity and positive action.",lines:{1:"The first line: It furthers one to accomplish great deeds. Supreme good fortune. No blame.",2:"The second line: Someone does indeed increase him. Ten pairs of tortoises cannot oppose it.",3:"The third line: One is enriched through unfortunate events. No blame.",4:"The fourth line: If you walk in the middle and report to the prince, he will follow.",5:"The fifth line: If in truth you have a kind heart, ask not — supreme good fortune.",6:"The sixth line: He brings increase to no one. Indeed, someone even strikes him."},cl:{1:"If the first line changes: Great deeds bring supreme fortune at the beginning of increase.",2:"If the second line changes: Increase beyond all expectation; nothing can oppose it.",3:"If the third line changes: Good fortune in adversity; learning through difficulty.",4:"If the fourth line changes: Walking the middle path and reporting truthfully brings support.",5:"If the fifth line changes: A kind heart attracts supreme good fortune without asking.",6:"If the sixth line changes: Seeking increase only for oneself invites opposition."}},
+{n:43,name:"Guai",desc:"Breakthrough. Lake above, Heaven below. Symbolizes the need for decisive action, the elimination of negativity, and the importance of resolute determination.",lines:{1:"The first line: Mighty in the forward-striding toes. When one goes and is not equal to the task, one makes a mistake.",2:"The second line: A cry of alarm. Arms at evening and at night. Fear nothing.",3:"The third line: To be powerful in the cheekbones brings misfortune.",4:"The fourth line: There is no skin on his thighs, and walking comes hard.",5:"The fifth line: In dealing with weeds, firm resolution is necessary.",6:"The sixth line: No cry. In the end misfortune comes."},cl:{1:"If the first line changes: Overconfidence at the start leads to mistakes.",2:"If the second line changes: Vigilance at all hours; do not be afraid.",3:"If the third line changes: Showing off strength invites misfortune.",4:"If the fourth line changes: Resisting good counsel makes progress painful.",5:"If the fifth line changes: Firm resolve is needed to uproot persistent problems.",6:"If the sixth line changes: Silence in the face of danger leads to final misfortune."}},
+{n:44,name:"Gou",desc:"Coming to Meet. Heaven above, Wind below. Symbolizes an unexpected encounter, the meeting of opposites, and the importance of careful evaluation.",lines:{1:"The first line: It must be checked with a brake of bronze. Perseverance brings good fortune.",2:"The second line: There is a fish in the tank. No blame. Does not further guests.",3:"The third line: There is no skin on his thighs. His walking is halting.",4:"The fourth line: No fish in the tank. This leads to misfortune.",5:"The fifth line: A melon covered with willow leaves. Hidden lines. Then it drops from heaven.",6:"The sixth line: He comes to meet with his horns. Humiliation."},cl:{1:"If the first line changes: Early restraint of harmful influences brings good fortune.",2:"If the second line changes: Contain the problem; do not let it spread further.",3:"If the third line changes: Resisting temptation is difficult but necessary.",4:"If the fourth line changes: Allowing harmful influences to grow leads to misfortune.",5:"If the fifth line changes: Inner virtue will be recognized and rewarded in time.",6:"If the sixth line changes: Confronting the situation aggressively brings humiliation."}},
+{n:45,name:"Cui",desc:"Gathering Together. Lake above, Earth below. Symbolizes the power of collective effort, the importance of unity, and the need for a strong center.",lines:{1:"The first line: If you are sincere, but not to the end, there will sometimes be confusion, sometimes gathering together.",2:"The second line: Letting oneself be drawn brings good fortune and remains blameless.",3:"The third line: Gathering together amid sighs. Nothing that would further. Going is without blame.",4:"The fourth line: Great good fortune. No blame.",5:"The fifth line: If in gathering together one has position, this brings no blame.",6:"The sixth line: Lamenting and sighing, floods of tears. No blame."},cl:{1:"If the first line changes: Incomplete sincerity causes confusion in the gathering.",2:"If the second line changes: Being led into the gathering brings good fortune.",3:"If the third line changes: Difficulties in gathering; persevere.",4:"If the fourth line changes: Great fortune in gathering with proper position.",5:"If the fifth line changes: Maintaining position in the gathering brings no blame.",6:"If the sixth line changes: Grief is not a mistake; sincerity is honored even in tears."}},
+{n:46,name:"Sheng",desc:"Pushing Upward. Earth above, Wind below. Symbolizes gradual progress, the importance of steady advancement, and the power of growth from below.",lines:{1:"The first line: Pushing upward that meets with confidence brings great good fortune.",2:"The second line: If one is sincere, it furthers one to bring even a small offering.",3:"The third line: One pushes upward into an empty city.",4:"The fourth line: The king offers him Mount Chi. Good fortune. No blame.",5:"The fifth line: Perseverance brings good fortune. One pushes upward by the stairs.",6:"The sixth line: Pushing upward in the dark. It furthers one to be unremittingly persevering."},cl:{1:"If the first line changes: Confident advance is rewarded with great good fortune.",2:"If the second line changes: Sincerity in small offerings brings good fortune.",3:"If the third line changes: Unimpeded advance — an open field of action.",4:"If the fourth line changes: Recognition from above brings good fortune and no blame.",5:"If the fifth line changes: Step-by-step progress through perseverance.",6:"If the sixth line changes: Pushing on in the dark requires unceasing perseverance."}},
+{n:47,name:"Kun",desc:"Oppression. Lake above, Water below. Symbolizes adversity, the depletion of resources, and the inner strength needed to endure.",lines:{1:"The first line: One sits oppressed under a bare tree and strays into a gloomy valley.",2:"The second line: One is oppressed while at meat and drink. The man with the scarlet knee bands is just coming.",3:"The third line: A man permits himself to be oppressed by stone.",4:"The fourth line: He comes very quietly, oppressed in a golden carriage.",5:"The fifth line: His nose and feet are cut off. Oppression at the hands of the man with the purple knee bands.",6:"The sixth line: He is oppressed by creeping vines. He moves uncertainly and says, 'Movement brings remorse.'"},cl:{1:"If the first line changes: Lost in oppression, stray not further into darkness.",2:"If the second line changes: Relief comes even in the midst of oppression.",3:"If the third line changes: Do not press against what cannot be moved.",4:"If the fourth line changes: A quiet approach lessens the impact of oppression.",5:"If the fifth line changes: Even in oppression, help slowly arrives.",6:"If the sixth line changes: Oppression gives way when one stops resisting uselessly."}},
+{n:48,name:"Jing",desc:"The Well. Water above, Wind below. Symbolizes the inexhaustible source of nourishment, the importance of maintaining inner resources, and the value of community.",lines:{1:"The first line: One does not drink the mud of the well. No animals come to an old well.",2:"The second line: At the wellhole one shoots fishes. The jug is broken and leaks.",3:"The third line: The well is cleaned, but no one drinks from it. This is my heart's grief.",4:"The fourth line: The well is being lined. No blame.",5:"The fifth line: In the well there is a clear, cold spring from which one can drink.",6:"The sixth line: One draws from the well without hindrance. It is dependable. Supreme good fortune."},cl:{1:"If the first line changes: Seek clarity to purify the well of your mind.",2:"If the second line changes: Renewal comes through dedicated effort.",3:"If the third line changes: Even when neglected, purity remains.",4:"If the fourth line changes: Careful actions bring benefits to many.",5:"If the fifth line changes: Abundance flows to those who draw from the source.",6:"If the sixth line changes: Restoration leads to holistic well-being."}},
+{n:49,name:"Ge",desc:"Revolution. Lake above, Fire below. Symbolizes radical change, transformation, and the shedding of the old to welcome the new.",lines:{1:"The first line: Plan changes carefully; timing is key.",2:"The second line: Trust in the process of transformation.",3:"The third line: Bold actions bring about necessary change.",4:"The fourth line: Prepare for change with caution and foresight.",5:"The fifth line: Changes enacted with wisdom lead to harmony.",6:"The sixth line: Complete the transformation and embrace renewal."},cl:{1:"If the first line changes: Careful planning ensures successful change.",2:"If the second line changes: Trust in the natural process of transformation.",3:"If the third line changes: Boldness is required for necessary change.",4:"If the fourth line changes: Caution and foresight pave the way for success.",5:"If the fifth line changes: Wisdom guides change to harmony.",6:"If the sixth line changes: Embrace renewal after the transformation."}},
+{n:50,name:"Ding",desc:"The Cauldron. Fire above, Wind below. Symbolizes nourishment, transformation, and the importance of what one nurtures.",lines:{1:"The first line: The cauldron's legs are unsteady; seek stability.",2:"The second line: The cauldron is filled; nourish yourself and others.",3:"The third line: The cauldron's handle breaks; address the issue.",4:"The fourth line: Use the cauldron to bring blessings to others.",5:"The fifth line: The cauldron holds a feast; share your abundance.",6:"The sixth line: The cauldron is purified, and its contents bring health."},cl:{1:"If the first line changes: Find stability in all that you nurture.",2:"If the second line changes: True nourishment feeds both body and spirit.",3:"If the third line changes: Address obstacles to continue nurturing growth.",4:"If the fourth line changes: Sharing blessings multiplies joy.",5:"If the fifth line changes: Abundance is meant to be shared.",6:"If the sixth line changes: Purification leads to holistic health."}},
+{n:51,name:"Zhen",desc:"The Arousing, Shock, Thunder. Thunder above, Thunder below. Symbolizes sudden changes, shocks, and the inner strength needed to respond.",lines:{1:"The first line: Shock comes, but the heart remains undisturbed.",2:"The second line: Embrace the shock; it brings clarity.",3:"The third line: Do not let fear cloud your vision.",4:"The fourth line: Remain steady amidst turbulence.",5:"The fifth line: Shock stirs growth and awareness.",6:"The sixth line: Shock passes, bringing peace and understanding."},cl:{1:"If the first line changes: Maintain inner calm despite external shocks.",2:"If the second line changes: Clarity emerges from embracing change.",3:"If the third line changes: Fear clouds the path forward.",4:"If the fourth line changes: Steadiness calms the storm.",5:"If the fifth line changes: Growth arises from life's jolts.",6:"If the sixth line changes: Peace follows the passing of shock."}},
+{n:52,name:"Gen",desc:"Keeping Still, Mountain. Mountain above, Mountain below. Symbolizes meditation, stillness, and the power of tranquility to achieve clarity.",lines:{1:"The first line: Stillness in action; begin with small steps.",2:"The second line: Quiet the mind to find inner peace.",3:"The third line: Restlessness hinders tranquility.",4:"The fourth line: Deep stillness reveals hidden truths.",5:"The fifth line: Quiet your heart to understand the world.",6:"The sixth line: Attain complete stillness; clarity is achieved."},cl:{1:"If the first line changes: Small steps lead to greater stillness.",2:"If the second line changes: Inner peace brings clarity.",3:"If the third line changes: Tranquility is blocked by restlessness.",4:"If the fourth line changes: Hidden truths emerge in stillness.",5:"If the fifth line changes: Quiet understanding opens new perspectives.",6:"If the sixth line changes: Complete stillness unveils wisdom."}},
+{n:53,name:"Jian",desc:"Development, Gradual Progress. Wind above, Mountain below. Symbolizes steady growth, patience, and the power of gradual development.",lines:{1:"The first line: Beginning progress requires patience and effort.",2:"The second line: Steady growth follows consistent work.",3:"The third line: Adapt to changing conditions for growth.",4:"The fourth line: Gradual progress leads to lasting achievements.",5:"The fifth line: Progress through nurturing and guidance.",6:"The sixth line: Gradual progress culminates in success."},cl:{1:"If the first line changes: Patience lays the foundation for growth.",2:"If the second line changes: Consistent effort brings steady progress.",3:"If the third line changes: Adaptation fuels development.",4:"If the fourth line changes: Lasting achievements come with time.",5:"If the fifth line changes: Nurturing ensures continued progress.",6:"If the sixth line changes: Success crowns gradual progress."}},
+{n:54,name:"Gui Mei",desc:"The Marrying Maiden. Thunder above, Lake below. Symbolizes relationships, adaptability, and the importance of understanding one's role.",lines:{1:"The first line: Accept your role with grace and dignity.",2:"The second line: Adapt to changes with an open heart.",3:"The third line: In relationships, balance is key to harmony.",4:"The fourth line: Embrace change while remaining true to yourself.",5:"The fifth line: Navigate challenges with wisdom and care.",6:"The sixth line: Complete acceptance brings inner peace."},cl:{1:"If the first line changes: Grace leads to harmonious relationships.",2:"If the second line changes: Openness eases transitions.",3:"If the third line changes: Balance creates harmony in all connections.",4:"If the fourth line changes: Stay true amidst change.",5:"If the fifth line changes: Wisdom guides through challenges.",6:"If the sixth line changes: Acceptance brings lasting peace."}},
+{n:55,name:"Feng",desc:"Abundance. Thunder above, Fire below. Symbolizes prosperity, great activity, and the fullness of life.",lines:{1:"The first line: Meet the challenges of abundance with calmness.",2:"The second line: When abundance comes, share it generously with others.",3:"The third line: Even in abundance, stay mindful of inner values.",4:"The fourth line: Guard against excessive pride. True abundance comes from humility.",5:"The fifth line: Balance is key in times of abundance.",6:"The sixth line: Understand that abundance is temporary; be ready for transitions."},cl:{1:"If the first line changes: Calm management ensures abundance leads to positive outcomes.",2:"If the second line changes: Generosity maintains the harmony of abundance.",3:"If the third line changes: Inner values preserve the integrity of abundance.",4:"If the fourth line changes: Humility fortifies true abundance.",5:"If the fifth line changes: Wisdom guides the proper use of abundant resources.",6:"If the sixth line changes: Transition from abundance with grace and foresight."}},
+{n:56,name:"Lü",desc:"The Wanderer. Fire above, Mountain below. Represents a journey, the traveler's mindset, and the need for adaptability.",lines:{1:"The first line: As a wanderer, approach new situations with humility and openness.",2:"The second line: Establishing a base while traveling brings temporary stability.",3:"The third line: Unwise actions as a wanderer can lead to setbacks.",4:"The fourth line: Careful conduct on the journey ensures respect and safety.",5:"The fifth line: The wise traveler navigates obstacles with poise and discernment.",6:"The sixth line: Returning home marks the end of the journey."},cl:{1:"If the first line changes: Humility opens doors in new places.",2:"If the second line changes: Temporary stability guides the journey.",3:"If the third line changes: Caution prevents unnecessary setbacks.",4:"If the fourth line changes: Respectful conduct earns goodwill.",5:"If the fifth line changes: Discernment navigates obstacles successfully.",6:"If the sixth line changes: Returning home brings reflection and growth."}},
+{n:57,name:"Xun",desc:"The Gentle, Penetrating Wind. Wind above, Wind below. Symbolizes the power of gradual influence, adaptability, and the strength in gentleness.",lines:{1:"The first line: Small influences gradually penetrate deeper matters.",2:"The second line: Gentle action leads to subtle yet effective changes.",3:"The third line: Strength in flexibility; avoid forceful measures.",4:"The fourth line: The power of silent influence shapes outcomes.",5:"The fifth line: Influence guided by inner clarity promotes harmony.",6:"The sixth line: Overreaching with gentleness can lead to loss of direction."},cl:{1:"If the first line changes: Small influences gradually achieve great change.",2:"If the second line changes: Subtle changes lead to significant effects.",3:"If the third line changes: Flexibility overcomes rigidity.",4:"If the fourth line changes: Silent influence carries deep power.",5:"If the fifth line changes: Clarity guides gentle influence to harmony.",6:"If the sixth line changes: Overreaching disrupts balance."}},
+{n:58,name:"Dui",desc:"The Joyous, Lake. Lake above, Lake below. Symbolizes joy, openness, and the power of positive communication.",lines:{1:"The first line: True joy comes from inner peace, not external circumstances.",2:"The second line: Express joy in moderation to avoid excess.",3:"The third line: Excessive joy can lead to careless actions.",4:"The fourth line: Share joy with others, fostering a community of happiness.",5:"The fifth line: Joy rooted in sincerity leads to lasting contentment.",6:"The sixth line: Overindulgence in joy leads to eventual dissatisfaction."},cl:{1:"If the first line changes: Inner peace is the source of true joy.",2:"If the second line changes: Moderation maintains harmony.",3:"If the third line changes: Carelessness disrupts joy.",4:"If the fourth line changes: Shared joy creates lasting bonds.",5:"If the fifth line changes: Sincerity deepens contentment.",6:"If the sixth line changes: Overindulgence brings diminishing returns."}},
+{n:59,name:"Huan",desc:"Dispersion, Dissolution. Wind above, Water below. Symbolizes the breaking up of obstacles and the dissolution of inner barriers.",lines:{1:"The first line: Disperse confusion by acting with clarity.",2:"The second line: Gather resources to navigate through periods of dissolution.",3:"The third line: Prolonged inaction amidst dispersion leads to loss.",4:"The fourth line: Strong actions dispel lingering doubts and obstacles.",5:"The fifth line: Collective effort successfully disperses obstacles.",6:"The sixth line: Total dissolution brings new possibilities and freedom."},cl:{1:"If the first line changes: Clarity dispels confusion.",2:"If the second line changes: Use resources wisely in turbulent times.",3:"If the third line changes: Act decisively to prevent loss.",4:"If the fourth line changes: Bold action clears the path.",5:"If the fifth line changes: Unity breaks down barriers.",6:"If the sixth line changes: Embrace new possibilities after dissolution."}},
+{n:60,name:"Jie",desc:"Limitation. Water above, Lake below. Symbolizes the importance of setting boundaries and the wisdom in knowing one's limits.",lines:{1:"The first line: Accept limitations as they bring clarity to your path.",2:"The second line: Limitations provide structure, but avoid becoming rigid.",3:"The third line: Excessive constraints stifle growth and creativity.",4:"The fourth line: Moderate limitations lead to gradual progress.",5:"The fifth line: Clear boundaries create harmony and focus.",6:"The sixth line: Recognize when limitations are no longer needed; adapt."},cl:{1:"If the first line changes: Clarity comes from knowing your limits.",2:"If the second line changes: Balance structure with flexibility.",3:"If the third line changes: Over-constraint hampers success.",4:"If the fourth line changes: Moderation paves the way for growth.",5:"If the fifth line changes: Boundaries foster harmony.",6:"If the sixth line changes: Adapt as limits evolve."}},
+{n:61,name:"Zhong Fu",desc:"Inner Truth. Wind above, Lake below. Symbolizes sincerity, the power of genuine communication, and the strength that comes from being true to oneself.",lines:{1:"The first line: Truth within oneself brings clarity and direction.",2:"The second line: Genuine intentions foster trust in others.",3:"The third line: Doubt and insincerity create obstacles.",4:"The fourth line: Truthful actions inspire and lead others.",5:"The fifth line: Trust is built on open communication and sincerity.",6:"The sixth line: Complete truth brings harmony and understanding."},cl:{1:"If the first line changes: Clarity arises from inner honesty.",2:"If the second line changes: Trust grows from genuine intentions.",3:"If the third line changes: Overcome obstacles through sincerity.",4:"If the fourth line changes: Inspire others with truthful actions.",5:"If the fifth line changes: Communication deepens trust.",6:"If the sixth line changes: Harmony follows complete truth."}},
+{n:62,name:"Xiao Guo",desc:"Preponderance of the Small. Thunder above, Mountain below. Symbolizes the importance of focusing on details and the power of careful actions.",lines:{1:"The first line: Small efforts lay the foundation for future success.",2:"The second line: Attention to detail prevents small mistakes from growing.",3:"The third line: Overemphasis on minor matters can lead to discord.",4:"The fourth line: Cautious actions avert potential pitfalls.",5:"The fifth line: Balanced effort ensures progress without overextension.",6:"The sixth line: Small influences cannot change the course of large events."},cl:{1:"If the first line changes: Small efforts accumulate into larger success.",2:"If the second line changes: Mind the details to avoid errors.",3:"If the third line changes: Focus should not be lost in minutiae.",4:"If the fourth line changes: Caution safeguards against pitfalls.",5:"If the fifth line changes: Balance effort to avoid overextension.",6:"If the sixth line changes: Recognize the limits of influence."}},
+{n:63,name:"Ji Ji",desc:"After Completion. Water above, Fire below. Symbolizes a time of transition, the necessity of maintaining order, and vigilance to preserve success.",lines:{1:"The first line: The beginning is complete, but stay cautious to avoid mistakes.",2:"The second line: The journey continues; maintain harmony and direction.",3:"The third line: Slight disruptions may arise; address them promptly.",4:"The fourth line: Balance brings steady progress even after completion.",5:"The fifth line: The work is nearly finished; persevere to the end.",6:"The sixth line: Completion transitions into a new beginning; remain vigilant."},cl:{1:"If the first line changes: Caution preserves the success achieved.",2:"If the second line changes: Maintain harmony to continue progress.",3:"If the third line changes: Address disruptions to sustain order.",4:"If the fourth line changes: Balance sustains progress.",5:"If the fifth line changes: Perseverance ensures the final success.",6:"If the sixth line changes: Vigilance prepares for new beginnings."}},
+{n:64,name:"Wei Ji",desc:"Before Completion. Fire above, Water below. Symbolizes the uncertainty before success and the need for vigilance before a goal is achieved.",lines:{1:"The first line: Initial difficulty requires careful preparation.",2:"The second line: Proceed step-by-step with attention to details.",3:"The third line: Uncertainty calls for patience and clear planning.",4:"The fourth line: Nearing completion, act with wisdom and caution.",5:"The fifth line: Success is within reach; maintain focus and effort.",6:"The sixth line: Completion is achieved; be mindful of new cycles beginning."},cl:{1:"If the first line changes: Preparation overcomes initial obstacles.",2:"If the second line changes: Detail-oriented steps ensure success.",3:"If the third line changes: Patience guides through uncertainty.",4:"If the fourth line changes: Wisdom solidifies nearing completion.",5:"If the fifth line changes: Focus sustains the final effort.",6:"If the sixth line changes: Completion heralds new beginnings."}}
+];
+
+const WILHELM = {"1":{j:"The Creative works sublime success, furthering through perseverance.",i:"Heaven's motion is full of power. The superior man makes himself strong and untiring."},"2":{j:"Supreme success from the perseverance of a mare. Find friends in the west and south; forsake friends in the east and north. Quiet perseverance brings good fortune.",i:"The earth's condition is receptive devotion. The superior man, with breadth of character, carries the outer world."},"3":{j:"Works supreme success. Do not yet set forth. It furthers one to appoint helpers.",i:"Clouds and thunder. The superior man brings order out of confusion."},"4":{j:"Success. It is not I who seek the young fool — the young fool seeks me. The first oracle-throw informs. If he asks again and again, that is importunity and brings no light.",i:"A spring wells up at the foot of the mountain. The superior man fosters his character by thoroughness in all that he does."},"5":{j:"If you are sincere, you have light and success. Perseverance brings good fortune. It furthers one to cross the great water.",i:"Clouds rise up to heaven. The superior man eats, drinks, and is joyous and of good cheer."},"6":{j:"You are sincere and are being obstructed. A cautious halt halfway brings good fortune. Going through to the end brings misfortune.",i:"Heaven and water go their opposite ways. The superior man, in all transactions, takes careful account of the beginning."},"7":{j:"The army needs perseverance and a strong man. Good fortune without blame.",i:"In the middle of the earth is water. The superior man nourishes and educates the people."},"8":{j:"Good fortune. Inquire of the oracle once more whether you possess sublimity, constancy, and perseverance; then there is no blame. Those who are uncertain gradually join.",i:"On the earth is water. The kings of antiquity bestowed the different states as fiefs and maintained friendly relations with their vassals."},"9":{j:"Success. Dense clouds, no rain from our western region.",i:"The wind drives across heaven. The superior man refines the outward aspect of his nature."},"10":{j:"Treading upon the tail of the tiger. It does not bite the man. Success.",i:"Heaven above, the lake below. The superior man discriminates between high and low and strengthens the thinking of the people."},"11":{j:"The small departs, the great approaches. Good fortune and success.",i:"Heaven and earth unite: Peace. The ruler divides and completes the course of heaven and earth, assisting the people on all sides."},"12":{j:"Evil people do not further the perseverance of the superior man. The great departs; the small approaches.",i:"Heaven and earth do not unite: Standstill. The superior man falls back upon his inner worth in order to escape the difficulties."},"13":{j:"Fellowship with men in the open. Success. It furthers one to cross the great water.",i:"Heaven together with fire. The superior man organizes the clans and makes distinctions between things."},"14":{j:"Supreme success.",i:"Fire in heaven above. The superior man curbs evil and furthers good, and thereby obeys the benevolent will of heaven."},"15":{j:"Success. The superior man carries things through.",i:"Within the earth, a mountain. The superior man reduces that which is too much and augments that which is too little."},"16":{j:"It furthers one to install helpers and to set armies marching.",i:"Thunder comes resounding out of the earth. The ancient kings made music to honor merit."},"17":{j:"Supreme success. Perseverance furthers. No blame.",i:"Thunder in the middle of the lake. The superior man at nightfall goes indoors for rest and recuperation."},"18":{j:"Supreme success. It furthers one to cross the great water. Before the starting point, three days. After the starting point, three days.",i:"The wind blows low on the mountain. The superior man stirs up the people and strengthens their spirit."},"19":{j:"Supreme success. Perseverance furthers. When the eighth month comes, there will be misfortune.",i:"The earth above the lake. The superior man is inexhaustible in his will to teach, and without limit in his tolerance and protection of the people."},"20":{j:"The ablution has been made, but not yet the offering. Full of trust they look up to him.",i:"The wind blows over the earth. The ancient kings visited the regions to examine the people and to give them instruction."},"21":{j:"Success. It furthers one to let justice be administered.",i:"Thunder and lightning. The ancient kings made firm the laws through clearly defined penalties."},"22":{j:"Success. In small matters it is favorable to undertake something.",i:"Fire at the foot of the mountain. The superior man proceeds when settling controversies, but does not decide doubtful criminal cases by force."},"23":{j:"It does not further one to go anywhere.",i:"The mountain rests on the earth. Those above can ensure their position only by giving generously to those below."},"24":{j:"Success. Going out and coming in without error. Friends come without blame. To and fro goes the way. On the seventh day comes return. It furthers one to have somewhere to go.",i:"Thunder within the earth. The kings of antiquity closed the passes at the winter solstice. Merchants did not travel."},"25":{j:"Supreme success. Perseverance furthers. If someone is not as he should be, he has misfortune, and it does not further him to undertake anything.",i:"Under heaven thunder rolls. The superior man fosters and nourishes all beings."},"26":{j:"Perseverance furthers. Not eating at home brings good fortune. It furthers one to cross the great water.",i:"Heaven within the mountain. The superior man acquaints himself with many sayings of antiquity and many deeds of the past."},"27":{j:"Perseverance brings good fortune. Pay heed to the providing of nourishment and to what a man seeks to fill his own mouth with.",i:"At the foot of the mountain, thunder. The superior man is careful of his words and temperate in eating and drinking."},"28":{j:"The ridgepole sags to the breaking point. It furthers one to have somewhere to go. Success.",i:"The lake rises above the trees. The superior man, when he stands alone, is unconcerned; and if he has to renounce the world, he is undaunted."},"29":{j:"Repeated danger. If you are sincere, you have success in your heart, and whatever you do succeeds.",i:"Water flows on uninterruptedly and reaches its goal. The superior man walks in lasting virtue and carries on the business of teaching."},"30":{j:"Perseverance furthers. It brings success. Care of the cow brings good fortune.",i:"That which is bright rises twice. The great man perpetuates the brightness of civilization by continuing to illuminate all four quarters of the world."},"31":{j:"Success. Perseverance furthers. To take a maiden to wife brings good fortune.",i:"A lake on the mountain. The superior man encourages people to approach him by his readiness to receive them."},"32":{j:"Success. No blame. Perseverance furthers. It furthers one to have somewhere to go.",i:"Thunder and wind: Duration. The superior man stands firm and does not change his direction."},"33":{j:"Success. In what is small, perseverance furthers.",i:"Mountain under heaven. The superior man keeps the inferior man at a distance, not angrily but with dignity."},"34":{j:"Perseverance furthers.",i:"Thunder in heaven above. The superior man does not tread paths that do not accord with established order."},"35":{j:"The powerful prince is honored with horses in large numbers. In a single day he is granted audience three times.",i:"The sun rises over the earth. The superior man himself brightens his bright virtue."},"36":{j:"In adversity it furthers one to be persevering.",i:"The light has sunk into the earth. The superior man lives with the great mass of men, yet does not let the light of his mind be dimmed."},"37":{j:"The perseverance of the woman furthers.",i:"Wind comes forth from fire. The superior man has substance in his words and duration in his way of life."},"38":{j:"In small matters, good fortune.",i:"Above, fire; below, the lake. The superior man retains his individuality even in the midst of the world's diversity."},"39":{j:"The southwest furthers. The northeast does not further. It furthers one to see the great man. Perseverance brings good fortune.",i:"Water on the mountain. The superior man turns his attention to himself and molds his character."},"40":{j:"The southwest furthers. If there is no longer anything where one has to go, return brings good fortune.",i:"Thunder and rain set in. The superior man pardons mistakes and forgives misdeeds."},"41":{j:"Decrease combined with sincerity brings about supreme good fortune without blame.",i:"At the foot of the mountain, the lake. The superior man controls his anger and restrains his instincts."},"42":{j:"It furthers one to undertake something. It furthers one to cross the great water.",i:"Wind and thunder: Increase. The superior man, when he sees good, imitates it; when he has faults, he rids himself of them."},"43":{j:"One must resolutely make the matter known at the court of the king. It must be announced truthfully. Danger. It does not further to resort to arms.",i:"The lake has risen up to heaven. The superior man dispenses riches downward and refrains from resting on his virtue."},"44":{j:"The maiden is powerful. One should not marry such a maiden.",i:"Under heaven, wind. The prince acts upon the four quarters of the world with proclamations."},"45":{j:"Success. The king approaches his temple. It furthers one to see the great man. This brings success. Perseverance furthers.",i:"Over the earth, the lake. The superior man renews his weapons in order to meet the unforeseen."},"46":{j:"Supreme success. One must see the great man. Fear not. Departure toward the south brings good fortune.",i:"Within the earth, wood grows. The superior man of devoted character heaps up small things in order to achieve something high and great."},"47":{j:"Success. Perseverance. The great man brings about good fortune. No blame. When one has something to say, it is not believed.",i:"There is no water in the lake. The superior man stakes his life on following his will."},"48":{j:"The town may be changed, but the well cannot be changed. One's bucket breaks. Misfortune.",i:"Water over wood: The Well. The superior man encourages the people at their work and exhorts them to help one another."},"49":{j:"On your own day you are believed. Supreme success. Perseverance furthers. Remorse disappears.",i:"Fire in the lake. The superior man sets the calendar in order and makes the seasons clear."},"50":{j:"Supreme good fortune. Success.",i:"Fire over wood: The Cauldron. The superior man consolidates his fate by making his position correct."},"51":{j:"Thunder comes — shock and awe. Laughing words — ha, ha! The thunder terrifies for a hundred miles.",i:"Thunder repeated. The superior man in fear and trembling sets his life in order and examines himself."},"52":{j:"Keeping his back still so that he no longer feels his body. He goes into his courtyard and does not see his people. No blame.",i:"Mountains standing close together. The superior man does not permit his thoughts to go beyond his situation."},"53":{j:"The maiden is given in marriage. Good fortune. Perseverance furthers.",i:"On the mountain, a tree. The superior man abides in dignity and virtue in order to improve the mores."},"54":{j:"Undertakings bring misfortune. Nothing that would further.",i:"Thunder over the lake. The superior man understands the transitory in the light of the eternity of the end."},"55":{j:"Success. The king attains abundance. Be not sad. Be like the sun at midday.",i:"Both thunder and lightning come. The superior man decides lawsuits and carries out punishments."},"56":{j:"Success through smallness. Perseverance brings good fortune to the wanderer.",i:"Fire on the mountain. The superior man is clear-minded and cautious in imposing penalties."},"57":{j:"Success through what is small. It furthers one to have somewhere to go. It furthers one to see the great man.",i:"Winds following one upon the other. The superior man spreads his commands abroad and carries out his undertakings."},"58":{j:"Success. Perseverance is favorable.",i:"Lakes resting one on the other. The superior man joins with his friends for discussion and practice."},"59":{j:"Success. The king approaches his temple. It furthers one to cross the great water. Perseverance furthers.",i:"The wind drives over the water. The ancient kings honored the gods and built temples."},"60":{j:"Success. Galling limitation must not be persevered in.",i:"Water over lake: Limitation. The superior man creates number and measure, and examines the nature of virtue and correct conduct."},"61":{j:"Pigs and fishes. Good fortune. It furthers one to cross the great water. Perseverance furthers.",i:"Wind over lake. The superior man discusses criminal cases in order to delay executions."},"62":{j:"Success. Perseverance furthers. Small things may be done; great things should not be done. The flying bird brings the message: It is not well to strive upward.",i:"Thunder on the mountain. The superior man in all his conduct gives preponderance to reverence."},"63":{j:"Success in small matters. Perseverance furthers. At the beginning good fortune; at the end disorder.",i:"Water over fire. The superior man takes thought of misfortune and arms himself against it in advance."},"64":{j:"Success. But if the little fox, after nearly completing the crossing, gets his tail in the water, there is nothing that would further.",i:"Fire over water. The superior man is careful in the differentiation of things, so that each finds its place."}};
+
+const LEGGE = {"1":{j:"Qian: Great and originating, penetrating, advantageous, correct and firm.",i:"The movement of heaven is full of power. Thus the superior man makes himself strong and untiring."},"2":{j:"Kun: Great and originating, penetrating, advantageous through the correctness and firmness of a mare. The superior man sets forth on a journey and finds guidance in the south and west.",i:"The capacity of the earth is what is denoted. The superior man, having a large capacity, supports and contains all things."},"3":{j:"Zhun: There will be great progress and success, and the advantage will come from being correct and firm. But any movement in advance should not be lightly undertaken.",i:"Clouds and thunder, Zhun. The superior man adjusts his measures of government as in sorting the threads of silk."},"4":{j:"Meng: There will be progress and success. I do not seek the ignorant youth; he seeks me. When he shows sincerity that warrants my first recourse to divination, I instruct him.",i:"A spring issuing forth at the foot of the mountain. The superior man, in his conduct, is resolute and sure."},"5":{j:"Xu: Showing that, with sincere feeling, there will be brilliant success. With firmness there will be good fortune; and it will be advantageous to cross the great stream.",i:"Clouds mount up to heaven. The superior man eats and drinks and is joyous and of good cheer."},"6":{j:"Song: There is sincere feeling, though the opposition will be repressed. A cautious halt halfway will bring good fortune, but if he goes through to the end there will be bad fortune.",i:"Heaven and water move in opposite ways. The superior man plans his affairs and chooses his time accordingly."},"7":{j:"Shi: Indicates how an army of soldiers should proceed. With a righteous senior leader, there will be good fortune and no error.",i:"In the middle of the earth there is water. The superior man, in accordance with this, nourishes and educates the people."},"8":{j:"Bi: The union must be maintained and good will result. Inquire again by the oracle, to see if there be dignity, constancy, and firmness. If so, no error will arise.",i:"On the earth water rests and flows. The ancient kings established the various states and maintained close relations with their princes."},"9":{j:"Xiao Chu: Success will come from the small. We see dense clouds but no rain from the borders of the west.",i:"Wind moves in the sky. The superior man continuously cultivates the outward expression of his virtue."},"10":{j:"Lu: Treading upon the tail of a tiger, which does not bite the man — there will be progress and success.",i:"Heaven above, the marsh below. The superior man discriminates between high and low and gives firm footing to the aims of the people."},"11":{j:"Tai: The inferior is gone, the great and good has come. There will be good fortune and success.",i:"Heaven and earth are communing together and all things have free course. The ruler gives completion to heaven and earth's tao."},"12":{j:"Pi: The great man and his goodness are not in accord with the distress of the time. Great has gone and the small has come.",i:"Heaven and earth are not in union. The superior man falls back on his inner worth to avoid the difficulties."},"13":{j:"Tong Ren: For the union of men in the open country there will be progress and success. It will be advantageous to cross the great stream.",i:"Heaven with fire. The superior man forms and distinguishes between things."},"14":{j:"Da You: Indicates great progress and success.",i:"Fire high above in heaven. The superior man suppresses what is evil and gives distinction to what is good."},"15":{j:"Qian: There will be progress and success. The superior man, being humble, will have a good end.",i:"The earth in the middle of which there is a mountain. The superior man diminishes what is excessive and augments what is insufficient."},"16":{j:"Yu: It will be advantageous to appoint feudal lords and to put the hosts in motion.",i:"Thunder issues from the earth with an eliciting force. The ancient kings made music to honor merit and offer it splendidly to God."},"17":{j:"Sui: There will be great progress and success. Righteous firmness will bring no error.",i:"Thunder in the middle of the marsh. The superior man at close of day enters his house and rests."},"18":{j:"Gu: There will be great progress and success, with advantage in crossing the great stream. Three days before the appointed period and three days after.",i:"Wind below the mountain. The superior man arouses the people and strengthens their virtue."},"19":{j:"Lin: There will be great progress and success, with advantage from being correct and firm. When the eighth month comes, there will be evil.",i:"The marsh is above the ground. The superior man is inexhaustible in his thoughts and unlimited in his care and protection of the people."},"20":{j:"Guan: The worshipper of sincerity has washed his hands but not yet presented his offerings. He inspires his worshippers with awe.",i:"The wind moves over the earth. The ancient kings, in accordance with this, visited the different regions, examined the people, and made their teachings known."},"21":{j:"Shi He: There will be success in the conditions of the case. It will be advantageous to use legal constraints.",i:"Thunder and lightning combine their action. The ancient kings in accordance with this made their penalties clearly defined."},"22":{j:"Bi: There will be free course and success. In small matters it will be advantageous to make progress.",i:"Below the mountain there is fire. The superior man perfects, with similar care, all his conduct."},"23":{j:"Bo: It will not be advantageous to make a move in any direction whatever.",i:"The mountain adheres to the earth with its base. Those above secure their position by giving generously to those below."},"24":{j:"Fu: There will be free course and success. When the subject comes back, there will be no error. He will go out and come in without any distress, and his friends will come to him without any cause for blame.",i:"Thunder within the earth. The ancient kings shut the gates on the last day of the year. Merchants and travelers stopped moving."},"25":{j:"Wu Wang: There will be great progress and success, while there will be advantage in being firm and correct. If the subject be not correct, he will fall into errors.",i:"Under heaven the thunder rolls, and things develop their nature. The ancient kings provided for everything in accordance with the seasons."},"26":{j:"Da Xu: Righteous firmness leads to good fortune. Not eating at home brings good fortune. It will be advantageous to cross the great stream.",i:"Heaven within the mountain. The superior man acquaints himself with many ancient sayings and records of former deeds."},"27":{j:"Yi: Correct firmness will lead to good fortune. We must look at what we are seeking to nourish, and by the exercise of our thoughts seek for the proper aliment.",i:"Thunder below the mountain. The superior man is careful of his words and temperate in eating and drinking."},"28":{j:"Da Guo: The ridgepole is overthrown. It will be advantageous to make any movement, there will be success.",i:"The waters of the marsh mount above the trees. The superior man stands alone without fear and retires from the world without distress."},"29":{j:"Kan: There is double peril. But if he be sincere there will be a hearing of his words. Progress and success, and a firm rectitude that will be of advantage.",i:"Water flowing on without ceasing and reaching its proper goal. The superior man acts with persistent virtue and teaches by repetition."},"30":{j:"Li: What the hexagram shows is the advantage of being firm and correct, and that thus there will be free course and success.",i:"That which is bright rises twice. The great man diffuses his brightness over all under heaven."},"31":{j:"Xian: There will be free course and success. Its advantageousness will depend on the being firm and correct, as in marrying a young lady. There will be good fortune.",i:"The lake is above the mountain. The superior man keeps his mind free from pre-occupation, and is open to receive people."},"32":{j:"Heng: Success with no error. There will be advantage in being firm and correct; and movement in any direction will be advantageous.",i:"Thunder and wind: Duration. The superior man stands firm and does not change his direction."},"33":{j:"Dun: There will be progress and success. To a small extent it will still be advantageous to be firm and correct.",i:"Below heaven is the mountain. The superior man keeps the small man at a distance, not with harshness but with dignity."},"34":{j:"Da Zhuang: There will be advantage in being firm and correct.",i:"Thunder in heaven. The superior man does not take a step that is not in accordance with propriety."},"35":{j:"Jin: The prince is employed on the king's business. In a single day he is thrice admitted to audience.",i:"The bright sun rising above the earth. The superior man himself brightens his bright virtue."},"36":{j:"Ming Yi: In dealing with difficulties it will be advantageous to be firm and correct.",i:"The bright light has entered into the earth. The superior man in his management of men conceals his intelligence."},"37":{j:"Jia Ren: For the regulation of the family, what is most advantageous is that the wife be firm and correct.",i:"Wind coming forth from fire. The superior man speaks according to truth and acts in a consistent manner."},"38":{j:"Kui: Notwithstanding the condition of disunion, in small matters there will still be good fortune.",i:"Fire above, the lake below. The superior man, while agreeing in the main, yet differs on individual points."},"39":{j:"Jian: Advantage will be found in the south and west, and the contrary in the north and east. It will be advantageous to meet with the great man. In these conditions, with firmness and correctness, there will be good fortune.",i:"Water on the mountain. The superior man turns round and examines himself."},"40":{j:"Jie: There will be advantage in the south and west. If no further operations are called for, there will be good fortune in coming back to the old conditions.",i:"Thunder and rain in action together. The superior man forgives errors and deals gently with crimes."},"41":{j:"Sun: If the time be a time for diminishing, then, in the sincerity which belongs to it, there will be great good fortune, freedom from error, correctness that may be maintained, and advantage in every movement.",i:"At the foot of the mountain the lake. The superior man restrains his wrath and represses his desires."},"42":{j:"Yi: There will be advantage in every movement which shall be undertaken. It will be advantageous even to cross the great stream.",i:"Wind and thunder: Increase. The superior man, when he sees what is good, moves towards it; and when he sees his errors, turns from them."},"43":{j:"Guai: The names of guilty persons must be announced at the royal court, and the truth must be told with confidence. There must be a proclamation from the center. Arms must not be used.",i:"The lake has risen above heaven. The superior man distributes blessings among those below him, and dislikes the ostentation of virtue."},"44":{j:"Gou: The woman is bold and strong. It will not be good to marry such a woman.",i:"Under heaven there is wind. The sovereign gives forth his mandates, and makes them known to all under heaven."},"45":{j:"Cui: The king will repair to his ancestral temple. It will be advantageous to see the great man; and then there will be progress and success.",i:"The lake is high above the earth. The superior man has his weapons of war put in good repair."},"46":{j:"Sheng: There will be great progress and success. Seeking by the qualities implied to see the great man, its subject need have no anxiety. Advance to the south will be fortunate.",i:"Wood in the middle of the earth. The superior man, in accordance with this, pays careful attention to his virtue, and accumulates the small developments of it."},"47":{j:"Kun: There will be progress and success. For the firm and correct, the really great man, there will be good fortune. He falls into no error. If he makes speeches, his words cannot be made good.",i:"The lake has no water. The superior man endangers his life in order to fulfil his purpose."},"48":{j:"Jing: The town may be changed while the well cannot be changed. The water level does not diminish; and yet the water bucket may not reach down to the water, or the bucket may be broken — there will be evil.",i:"Water over wood: The Well. The superior man comforts the people and assists them in their work."},"49":{j:"Ge: On the day it is completed there will be believed in. There will be great progress and success, and advantage from being firm and correct. All occasion for repentance will disappear.",i:"Fire in the lake. The superior man regulates his astronomical calculations and makes clear the seasons and times."},"50":{j:"Ding: There will be great progress and success.",i:"Wood above, fire below: The Cauldron. The superior man keeps his every position correct, and maintains secure his appointment."},"51":{j:"Zhen: Will bring success. When the time of movement comes, he will be found looking out with apprehension, and yet smiling and talking cheerfully.",i:"The reiterated action of thunder. The superior man is careful of his actions and examines himself."},"52":{j:"Gen: Keeping his back still so that he loses all consciousness of self; going into his courtyard and not seeing any of its people — there will be no error.",i:"Two mountains standing together. The superior man does not go in his thoughts beyond the position in which he is."},"53":{j:"Jian: Gradual progress shown in the marrying of a young lady will be fortunate. Firm correctness will lead to good fortune.",i:"On the mountain there is a tree. The superior man abides in the qualities of excellence and goodness."},"54":{j:"Gui Mei: Action by them in any direction will be evil, and there will be nothing for which it will be advantageous.",i:"Thunder over the marsh. The superior man, having regard to the far-distant end, knows the mischief that may be done at the beginning."},"55":{j:"Feng: There will be progress and success. When a king has reached the point, there is no occasion to be anxious about his being well established, like the sun at noon.",i:"Both thunder and lightning come. The superior man decides cases of litigation, and apportions punishments with exactness."},"56":{j:"Lu: The stranger will make progress and success, and firm correctness with him will be fortunate.",i:"On the mountain there is fire. The superior man exhibits his brightness and caution in the use of punishments, and does not allow lawsuits to continue."},"57":{j:"Xun: There will be some little attainment and progress. There will be advantage in movement onward in any direction. There will be advantage in seeing the great man.",i:"Following winds: Xun. The superior man gives repeated explanations and makes his aim known through his conduct."},"58":{j:"Dui: There will be progress and attainment. But it will be advantageous to be firm and correct.",i:"Two marshes connected together. The superior man encourages mutual conversation and practice of virtue among his friends."},"59":{j:"Huan: There will be progress and success. The king goes to his ancestral temple; and it will be advantageous to cross the great stream. It will be advantageous to be firm and correct.",i:"The wind moving over the face of the waters. The ancient kings presented their offerings to God and established the ancestral temple."},"60":{j:"Jie: There will be progress and attainment. But severe limited regulations cannot be made permanent.",i:"Water above a marsh: Jie. The superior man constructs his regulations and measures for government."},"61":{j:"Zhong Fu: The superior man's sincerity extends even to pigs and fishes, and there will be good fortune. It will be advantageous to cross the great stream. It will be advantageous to be firm and correct.",i:"Wind over the marsh. The superior man deliberates about cases of litigation and delays the infliction of death."},"62":{j:"Xiao Guo: There will be progress and attainment. But it will be advantageous to be firm and correct. The flying bird brings the message: It is not well to strive upward; it is well to remain below.",i:"Above the mountain there is thunder. The superior man in his conduct gives more prominence to reverence."},"63":{j:"Ji Ji: There will be progress and success in small matters. There will be advantage in being firm and correct. There has been good fortune in the beginning; there may be disorder in the end.",i:"Water over fire: Ji Ji. The superior man takes thought of evil that may come, and before it arrives takes precautions against it."},"64":{j:"Wei Ji: There will be progress and success. But if the young fox, after nearly completing the crossing, has its tail immersed in the water, there is nothing of which the result will be advantageous.",i:"Fire over water. The superior man carefully discriminates among things, so that each finds its proper place."}};
+
+const CONTEMPORARY = {"1":{j:"Pure creative force flows through everything. This is a moment of tremendous potential — act from your highest nature, with persistence and integrity.",i:"Heaven's energy moves without rest. The wise person cultivates inner strength and refuses to be worn down."},"2":{j:"Yield, receive, and nurture. True power here lies in responsiveness, not assertion. Follow rather than lead, and abundance will come.",i:"The earth bears all things with quiet devotion. The wise person offers broad support and carries others without complaint."},"3":{j:"Something new is struggling to emerge through real difficulty. This is not failure — it is the necessary labor of birth. Gather support before moving forward.",i:"Thunder and clouds signal a new beginning. The wise person carefully orders what is emerging from chaos."},"4":{j:"You are the student here, not the teacher. Approach with genuine humility and openness, and wisdom will come to you.",i:"A spring rises at the mountain's foot. The wise person builds character through sustained, thorough effort."},"5":{j:"Genuine confidence, patience, and readiness — not anxiety — are what this moment calls for. Wait in strength. The crossing will happen at the right time.",i:"Clouds gather in the sky but have not yet released rain. The wise person rests, nourishes body and spirit, and waits joyfully."},"6":{j:"A conflict is real, but pushing it to a conclusion will bring harm. Settle what you can and stop halfway — this is wisdom, not weakness.",i:"Heaven and water pull in opposite directions. The wise person plans carefully and chooses timing with care."},"7":{j:"Great effort requires organization and a worthy leader at the center. With discipline and moral clarity, collective action succeeds.",i:"Water lies within the earth. The wise leader nourishes and educates those in their care."},"8":{j:"The time is right for genuine union and loyalty. Examine your own sincerity first, then draw others toward a shared center.",i:"Water moves over and through the earth. Ancient leaders built lasting bonds and kept close to those who depended on them."},"9":{j:"Progress through gentle, persistent effort — not force. Dense clouds are gathering, but the rain is not yet here. Work quietly on the small things.",i:"The wind travels across the sky. The wise person refines outward presentation and cultivates grace in small details."},"10":{j:"You are in a delicate position — walking close to risk. Move with confidence, good humor, and careful attention to your conduct, and all will be well.",i:"Heaven above, the lake below. The wise person carefully distinguishes between roles and responsibilities."},"11":{j:"Heaven and earth have aligned. Everything that has been stuck now flows freely. This is a time of genuine peace and flourishing — act boldly.",i:"When heaven and earth unite, all things grow freely. Wise leaders work to help nature and society fulfil their purpose."},"12":{j:"The forces of growth and decline are out of alignment. What is genuine is withdrawing; what is superficial advances. Protect your inner values and wait.",i:"Heaven and earth are moving apart. The wise person retreats inward to preserve worth, refusing to be tainted by the surrounding climate."},"13":{j:"Union with others on shared ground and shared purpose — openly, not secretly. Great things can be accomplished together, if the fellowship is genuine.",i:"Fire rises into the open sky. The wise person recognizes what is distinct and unique in each person and situation."},"14":{j:"You possess great abundance — of resources, of influence, of inner light. The question now is how to use it wisely and without arrogance.",i:"The sun blazes at the highest point of heaven. The wise person suppresses what is harmful and elevates what is good."},"15":{j:"Genuine humility — not false modesty — is the foundation of lasting success. The person who does not overestimate themselves carries things through.",i:"A mountain rests within the earth, its grandeur concealed. The wise person reduces excess and fills in what is lacking."},"16":{j:"Enthusiasm and inspiration, properly organized, can mobilize great collective energy. Appoint capable leaders and set things in motion.",i:"Thunder bursts from the earth in a great release. Ancient people made music to honor what is worthy."},"17":{j:"Follow what is genuinely right in this moment. True leadership sometimes means yielding to the situation rather than forcing your direction on it.",i:"Thunder comes to rest inside the marsh. At close of day the wise person goes home, rests, and restores."},"18":{j:"Something has been neglected or allowed to decay — inherited problems, old habits, past errors. This is the moment to face them squarely and begin repair.",i:"The wind blows softly at the mountain's base. The wise person stirs the people and renews their spirit."},"19":{j:"A period of great influence and approach — you can reach people and make real progress now. Act with care, knowing this window will not last forever.",i:"The marsh rises at the edge of the land. The wise person's teaching never exhausts itself, and their care for people has no limit."},"20":{j:"Contemplate and observe before acting. Something important can only be seen by those who step back and look clearly, with genuine inner preparation.",i:"The wind sweeps across the earth. Ancient leaders traveled through their lands to see the people and understand their actual conditions."},"21":{j:"An obstruction must be bitten through. Justice must be carried out, a block must be removed. Clear, decisive action is needed.",i:"Thunder and lightning appear together. Ancient rulers set out laws clearly so that penalties were understood and fair."},"22":{j:"Beauty, form, and elegant appearance have real value — but only as an expression of genuine substance. Grace and correctness go together.",i:"Fire illuminates the mountain from below. The wise person refines every aspect of conduct without becoming superficial."},"23":{j:"Things are being stripped away, eroded, undermined. This is not the time to push forward. Rest, protect what is core, and wait for the cycle to turn.",i:"The mountain rests on the earth, held from below. Leaders above can secure their position only through real generosity to those beneath them."},"24":{j:"Return — the turning point. Something that has been dormant, suppressed, or absent is beginning to come back. Welcome it, protect the new tender beginning.",i:"Thunder moves within the earth. Ancient kings honored the solstice by closing the markets and returning to stillness."},"25":{j:"Act from genuine innocence and natural integrity — not from strategy or calculation. Unexpected action or manipulation will bring misfortune.",i:"Thunder rolls under the open sky and all things develop according to their nature. Wise people respond to what is genuinely needed in each season."},"26":{j:"Great stored power — held in by strong constraints. The pressure builds creative force. This is a time to feed your inner reserves and prepare for bold action.",i:"Heaven is held within the mountain. The wise person studies history and the records of great deeds to strengthen character."},"27":{j:"Pay attention to what you are feeding — physically, intellectually, and spiritually. What nourishes you? What do you nourish? Both matter enormously now.",i:"Thunder at the mountain's foot. The wise person is careful in speech and temperate in eating and drinking."},"28":{j:"The ridge-pole bends under extraordinary pressure. This situation is genuinely unsustainable — decisive, brave action is needed, and you must be prepared to stand alone.",i:"The lake rises above the trees. The wise person stands alone without fear and withdraws from the world without regret."},"29":{j:"You are in the midst of real, recurring danger. What carries you through is sincerity of heart and the courage to keep moving. Do not deceive yourself about the difficulty.",i:"Water flows on and on without stopping, always finding its way. The wise person persists in virtue and teaches others by repetition."},"30":{j:"Light, clarity, and illumination depend on something to cling to — a support, a foundation, a purpose. Tend to what sustains you, and brightness will radiate outward.",i:"The sun rises and sets — twice the light. The wise person illuminates the four quarters of the world with sustained brightness."},"31":{j:"Mutual attraction, the pull of one complementary energy toward another. Open receptivity is the right response — be moved without losing yourself.",i:"The lake rests on the mountain. The wise person keeps an open mind and is genuinely ready to receive others."},"32":{j:"Endurance — not through rigidity, but through steady, consistent movement. Stay true to your direction even as conditions shift around you.",i:"Thunder and wind persist together. The wise person holds a firm direction and does not veer with every change of circumstance."},"33":{j:"Strategic withdrawal. The time calls for stepping back with dignity — not defeat, but a deliberate retreat to preserve your strength and position.",i:"The mountain rises below open heaven. The wise person keeps harmful influences at a distance not through anger but through quiet dignity."},"34":{j:"Great strength is present — but strength alone is not enough. Correctness, propriety, and wisdom must guide its use or the power will be wasted.",i:"Thunder resounds in heaven. The wise person moves only where their actions genuinely accord with right conduct."},"35":{j:"Clear advance and recognition — the sun rising, things coming into the open, progress being seen and honored. Move forward with confidence.",i:"The sun rises over the earth. The wise person brightens their own virtue, making it more luminous."},"36":{j:"The light is being deliberately suppressed or is hiding from a hostile environment. Protect your clarity; let it shine inwardly while maintaining discretion outwardly.",i:"The sun has sunk into the earth. The wise person deals with others but does not let their inner light be dimmed by what surrounds them."},"37":{j:"The family, the household, the team — the fundamental small unit. Right relationships within that unit, beginning with the most intimate, make everything else possible.",i:"Wind comes from fire. The wise person's words carry real substance and their daily life reflects consistent principle."},"38":{j:"Opposition and divergence — two forces that seem to contradict. But in small matters this tension can be creative and fruitful. Look for what connects even the different.",i:"Fire above, the lake below. The wise person maintains individuality even while recognizing common ground."},"39":{j:"Obstruction — real, not imagined. Some directions are genuinely blocked right now. The right move is to pause, seek counsel, and examine yourself.",i:"Water lies on the mountain. The wise person turns inward and reflects on their own character."},"40":{j:"Release and deliverance — tension breaks, the blockage clears. Act quickly to take advantage of the opening, then return to steadiness.",i:"Thunder and rain release together. The wise person is quick to forgive genuine errors and deals gently with faults."},"41":{j:"Decrease — but decrease applied correctly can be exactly what is needed. Sincerity and simplicity now bring real blessing; this is not loss but purification.",i:"The lake rests at the mountain's foot. The wise person controls anger and restrains desire."},"42":{j:"Increase — a time when effort is rewarded with genuine growth. Move boldly, improve yourself actively, and seize this favorable moment.",i:"Wind and thunder together: Increase. The wise person moves toward what is good and away from what is harmful in themselves."},"43":{j:"A decisive breakthrough is needed. The problem must be named openly and honestly. Do not use force — use clear declaration and persistent resolve.",i:"The lake rises above heaven. The wise person distributes wealth downward and does not rest on the reputation of virtue."},"44":{j:"A powerful inferior influence is making itself felt — seductive, insidious. Recognize it clearly and do not yield to it, even when it presents itself as opportunity.",i:"Wind moves under all of heaven. The ruler sends out clear directions to all corners of the realm."},"45":{j:"Gathering — people and resources drawing together around a center. The gathering must be grounded in something real and worthy, or it will not hold.",i:"The lake rises above the earth. The wise person keeps their instruments of response sharp and ready for what comes."},"46":{j:"Rising steadily — not leaping, but growing upward through consistent effort, step by step. This is a favorable time. Keep climbing.",i:"A tree grows up from within the earth. The wise person accumulates small virtues steadily, building to something great."},"47":{j:"Exhaustion — resources, energy, or support have run out. In such a moment, the truly strong person maintains their integrity and does not complain. Words will not help; actions will.",i:"The lake has no water left in it. The wise person stakes their life on following their purpose."},"48":{j:"The well — the deep, constant source that cannot be moved but can be accessed. Whether it sustains depends entirely on how you draw from it. Do not let the rope run out.",i:"Water rises through wood. The wise person encourages people in their work and urges them to support one another."},"49":{j:"Revolution — fundamental change that becomes credible only after it is complete. Timing is everything. When the moment comes, it must be complete and genuine.",i:"Fire in the lake — two elements that fight each other. The wise person sets the calendar correctly and aligns with the true seasons."},"50":{j:"The cauldron — transformation through the sustained application of heat and structure. What is raw becomes nourishing. Culture, refinement, and proper form matter here.",i:"Fire feeds on wood. The wise person maintains the correct form of every role and secures their purpose."},"51":{j:"Shock — sudden, disorienting. The person of inner strength is startled but does not collapse. After the thunder passes, life continues — and they are still holding the ritual vessel.",i:"Thunder repeated. The wise person, after the shock, examines their conduct and realigns with what is right."},"52":{j:"Stillness — not paralysis, but genuine, willed quiet in the right moment. Stop the inner chatter, stop the compulsive movement. Simply be still where you are.",i:"Two mountains stand together, each still in its place. The wise person does not reach beyond their actual situation in thought or action."},"53":{j:"Gradual development — the organic, unhurried unfolding of something that cannot be rushed. Like a tree growing on a mountain, proper growth takes proper time.",i:"A tree grows on the mountain. The wise person develops their excellence gradually and consistently, improving the culture around them."},"54":{j:"A secondary position, not the primary one you might want. To act boldly from an inferior position leads to misfortune. Work within real constraints, not against them.",i:"Thunder over the marsh. The wise person sees the full arc — beginning and end — and understands that hasty starts create lasting problems."},"55":{j:"Abundance at its height — the sun at noon. Do not be anxious about its passing; live fully in this moment of fullness. Act with confidence while the light is strong.",i:"Thunder and lightning together. The wise person administers justice swiftly and with precision — no lingering, no excess."},"56":{j:"The wanderer, the traveler — success through adaptability, careful conduct, and not overstaying welcome. Move lightly; do not take too much or assume too much.",i:"Fire on the mountain — mobile, spreading. The wise person applies penalties clearly and quickly, without allowing disputes to drag on."},"57":{j:"Gentle persistence — wind finding its way through every crack. Not force, but patient, repeated pressure in the right direction. Seek guidance from those who know.",i:"Winds follow one another in the same direction. The wise person makes their intentions clear through repeated, consistent communication."},"58":{j:"Genuine joy — not entertainment or escape, but the deep satisfaction that comes from real connection, meaningful work, and shared practice.",i:"Two lakes connected. The wise person meets with friends to discuss, practice, and encourage one another."},"59":{j:"Dispersion — what has hardened or frozen is dissolving. The stiffness of isolation gives way to genuine flow. A time for communal renewal and shared ritual.",i:"Wind moves over water, breaking up what is stiff or frozen. Ancient people honored the spirit in all things and built lasting structures for worship."},"60":{j:"Limitation — necessary structure, self-imposed or externally given. The right limits create the conditions for real accomplishment. Excessive, self-punishing limits do not.",i:"Water fills the marsh to its proper level. The wise person establishes clear measures and examines what genuine virtue and conduct require."},"61":{j:"Inner truth — sincerity that penetrates even where words cannot reach. When this quality is present, it transforms the situation from within. Act from it.",i:"Wind moves over the water. The wise person considers carefully before imposing severe judgment."},"62":{j:"Small surpassing — a time when going a little beyond the norm is right, but going too far brings misfortune. Stay humble, precise, and attentive to what is actually close at hand.",i:"Thunder on the mountain. The wise person gives special weight to care and precision in all their actions."},"63":{j:"After completion — the crossing is made, order has been achieved. But order tends toward disorder; completion toward undoing. Maintain what has been accomplished with sustained attention.",i:"Water above fire — each in its proper place. The wise person looks ahead to what could go wrong and prepares before trouble arrives."},"64":{j:"Not yet complete — so close, and yet the crossing is still unfinished. Do not lose focus now, when the end is nearly in sight. Carelessness at the final moment loses everything.",i:"Fire above water — each striving in its own direction. The wise person discerns the true nature of each thing so that each finds its proper place."}};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let currentReading = null;
+let currentTranslation = 'wilhelm';
+let libTranslation = 'wilhelm';
+
+// ═══════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════
+function getHexData(n) { return HEXAGRAMS.find(h => h.n === n); }
+
+function getTranslation(n, t) {
+  const key = String(n);
+  if (t === 'legge') return LEGGE[key] || {j:'',i:''};
+  if (t === 'contemporary') return CONTEMPORARY[key] || {j:'',i:''};
+  return WILHELM[key] || {j:'',i:''};
+}
+
+function getMoonPhase() {
+  const now = new Date();
+  const known = new Date('2000-01-06T18:14:00Z');
+  const synodic = 29.530588853;
+  const diff = (now - known) / 86400000;
+  const phase = ((diff % synodic) + synodic) % synodic;
+  const idx = Math.floor(phase / synodic * 8);
+  const phases = ['🌑 New Moon','🌒 Waxing Crescent','🌓 First Quarter','🌔 Waxing Gibbous','🌕 Full Moon','🌖 Waning Gibbous','🌗 Last Quarter','🌘 Waning Crescent'];
+  const emojis = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+  const names = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+  return { emoji: emojis[idx], name: names[idx], full: phases[idx], lunarDay: Math.round(phase) + 1 };
+}
+
+function getSeason() {
+  const m = new Date().getMonth();
+  if (m >= 2 && m <= 4) return { name: 'Spring', emoji: '🌸' };
+  if (m >= 5 && m <= 7) return { name: 'Summer', emoji: '☀️' };
+  if (m >= 8 && m <= 10) return { name: 'Autumn', emoji: '🍂' };
+  return { name: 'Winter', emoji: '❄️' };
+}
+
+function lineKey(v) { return v === 7 || v === 9 ? 'closed' : 'open'; }
+function isChanging(v) { return v === 6 || v === 9; }
+function flipLine(k) { return k === 'closed' ? 'open' : 'closed'; }
+
+function lookupHex(keys) {
+  return HEXAGRAM_MAP[keys.join(',')] || 1;
+}
+
+function computeNuclear(lines) {
+  // lines = [l1,l2,l3,l4,l5,l6] (0-indexed, bottom to top)
+  // Nuclear lower: lines[1],[2],[3]; upper: lines[2],[3],[4]
+  const nLines = [lines[1], lines[2], lines[3], lines[2], lines[3], lines[4]];
+  return lookupHex(nLines);
+}
+
+function computeInverse(lines) {
+  return lookupHex(lines.map(flipLine));
+}
+
+function computeComplement(lines) {
+  // flip upper and lower trigrams
+  const flipped = [...lines];
+  [flipped[0],flipped[1],flipped[2]] = [flipLine(lines[3]),flipLine(lines[4]),flipLine(lines[5])];
+  [flipped[3],flipped[4],flipped[5]] = [flipLine(lines[0]),flipLine(lines[1]),flipLine(lines[2])];
+  return lookupHex(flipped);
+}
+
+function computeTransformed(lines, values) {
+  const transformed = lines.map((l,i) => isChanging(values[i]) ? flipLine(l) : l);
+  return lookupHex(transformed);
+}
+
+// ═══════════════════════════════════════════════════════════
+// HEX LINES RENDERER
+// ═══════════════════════════════════════════════════════════
+function renderHexLines(container, lineKeys, changingFlags) {
+  container.innerHTML = '';
+  // Draw top to bottom visually (line 6 at top)
+  for (let i = 5; i >= 0; i--) {
+    const div = document.createElement('div');
+    div.className = 'hex-line ' + lineKeys[i] + (changingFlags && changingFlags[i] ? ' changing' : '');
+    if (lineKeys[i] === 'yang' || lineKeys[i] === 'closed') {
+      div.innerHTML = '<div class="hex-seg" style="width:44px"></div>';
+    } else {
+      div.innerHTML = '<div class="hex-seg" style="width:18px"></div><div class="hex-seg" style="width:18px"></div>';
+    }
+    container.appendChild(div);
+  }
+}
+
+function buildHexLinesHTML(lineKeys, changingFlags, small) {
+  const size = small ? 'style="transform:scale(0.7);transform-origin:left center"' : '';
+  let html = `<div class="hex-lines" ${size}>`;
+  for (let i = 5; i >= 0; i--) {
+    const isYang = lineKeys[i] === 'closed';
+    const isCh = changingFlags && changingFlags[i];
+    html += `<div class="hex-line ${isYang ? 'yang' : 'yin'}${isCh ? ' changing' : ''}">`;
+    if (isYang) {
+      html += `<div class="hex-seg" style="width:44px"></div>`;
+    } else {
+      html += `<div class="hex-seg" style="width:18px"></div><div class="hex-seg" style="width:18px"></div>`;
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// COIN TOSS
+// ═══════════════════════════════════════════════════════════
+function throwCoins() {
+  // 3 coins: heads=3, tails=2
+  const coins = [
+    Math.random() < 0.5 ? 2 : 3,
+    Math.random() < 0.5 ? 2 : 3,
+    Math.random() < 0.5 ? 2 : 3,
+  ];
+  return coins[0] + coins[1] + coins[2]; // 6,7,8,9
+}
+
+function animateCoins(values) {
+  const ids = ['c1','c2','c3'];
+  const faces = [2,3,4]; // not really used visually
+  ids.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'coin';
+    el.textContent = '?';
+    setTimeout(() => {
+      const coinVals = [];
+      let sum = values[i] !== undefined ? values[i] : Math.random() < 0.5 ? 2 : 3;
+      el.className = 'coin ' + (sum === 3 ? 'heads' : 'tails');
+      el.textContent = sum === 3 ? '龍' : '☯';
+    }, 300 + i * 100);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// CAST ORACLE
+// ═══════════════════════════════════════════════════════════
+function castOracle() {
+  const btn = document.getElementById('castBtn');
+  const coinsRow = document.getElementById('coinsRow');
+  btn.classList.add('casting');
+  document.getElementById('castBtnText').textContent = 'Casting…';
+  coinsRow.style.display = 'flex';
+
+  // Cast 6 lines
+  const lineValues = [];
+  for (let i = 0; i < 6; i++) lineValues.push(throwCoins());
+
+  const lineKeys = lineValues.map(lineKey);
+  const changingFlags = lineValues.map(isChanging);
+  const hasChanging = changingFlags.some(Boolean);
+
+  // Animate coins for last line
+  setTimeout(() => {
+    const hexNum = lookupHex(lineKeys);
+    const hexData = getHexData(hexNum);
+    const moon = getMoonPhase();
+    const season = getSeason();
+    const question = document.getElementById('questionInput').value.trim();
+
+    // Compute related hexagrams
+    const nuclearNum = computeNuclear(lineKeys);
+    const inverseNum = computeInverse(lineKeys);
+    const complementNum = computeComplement(lineKeys);
+    const transformedNum = hasChanging ? computeTransformed(lineKeys, lineValues) : null;
+
+    currentReading = { hexNum, lineKeys, lineValues, changingFlags, hexData, moon, season, question, nuclearNum, inverseNum, complementNum, transformedNum, date: new Date().toISOString() };
+
+    displayReading(currentReading);
+
+    btn.classList.remove('casting');
+    document.getElementById('castBtnText').textContent = 'Cast Again';
+    setTimeout(() => { coinsRow.style.display = 'none'; }, 1000);
+  }, 600);
+}
+
+// ═══════════════════════════════════════════════════════════
+// DISPLAY READING
+// ═══════════════════════════════════════════════════════════
+function displayReading(r) {
+  const card = document.getElementById('readingCard');
+  card.classList.remove('visible');
+  void card.offsetWidth;
+
+  // Celestial badge
+  const moon = r.moon, season = r.season;
+  document.getElementById('celestialBadge').innerHTML =
+    `<span class="moon">${moon.emoji}</span><span>${moon.name}</span><span class="celestial-sep">·</span>` +
+    `<span>Lunar Day ${moon.lunarDay}</span><span class="celestial-sep">·</span>` +
+    `<span>${season.emoji} ${season.name}</span>`;
+
+  // Header
+  const hexLinesEl = document.getElementById('hexLines');
+  hexLinesEl.innerHTML = buildHexLinesHTML(r.lineKeys, r.changingFlags).replace(/<div class="hex-lines"[^>]*>/, '').replace(/<\/div>$/, '');
+  hexLinesEl.className = 'hex-lines';
+
+  document.getElementById('hexNumBadge').textContent = `Hexagram ${r.hexNum}`;
+  document.getElementById('readingDate').textContent = new Date(r.date).toLocaleDateString('en-US', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('readingName').textContent = `${r.hexNum}. ${r.hexData.name}`;
+  document.getElementById('readingDesc').textContent = r.hexData.desc;
+
+  // Translation text
+  updateTranslation(r);
+
+  // Lines
+  const linesGrid = document.getElementById('linesGrid');
+  linesGrid.innerHTML = '';
+  for (let i = 1; i <= 6; i++) {
+    const el = document.createElement('div');
+    el.className = 'line-item' + (r.changingFlags[i-1] ? ' changing' : '');
+    el.innerHTML = `<div class="line-num">Line ${i}${r.changingFlags[i-1] ? ' · Changing ◈' : ''}</div><div class="line-text">${r.hexData.lines[i]}</div>`;
+    linesGrid.appendChild(el);
+  }
+
+  // Changing lines section
+  const clWrap = document.getElementById('changingLinesWrap');
+  const clGrid = document.getElementById('changingLinesGrid');
+  clGrid.innerHTML = '';
+  if (r.changingFlags.some(Boolean)) {
+    clWrap.style.display = 'block';
+    for (let i = 1; i <= 6; i++) {
+      if (r.changingFlags[i-1]) {
+        const el = document.createElement('div');
+        el.className = 'line-item changing';
+        el.innerHTML = `<div class="line-num">Line ${i} Changes</div><div class="line-text">${r.hexData.cl[i]}</div>`;
+        clGrid.appendChild(el);
+      }
+    }
+  } else {
+    clWrap.style.display = 'none';
+  }
+
+  // Transformed hexagram
+  const transWrap = document.getElementById('transformedWrap');
+  if (r.transformedNum && r.transformedNum !== r.hexNum) {
+    transWrap.style.display = 'block';
+    const td = getHexData(r.transformedNum);
+    const transformedKeys = computeTransformedKeys(r.lineKeys, r.lineValues);
+    document.getElementById('transformedLines').innerHTML = buildHexLinesHTML(transformedKeys, null).replace(/<div class="hex-lines"[^>]*>/, '').replace(/<\/div>$/, '');
+    document.getElementById('transformedLines').className = 'hex-lines';
+    document.getElementById('transformedName').textContent = `${r.transformedNum}. ${td.name}`;
+    document.getElementById('transformedDesc').textContent = td.desc;
+    const tw = getTranslation(r.transformedNum, currentTranslation);
+    document.getElementById('transformedJudgement').textContent = tw.j;
+  } else {
+    transWrap.style.display = 'none';
+  }
+
+  // Nuclear panel
+  renderNuclearPanel(r);
+
+  // Reset translation buttons
+  document.querySelectorAll('.trans-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.trans-btn').classList.add('active');
+  currentTranslation = 'wilhelm';
+
+  card.classList.add('visible');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function computeTransformedKeys(lineKeys, lineValues) {
+  return lineKeys.map((l,i) => isChanging(lineValues[i]) ? flipLine(l) : l);
+}
+
+function updateTranslation(r) {
+  const t = getTranslation(r.hexNum, currentTranslation);
+  document.getElementById('readingJudgement').textContent = t.j;
+  document.getElementById('readingImage').textContent = t.i;
+  if (r.transformedNum) {
+    const tw = getTranslation(r.transformedNum, currentTranslation);
+    document.getElementById('transformedJudgement').textContent = tw.j;
+  }
+}
+
+function setTranslation(t, btn) {
+  currentTranslation = t;
+  document.querySelectorAll('.trans-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (currentReading) updateTranslation(currentReading);
+}
+
+// ═══════════════════════════════════════════════════════════
+// NUCLEAR PANEL
+// ═══════════════════════════════════════════════════════════
+function renderNuclearPanel(r) {
+  const grid = document.getElementById('nuclearGrid');
+  const items = [
+    { type: 'Nuclear', num: r.nuclearNum },
+    { type: 'Inverse', num: r.inverseNum },
+    { type: 'Complement', num: r.complementNum },
+  ];
+  grid.innerHTML = items.map(item => {
+    const d = getHexData(item.num);
+    return `<div class="nuclear-card" onclick="openNuclearModal(${item.num},'${item.type}')">
+      <div class="nuclear-type">${item.type}</div>
+      <div class="nuclear-name">${d.name}</div>
+      <div class="nuclear-num">#${item.num}</div>
+    </div>`;
+  }).join('');
+}
+
+function openNuclearModal(num, type) {
+  const d = getHexData(num);
+  const t = getTranslation(num, currentTranslation);
+  document.getElementById('modalTitle').textContent = `${type} Hexagram — ${num}. ${d.name}`;
+  document.getElementById('modalBody').innerHTML = `
+    <p style="font-family:var(--font-serif);font-style:italic;color:var(--text3);font-size:13px;margin-bottom:16px">${d.desc}</p>
+    <div style="font-family:var(--font-display);font-size:10px;color:var(--gold);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase">Judgement</div>
+    <p style="font-family:var(--font-serif);font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:16px">${t.j}</p>
+    <div style="font-family:var(--font-display);font-size:10px;color:var(--gold);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase">The Image</div>
+    <p style="font-family:var(--font-serif);font-size:15px;color:var(--text2);line-height:1.7">${t.i}</p>
+  `;
+  document.getElementById('nuclearModal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('nuclearModal')) {
+    document.getElementById('nuclearModal').classList.remove('open');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'library') renderLibrary('');
+  if (name === 'journal') renderJournal();
+}
+
+// ═══════════════════════════════════════════════════════════
+// LIBRARY
+// ═══════════════════════════════════════════════════════════
+function renderLibrary(filter) {
+  const grid = document.getElementById('libGrid');
+  const q = filter.toLowerCase();
+  const items = HEXAGRAMS.filter(h =>
+    !q || h.name.toLowerCase().includes(q) || String(h.n).includes(q) || h.desc.toLowerCase().includes(q)
+  );
+  grid.innerHTML = items.map(h => {
+    const t = getTranslation(h.n, libTranslation);
+    return `<div class="lib-card" id="lib-${h.n}" onclick="toggleLibCard(${h.n})">
+      <div class="lib-num">Hexagram ${h.n}</div>
+      <div class="lib-name">${h.name}</div>
+      <div class="lib-desc">${h.desc.substring(0, 80)}…</div>
+      <div class="lib-expand">
+        <div style="font-family:var(--font-display);font-size:10px;color:var(--gold);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase">Judgement</div>
+        <p style="font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:12px">${t.j}</p>
+        <div style="font-family:var(--font-display);font-size:10px;color:var(--gold);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase">The Image</div>
+        <p style="font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.7">${t.i}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleLibCard(n) {
+  const card = document.getElementById('lib-' + n);
+  if (!card) return;
+  card.classList.toggle('open');
+}
+
+function filterLib(q) { renderLibrary(q); }
+
+function setLibTranslation(t) {
+  libTranslation = t;
+  document.querySelectorAll('[id^=libTrans_]').forEach(b => b.classList.remove('active'));
+  document.getElementById('libTrans_' + t).classList.add('active');
+  renderLibrary(document.getElementById('libSearch').value);
+}
+
+// ═══════════════════════════════════════════════════════════
+// JOURNAL
+// ═══════════════════════════════════════════════════════════
+function getJournal() {
+  try { return JSON.parse(localStorage.getItem('iching_journal_v2') || '[]'); }
+  catch { return []; }
+}
+
+function saveJournal(entries) {
+  localStorage.setItem('iching_journal_v2', JSON.stringify(entries));
+}
+
+function saveReading() {
+  if (!currentReading) return;
+  const entries = getJournal();
+  entries.unshift({ ...currentReading, savedAt: new Date().toISOString() });
+  saveJournal(entries);
+  const btn = event.target;
+  btn.textContent = '✓ Saved!';
+  setTimeout(() => { btn.textContent = '💾 Save to Journal'; }, 2000);
+}
+
+function renderJournal() {
+  const entries = getJournal();
+  const list = document.getElementById('journalList');
+  if (!entries.length) {
+    list.innerHTML = '<div class="journal-empty">Your oracle diary is empty.<br>Cast a reading and save it to begin.</div>';
+    return;
+  }
+  list.innerHTML = `<div class="journal-list">` + entries.map((e, i) => {
+    const t = getTranslation(e.hexNum, 'wilhelm');
+    return `<div class="journal-entry" id="je-${i}" onclick="toggleJournalEntry(${i})">
+      <div class="journal-entry-header">
+        <div>
+          <div class="journal-entry-name">${e.hexNum}. ${e.hexData ? e.hexData.name : ''}</div>
+          ${e.question ? `<div class="journal-entry-q">"${e.question}"</div>` : ''}
+        </div>
+        <div class="journal-entry-date">${new Date(e.savedAt || e.date).toLocaleDateString()}</div>
+      </div>
+      ${e.moon ? `<div class="journal-entry-moon">${e.moon.emoji} ${e.moon.name} · Lunar Day ${e.moon.lunarDay} · ${e.season ? e.season.emoji + ' ' + e.season.name : ''}</div>` : ''}
+      <div class="journal-entry-detail">
+        <div style="font-family:var(--font-display);font-size:10px;color:var(--gold);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase">Judgement (Wilhelm)</div>
+        <p style="font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:12px">${t.j}</p>
+        <div style="font-family:var(--font-display);font-size:10px;color:var(--gold);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase">The Image</div>
+        <p style="font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.7">${t.i}</p>
+        ${e.transformedNum ? `<div style="margin-top:12px;font-size:12px;color:var(--text4)">Transforms → Hexagram ${e.transformedNum}: ${getHexData(e.transformedNum) ? getHexData(e.transformedNum).name : ''}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function toggleJournalEntry(i) {
+  const el = document.getElementById('je-' + i);
+  if (el) el.classList.toggle('open');
+}
+
+function clearJournal() {
+  if (confirm('Clear all journal entries? This cannot be undone.')) {
+    localStorage.removeItem('iching_journal_v2');
+    renderJournal();
+  }
+}
+
+function exportJournalPDF() {
+  const entries = getJournal();
+  if (!entries.length) { alert('No journal entries to export.'); return; }
+  const win = window.open('', '_blank');
+  const css = `<style>body{font-family:Georgia,serif;max-width:700px;margin:0 auto;padding:40px;color:#1a1a1a}h1{font-size:24px;margin-bottom:4px}h2{font-size:16px;font-weight:600;margin:20px 0 4px;border-top:1px solid #ddd;padding-top:12px}.meta{font-size:12px;color:#666;margin-bottom:8px}.j{font-size:15px;line-height:1.75;margin-bottom:10px}.label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-bottom:4px}</style>`;
+  let body = `<h1>Food4Thoth I Ching Oracle — Reading Journal</h1><p style="color:#666;font-size:12px">Exported ${new Date().toLocaleDateString()}</p>`;
+  entries.forEach((e, i) => {
+    const t = getTranslation(e.hexNum, 'wilhelm');
+    body += `<h2>${e.hexNum}. ${e.hexData ? e.hexData.name : ''}</h2>`;
+    body += `<div class="meta">${new Date(e.savedAt || e.date).toLocaleString()}`;
+    if (e.moon) body += ` · ${e.moon.emoji} ${e.moon.name} · ${e.season ? e.season.emoji + ' ' + e.season.name : ''}`;
+    body += '</div>';
+    if (e.question) body += `<div class="meta" style="font-style:italic">"${e.question}"</div>`;
+    body += `<div class="label">Judgement</div><p class="j">${t.j}</p>`;
+    body += `<div class="label">The Image</div><p class="j">${t.i}</p>`;
+  });
+  win.document.write(`<!doctype html><html><head><title>I Ching Journal</title>${css}</head><body>${body}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+renderLibrary('');
+</script>
+</body>
+</html>
